@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/supina.png"
+  ],
+  "usage": {
+    "input_tokens": 485,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 162
+    },
+    "output_tokens": 1957,
+    "output_tokens_details": {
+      "image_tokens": 1584,
+      "text_tokens": 373
+    },
+    "total_tokens": 2442
+  }
+}

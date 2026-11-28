@@ -1,5 +1,4 @@
-import type { Actor } from '../game/types.ts';
-import type { Pose3, PoseContext } from './pose.ts';
+import type { Pose3 } from './pose.ts';
 import { RIGS } from './rigs.ts';
 import { SPRITE_SIZES } from './spriteSizes.ts';
 
@@ -26,7 +25,6 @@ export interface Rigged {
 const POSE_HEIGHT = 166;
 const ELBOW_SHARE = 0.3;
 
-export const isPuppet = (kind: Actor['kind']): kind is PuppetKind => kind in RIGS;
 
 const size = (name: string) => SPRITE_SIZES[name as SpriteName];
 
@@ -54,23 +52,17 @@ export function naturalHeight(kind: PuppetKind, head: string) {
   return (rig.leg.sole - rig.leg.pivot[1]) * lh + (rig.torso.hip[1] - rig.torso.neck[1]) * th + rig.head.neck[1] * hh;
 }
 
-export function headFor(actor: Actor, pose: Pose3, ctx: PoseContext): string {
-  switch (actor.kind) {
+export function headFor(kind: PuppetKind, state: string, talking: boolean, time: number): string {
+  const mouth = talking && Math.floor(time * 7) % 2 === 0;
+  switch (kind) {
     case 'vojta':
-      if (pose.cross || actor.state === 'caught' || actor.state === 'slip') return 'head_shock';
-      if (actor.state === 'cheer' || actor.state === 'eat') return 'head_happy';
-      if (ctx.heat >= 65 || actor.state === 'collapse') return 'head_hot';
-      return 'head_neutral';
+      if (state === 'cheer') return 'head_happy';
+      if (state === 'dive') return 'head_shock';
+      return mouth ? 'head_happy' : 'head_neutral';
     case 'plavcik':
-      if (actor.state === 'whistle') return actor.stateTime < 0.8 ? 'head_whistle' : 'head_angry';
-      return 'head_neutral';
+      return mouth ? 'head_angry' : talking ? 'head_whistle' : 'head_neutral';
     case 'kluk':
-      if (actor.state === 'jump' || actor.state === 'swim') return 'head_breath';
-      if (actor.state === 'run') return 'head_yell';
-      if (actor.state === 'walk') return 'head_laugh';
-      return 'head_neutral';
-    default:
-      return 'head_neutral';
+      return mouth ? 'head_yell' : talking ? 'head_laugh' : 'head_neutral';
   }
 }
 

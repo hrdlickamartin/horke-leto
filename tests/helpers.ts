@@ -1,55 +1,88 @@
-import { DT, GUEST_SPOTS, KIOSK, POOL } from '../src/game/constants.ts';
-import { NO_INPUT, createGame, step } from '../src/game/engine.ts';
-import { availableAction, edible } from '../src/game/orders.ts';
-import type { GameState, GuestKind, Input } from '../src/game/types.ts';
-import { surfaceAt } from '../src/game/world.ts';
+import { DT } from '../src/game/constants.ts';
+import { busy, createGame, step } from '../src/game/engine.ts';
+import { findHotspot } from '../src/game/logic.ts';
+import type { Action, GameState, Tap } from '../src/game/types.ts';
 
-export type Policy = (state: GameState, frame: number) => Partial<Input>;
-
-export function run(state: GameState, seconds: number, policy: Policy = () => ({})) {
-  const frames = Math.round(seconds / DT);
-  for (let frame = 0; frame < frames && !state.finished; frame++) {
-    step(state, { ...NO_INPUT, ...policy(state, frame) }, DT);
+export function settle(state: GameState, limit = 60) {
+  for (let i = 0; i < limit / DT; i++) {
+    if (!busy(state) && !state.path.length && !state.pending) return;
+    step(state, { taps: state.line ? [{ kind: 'skip' }] : [] }, DT);
   }
-  return state.finished;
+  throw new Error('Hra se neustálila');
 }
 
-export function quietGame(seed = 7) {
-  return createGame({ seed, quiet: true });
+export function tap(state: GameState, ...taps: Tap[]) {
+  step(state, { taps }, DT);
+  settle(state);
 }
 
-export function place(state: GameState, x: number, z: number) {
-  state.player.x = x;
-  state.player.z = z;
+export function play(state: GameState, action: Action) {
+  switch (action.kind) {
+    case 'hotspot': {
+      const hotspot = findHotspot(state.logic, action.id);
+      if (!hotspot) throw new Error(`Místo ${action.id} není vidět ve scéně ${state.logic.scene}`);
+      const point = { kind: 'point' as const, x: hotspot.rect.x + hotspot.rect.w / 2, y: hotspot.rect.y + hotspot.rect.h / 2, look: action.verb === 'look' };
+      if (action.item) tap(state, { kind: 'item', item: action.item, look: false }, point);
+      else tap(state, point);
+      return;
+    }
+    case 'combine':
+      tap(state, { kind: 'item', item: action.a, look: false }, { kind: 'item', item: action.b, look: false });
+      return;
+    case 'lookItem':
+      tap(state, { kind: 'item', item: action.item, look: true });
+      return;
+    case 'choose':
+      tap(state, { kind: 'choose', option: action.option });
+      return;
+    case 'travel':
+      tap(state, { kind: 'travel', scene: action.scene });
+      return;
+  }
 }
 
-export const guestOf = (state: GameState, kind: GuestKind) => state.guests[GUEST_SPOTS.findIndex((spot) => spot.kind === kind)];
+export const talk = (id: string): Action => ({ kind: 'hotspot', id, verb: 'use' });
+export const use = (id: string, item?: Action extends never ? never : import('../src/game/types.ts').ItemId): Action => ({ kind: 'hotspot', id, verb: 'use', item });
+export const choose = (option: string): Action => ({ kind: 'choose', option });
+export const travel = (scene: import('../src/game/types.ts').SceneId): Action => ({ kind: 'travel', scene });
 
-export const GRASS = { x: 1180, z: 660 };
-export const TILES = { x: 1030, z: 495 };
-export const WATER = { x: 500, z: 495 };
+export const WALKTHROUGH: Action[] = [
+  talk('klara'),
+  choose('kino'),
+  choose('nashle'),
+  travel('kino'),
+  talk('cvak'),
+  choose('stalo'),
+  choose('nashle'),
+  travel('koupaliste'),
+  talk('bomba'),
+  choose('deset'),
+  choose('nashle'),
+  use('bazen', 'bryle'),
+  use('vlasta', 'mince'),
+  choose('nanuk'),
+  choose('nashle'),
+  talk('risa'),
+  choose('plavcik'),
+  use('alobal'),
+  use('kabinky'),
+  travel('kemp'),
+  use('lojza', 'nanuk'),
+  choose('nanuk'),
+  choose('nashle'),
+  { kind: 'combine', a: 'magnet', b: 'snura' },
+  use('straka', 'alobal'),
+  use('civka'),
+  travel('rybnik'),
+  talk('supina'),
+  choose('klic'),
+  choose('nashle'),
+  use('molo', 'udice'),
+  travel('kino'),
+  use('kabina', 'klic'),
+  use('cvak', 'civka'),
+  choose('civka'),
+  choose('hraje'),
+];
 
-function toward(state: GameState, x: number, z: number, run: boolean): Partial<Input> {
-  const p = state.player;
-  const dx = x - p.x;
-  const dz = z - p.z;
-  const dist = Math.hypot(dx, dz);
-  if (dist < 6) return {};
-  return { x: dx / dist, y: dz / dist, run: run && surfaceAt(p.x, p.z) === 'grass' && surfaceAt(p.x + (dx / dist) * 40, p.z + (dz / dist) * 40) === 'grass' };
-}
-
-export function waiter(state: GameState): Partial<Input> {
-  const p = state.player;
-  const action = availableAction(state);
-  if (action) return { use: true };
-  if (state.heat > 86 && edible(state)) return { eat: true };
-  if (state.heat > 72 && state.tray.length === 0) return toward(state, p.x < 680 ? POOL.x1 + 30 : POOL.x2 - 30, 440, false);
-  if (surfaceAt(p.x, p.z) === 'water' && state.tray.length === 0 && state.heat > (state.orders.some((o) => o.stage === 'ready') ? 45 : 20)) return {};
-  const wanted = state.orders
-    .filter((o) => state.tray.some((item) => item.kind === o.kind))
-    .map((o) => state.guests.find((g) => g.id === o.guestId)!)
-    .sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
-  const ready = state.orders.some((o) => o.stage === 'ready');
-  if (wanted && (state.tray.length >= 2 || !ready || Math.hypot(p.x - KIOSK.x, p.z - KIOSK.z) > 200)) return toward(state, wanted.x, wanted.z, true);
-  return toward(state, KIOSK.x, KIOSK.z, true);
-}
+export const fresh = () => createGame(undefined, false);

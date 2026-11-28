@@ -23,10 +23,19 @@ HEADS = {
     'plavcik': [None, 'head_whistle', 'head_angry', 'head_neutral'],
     'kluk': ['head_neutral', 'head_yell', 'head_breath', 'head_laugh'],
 }
-SINGLES = ['klara', 'teta', 'tata', 'risa', 'deda', 'vlasta']
+SINGLES = ['klara', 'teta', 'tata', 'risa', 'deda', 'vlasta', 'lojza', 'supina', 'cvak', 'straka']
 SHEETS = {
-    'props': ['umbrella', 'tray', 'sign'],
-    'items': ['item_nanuk', 'item_limo', 'item_langos', 'item_melt'],
+    'props': ['umbrella', None, None],
+    'items': ['item_nanuk', None, None, None],
+    'items_a': ['item_bryle', 'item_mince', 'item_alobal', 'item_snura'],
+    'items_b': ['item_magnet', 'item_udice', 'item_civka', 'item_klic'],
+}
+BACKGROUND_CROPS = {
+    'koupaliste': ('bg_koupaliste', None, 88),
+    'kemp': ('bg_kemp', 80, 85),
+    'rybnik': ('bg_rybnik', 80, 85),
+    'kino': ('bg_kino', 100, 85),
+    'konec': ('end_kino', 80, 85),
 }
 
 
@@ -126,19 +135,22 @@ def puppets():
 
 def singles():
     for kind in SINGLES:
-        save(trimmed(Image.open(os.path.join(RAW, f'{kind}.png')).convert('RGBA')), kind, 520)
+        save(trimmed(Image.open(os.path.join(RAW, f'{kind}.png')).convert('RGBA')), kind, 560)
     for sheet, names in SHEETS.items():
         for name, part in zip(names, split(os.path.join(RAW, f'{sheet}.png'), names)):
-            save(part, name, 520 if name == 'umbrella' else 200)
+            if name:
+                save(part, name, 520 if name == 'umbrella' else 160)
 
 
 def background():
-    im = Image.open(os.path.join(RAW, 'bg_koupaliste.png')).convert('RGB')
-    top = im.height - round(720 * im.width / 1280)
-    world = im.crop((0, top, im.width, im.height)).resize((1280, 720), Image.LANCZOS)
     os.makedirs(BACKGROUNDS, exist_ok=True)
-    world.save(os.path.join(BACKGROUNDS, 'koupaliste.jpg'), quality=88)
-    print('koupaliste.jpg', world.size)
+    for name, (raw, offset, quality) in BACKGROUND_CROPS.items():
+        im = Image.open(os.path.join(RAW, f'{raw}.png')).convert('RGB')
+        height = round(720 * im.width / 1280)
+        top = im.height - height if offset is None else offset
+        world = im.crop((0, top, im.width, top + height)).resize((1280, 720), Image.LANCZOS)
+        world.save(os.path.join(BACKGROUNDS, f'{name}.jpg'), quality=quality)
+        print(f'{name}.jpg', world.size)
 
 
 def write_sizes():

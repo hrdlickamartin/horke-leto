@@ -1,209 +1,177 @@
 import sys
 from reportlab.lib import colors
 from brand import (
-    Doc, DOCS, summer_cover, flow, label_box, arrow, C, accent, PALETTE, METERS, HEAT_COLORS, ITEM_COLORS,
-    LOCATION_ACCENTS, CHAPTER_ORDER, DEEP, SEA, INK, SUN, SUN_LIGHT, SAND, TOWEL, HAZE, GRASS, GRASS_DARK, WATER,
-    WATER_LIGHT, MELON, BERRY, TILE, WOOD, HEAT, is_light,
+    Doc, DOCS, summer_cover, flow, label_box, arrow, C, accent, PALETTE, LOCATION_ACCENTS,
+    DEEP, SEA, INK, SUN, SUN_LIGHT, SAND, TOWEL, HAZE, GRASS, GRASS_DARK, WATER, WATER_LIGHT, MELON, BERRY,
+    TILE, WOOD, HEAT, is_light,
 )
 
-VERSION = "v0.1"
+VERSION = "v0.2"
 
 d = Doc()
 H1, H2, P, S, Q, UL, T, CODE = d.H1, d.H2, d.P, d.S, d.Q, d.UL, d.T, d.CODE
 
+CHAPTERS = [
+    "Přehled a vize", "Pilíře designu", "Cílová skupina", "Hlavní herní smyčka", "Mechaniky",
+    "Ovládání: dotyk, myš a klávesnice", "Progrese", "Ekonomika předmětů", "Kampaň, kapitoly a lokace",
+    "Řešení kapitoly 1", "Postavy a archetypy", "UI a HUD", "Art direction a animace", "Zvuk a hudba",
+    "Přístupnost", "Technická architektura", "Milníky a roadmapa rozšíření", "Rizika",
+]
+
+
+def chapter(n):
+    H1(f"{n}. {CHAPTERS[n - 1]}")
+
+
+SEASON = [
+    ("koupaliste", "1 · Kino v ohrožení", "M1 hotovo"),
+    ("kemp", "2 · Noc v kempu", "M3 návrh"),
+    ("tabor", "3 · Tábor", "M4 návrh"),
+    ("pout", "4 · Pouť na návsi", "M5 návrh"),
+    ("rybnik", "5 · Rybářské závody", "M5 návrh"),
+    ("letniKino", "6 · Poslední sobota", "M6 návrh"),
+]
+
+SCENES_K1 = [
+    ("koupaliste", "Koupaliště U Tří vrb", "od začátku"),
+    ("letniKino", "Letní kino", "cil_kino"),
+    ("kemp", "Kemp Borůvka", "cvak_mluvil"),
+    ("rybnik", "Rybník Žabák", "cvak_mluvil"),
+]
+
 
 def cover(c, doc):
-    summer_cover(c, "Game Design Document", "Rodinná letní komedie o brigádě, vedru a první lásce.",
-                 "„Neběhat kolem bazénu!“", f"Verze {VERSION[1:]} · koncept · 28. 11. 2026")
+    summer_cover(c, "Game Design Document", "Point-and-click adventura o jednom horkém létě, letním kině a první lásce.",
+                 "„Dva? To se šikne.“", f"Verze {VERSION[1:]} · kapitola 1 hratelná · 28. 11. 2026")
 
 
-def heat_meter(c, w, h):
-    x0, bw, bh = 0, w, 26
-    y = h - bh - 16
-    bands = [("svezi", 0, 35, "rychlost ×1,00 · tání ×1,00"), ("rozehraty", 35, 65, "rychlost ×1,10 · tání ×1,25"),
-             ("rozpaleny", 65, 90, "rychlost ×1,22 · tání ×1,70"), ("upal", 90, 100, "×0,72 · ×2,20")]
-    for key, a, b, note in bands:
-        x = x0 + bw * a / 100
-        ww = bw * (b - a) / 100
-        c.setFillColor(C(key))
+def strip(entries, compact=False):
+    def draw(c, w, h):
+        gap = 6
+        n = len(entries)
+        bw = (w - gap * (n - 1)) / n
+        for i, (key, name, note) in enumerate(entries):
+            x = i * (bw + gap)
+            c.setStrokeColor(INK)
+            c.setLineWidth(1.2)
+            c.setFillColor(accent(key, 0))
+            c.roundRect(x, 16, bw, h - 16, 6, stroke=1, fill=1)
+            c.setFillColor(accent(key, 1))
+            c.rect(x, 16, bw, 12, stroke=1, fill=1)
+            c.setFillColor(SAND)
+            if compact:
+                number, title = name.split(" · ")
+                c.setFont("Display", 17)
+                c.drawCentredString(x + bw / 2, h - 24, number)
+                c.setFont("Sans-Bold", 7.4)
+                c.drawCentredString(x + bw / 2, h - 38, title)
+            else:
+                c.setFont("Display", 10)
+                c.drawCentredString(x + bw / 2, h - 26, name)
+            c.setFillColor(INK)
+            c.setFont("Sans-Bold", 6.8)
+            c.drawCentredString(x + bw / 2, 19, note)
+            if not compact:
+                c.setFont("Sans", 6.4)
+                c.drawCentredString(x + bw / 2, 4, LOCATION_ACCENTS[key][3])
+    return draw
+
+
+def screen_mock(c, w, h):
+    gap = 14
+    sw = (w - gap) / 2
+    bar = 26
+    sh = h - bar - 14
+
+    def scene(x0):
         c.setStrokeColor(INK)
         c.setLineWidth(1.4)
-        c.rect(x, y, ww, bh, stroke=1, fill=1)
-        c.setFillColor(INK)
-        c.setFont("Display", 10.5)
-        c.drawCentredString(x + ww / 2, y + 8, HEAT_COLORS[key][0])
-        c.setFont("Sans", 7.2)
-        c.drawCentredString(x + ww / 2, y - 11, note)
-        c.setFont("Sans-Bold", 7.6)
-        c.drawString(x + 1, y + bh + 4, str(a))
-    c.setFont("Sans-Bold", 7.6)
-    c.setFillColor(INK)
-    c.drawRightString(x0 + bw, y + bh + 4, "100")
-    c.setFont("Body-Italic", 8)
-    c.setFillColor(SEA)
-    c.drawString(0, 4, "Start směny na hodnotě 18. Na hodnotě 100 běží odpočet 4 s do kolapsu; pod 100 se vrací dvojnásobnou rychlostí.")
-
-
-def pool_map(c, w, h):
-    wx1, wx2, wz1, wz2 = 40, 1240, 262, 692
-    pad = 14
-
-    def X(x):
-        return (x - wx1) / (wx2 - wx1) * w
-
-    def Y(z):
-        return h - pad - (z - wz1) / (wz2 - wz1) * (h - pad - 10)
-
-    c.setFillColor(GRASS)
-    c.setStrokeColor(INK)
-    c.setLineWidth(1.4)
-    c.roundRect(0, 0, w, h, 8, stroke=1, fill=1)
-    c.setFillColor(TILE)
-    c.rect(X(400 - 46), Y(588 + 46), X(960 + 46) - X(400 - 46), Y(402 - 46) - Y(588 + 46), stroke=1, fill=1)
-    c.setFillColor(WATER)
-    c.rect(X(400), Y(588), X(960) - X(400), Y(402) - Y(588), stroke=1, fill=1)
-    c.setFillColor(SAND)
-    c.setFont("Display", 11)
-    c.drawCentredString(X(830), Y(540), "BAZÉN")
-    c.setFont("Sans", 7)
-    c.drawCentredString(X(830), Y(566), "chladí 11/s · plavání 105")
-    sx = w / (wx2 - wx1)
-    sz = (h - pad - 10) / (wz2 - wz1)
-    for x, z, r in [(170, 292, 88), (1140, 322, 74), (250, 650, 74)]:
-        c.setFillColor(DEEP)
+        c.setFillColor(WATER_LIGHT)
+        c.rect(x0, 14 + bar, sw, sh, stroke=1, fill=1)
+        c.setFillColor(GRASS)
+        c.rect(x0, 14 + bar, sw, sh * 0.55, stroke=0, fill=1)
+        c.setFillColor(TILE)
+        c.rect(x0 + sw * 0.34, 14 + bar + sh * 0.18, sw * 0.42, sh * 0.26, stroke=0, fill=1)
+        c.setFillColor(WATER)
+        c.rect(x0 + sw * 0.37, 14 + bar + sh * 0.21, sw * 0.36, sh * 0.2, stroke=0, fill=1)
+        c.setFillColor(WOOD)
+        c.rect(x0 + 8, 14 + bar + sh * 0.5, 40, 34, stroke=1, fill=1)
+        for i, label in enumerate(["Menu", "Mapa", "Oko", "Místa"]):
+            bx = x0 + sw - 6 - (i + 1) * 30 - i * 3
+            c.setFillColor(colors.Color(0.25, 0.25, 0.25, alpha=0.85))
+            c.rect(bx, 14 + bar + sh - 18, 30, 13, stroke=0, fill=1)
+            c.setFillColor(colors.white)
+            c.setFont("Sans", 6.2)
+            c.drawCentredString(bx + 15, 14 + bar + sh - 14, label)
+        c.setFillColor(SUN)
         c.setStrokeColor(INK)
-        c.saveState()
-        c.setFillAlpha(0.28)
-        c.ellipse(X(x) - r * sx, Y(z) - r / 1.6 * sz, X(x) + r * sx, Y(z) + r / 1.6 * sz, stroke=0, fill=1)
-        c.restoreState()
-    c.setFillColor(WOOD)
-    c.setStrokeColor(INK)
-    c.roundRect(X(170) - 26, Y(292) + 2, 52, 20, 4, stroke=1, fill=1)
-    c.setFillColor(SAND)
-    c.setFont("Sans-Bold", 7.4)
-    c.drawCentredString(X(170), Y(292) + 9, "KIOSK")
-    c.setFillColor(INK)
-    c.setFont("Sans", 6.8)
-    c.drawString(4, Y(292) - 12, "stín markýzy")
-    c.drawCentredString(X(1140), Y(322) - 3, "slunečník")
-    c.drawCentredString(X(250), Y(650) - 3, "slunečník")
-    c.setStrokeColor(MELON)
-    c.setLineWidth(1.2)
-    c.setDash(4, 3)
-    g = 24
-    c.rect(X(400 - 46 + g), Y(588 + 46 - g), X(960 + 46 - g) - X(400 - 46 + g), Y(402 - 46 + g) - Y(588 + 46 - g), stroke=1, fill=0)
-    c.setDash()
-    guests = [(560, 310, "Klára", BERRY), (840, 306, "Teta Květa", SUN), (1120, 500, "Pan Opálený", MELON),
-              (690, 500, "Děda Kruh", SUN_LIGHT), (650, 672, "Ríša", HAZE), (330, 300, "Bomba", WATER_LIGHT)]
-    for x, z, name, fill in guests:
-        c.setFillColor(fill)
-        c.setStrokeColor(INK)
-        c.setLineWidth(1.2)
-        c.circle(X(x), Y(z), 5, stroke=1, fill=1)
-        c.setFillColor(SAND if name == "Děda Kruh" else INK)
-        c.setFont("Sans-Bold", 7.2)
-        if name == "Pan Opálený":
-            c.drawRightString(X(x) - 8, Y(z) - 2.6, name)
-        else:
-            c.drawString(X(x) + 8, Y(z) - 2.6, name)
-    c.setFillColor(SUN)
-    c.setStrokeColor(INK)
-    p = c.beginPath()
-    px, py = X(190), Y(330)
-    p.moveTo(px, py + 6)
-    p.lineTo(px + 6, py - 5)
-    p.lineTo(px - 6, py - 5)
-    p.close()
-    c.drawPath(p, stroke=1, fill=1)
-    c.setFillColor(INK)
-    c.setFont("Sans-Bold", 7.2)
-    c.drawString(px + 9, py - 3, "Vojta (start)")
-
-
-def hud_mock(c, w, h):
-    sw = w
-    sh = h
-    c.setFillColor(WATER_LIGHT)
-    c.setStrokeColor(INK)
-    c.setLineWidth(1.6)
-    c.roundRect(0, 0, sw, sh, 10, stroke=1, fill=1)
-    c.setFillColor(GRASS)
-    c.roundRect(0, 0, sw, sh * 0.62, 10, stroke=0, fill=1)
-    c.setFillColor(TILE)
-    c.rect(sw * 0.30, sh * 0.14, sw * 0.44, sh * 0.34, stroke=0, fill=1)
-    c.setFillColor(WATER)
-    c.rect(sw * 0.33, sh * 0.19, sw * 0.38, sh * 0.24, stroke=0, fill=1)
-    c.setFillColor(DEEP)
-    c.roundRect(8, sh - 42, 132, 34, 7, stroke=1, fill=1)
-    segs = [("svezi", 35), ("rozehraty", 30), ("rozpaleny", 25), ("upal", 10)]
-    x = 14
-    for key, part in segs:
-        ww = 86 * part / 100
-        c.setFillColor(C(key))
-        c.rect(x, sh - 24, ww, 9, stroke=0, fill=1)
-        x += ww
-    c.setFillColor(SAND)
-    c.setFont("Sans-Bold", 6.6)
-    c.drawString(14, sh - 36, "HORKO · Rozehřátý")
-    c.setFillColor(INK)
-    c.rect(14 + 86 * 0.48, sh - 27, 2, 15, stroke=0, fill=1)
-    for i, key in enumerate(["nanuk", "limo"]):
-        c.setFillColor(C(key))
-        c.setStrokeColor(SAND)
         c.setLineWidth(1)
-        c.roundRect(106 + i * 16, sh - 37, 12, 24, 3, stroke=1, fill=1)
-    c.setStrokeColor(INK)
-    c.setLineWidth(1.6)
-    c.setFillColor(DEEP)
-    c.roundRect(sw / 2 - 74, sh - 42, 148, 34, 7, stroke=1, fill=1)
-    c.setFillColor(SAND)
-    c.setFont("Display", 13)
-    c.drawCentredString(sw / 2 - 34, sh - 30, "15:20")
-    c.setFillColor(SUN)
-    c.drawCentredString(sw / 2 + 32, sh - 30, "56 / 90 Kč")
-    c.setFillColor(DEEP)
-    c.roundRect(sw - 150, sh - 42, 142, 34, 7, stroke=1, fill=1)
-    for i in range(3):
-        c.setFillColor(BERRY if i < 2 else HAZE)
-        c.circle(sw - 136 + i * 15, sh - 25, 5.2, stroke=0, fill=1)
-    for i in range(3):
-        c.setFillColor(MELON if i < 1 else HAZE)
-        c.rect(sw - 86 + i * 13, sh - 30, 9, 10, stroke=0, fill=1)
-    c.setFillColor(SEA)
-    c.roundRect(sw - 38, sh - 37, 24, 24, 5, stroke=1, fill=1)
-    c.setFillColor(SAND)
-    c.rect(sw - 30.5, sh - 31, 3, 12, stroke=0, fill=1)
-    c.rect(sw - 24.5, sh - 31, 3, 12, stroke=0, fill=1)
+        px, py = x0 + sw * 0.25, 14 + bar + sh * 0.2
+        c.roundRect(px - 5, py, 10, 30, 4, stroke=1, fill=1)
+        c.circle(px, py + 36, 6, stroke=1, fill=1)
+        return px, py
+
+    px, py = scene(0)
+    c.setFillColor(colors.Color(0.25, 0.25, 0.25, alpha=0.85))
+    c.rect(54, py + 48, 150, 26, stroke=0, fill=1)
+    c.setFillColor(SUN_LIGHT)
+    c.setFont("Sans-Bold", 6.4)
+    c.drawString(59, py + 65, "Paní Vlasta:")
+    c.setFillColor(colors.white)
+    c.setFont("Sans", 6.4)
+    c.drawString(59, py + 54, "Co to bude? Rychle, roztaje mi i pult.")
+    c.setFillColor(colors.Color(0.25, 0.25, 0.25, alpha=0.85))
+    c.rect(sw * 0.6, 14 + bar + 6, 74, 12, stroke=0, fill=1)
+    c.setFillColor(colors.white)
     c.setFont("Sans", 6.2)
-    c.drawCentredString(sw - 121, sh - 39, "srdíčka")
-    c.drawCentredString(sw - 68, sh - 39, "stížnosti")
-    c.setFillColor(SAND)
+    c.drawString(sw * 0.6 + 4, 14 + bar + 10, "Převlékací kabinky")
+    c.setFillColor(colors.Color(0.16, 0.16, 0.16, alpha=0.95))
+    c.rect(0, 14, sw, bar, stroke=1, fill=1)
+    for i, fill in enumerate([WATER, SUN, BERRY, HAZE]):
+        x = 6 + i * 24
+        c.setStrokeColor(SUN if i == 1 else HAZE)
+        c.setLineWidth(1.6 if i == 1 else 0.8)
+        c.setFillColor(colors.Color(1, 1, 1, alpha=0.08))
+        c.rect(x, 17, 20, 20, stroke=1, fill=1)
+        c.setFillColor(fill)
+        c.circle(x + 10, 27, 5, stroke=0, fill=1)
+    c.setFillColor(INK)
+    c.setFont("Body-Italic", 7.6)
+    c.drawCentredString(sw / 2, 2, "Průzkum: replika, popisek místa, inventář")
+
+    x0 = sw + gap
+    scene(x0)
+    c.setFillColor(colors.Color(0.16, 0.16, 0.16, alpha=0.95))
     c.setStrokeColor(INK)
     c.setLineWidth(1.4)
-    c.circle(62, 50, 34, stroke=1, fill=1)
-    c.setFillColor(SEA)
-    c.circle(72, 58, 15, stroke=1, fill=1)
-    c.setFillColor(INK)
-    c.setFont("Sans-Bold", 6.6)
-    c.drawCentredString(62, 8, "JOYSTICK")
-    buttons = [(sw - 54, 46, 27, SUN, "AKCE"), (sw - 114, 34, 21, SEA, "BĚH"), (sw - 72, 100, 21, BERRY, "SNĚZ")]
-    for x, y, r, fill, text in buttons:
-        c.setFillColor(fill)
-        c.circle(x, y, r, stroke=1, fill=1)
-        c.setFillColor(INK if is_light(fill) else SAND)
-        c.setFont("Display", 9.5)
-        c.drawCentredString(x, y - 3.4, text)
-    bx, by = sw * 0.52, sh * 0.60
-    c.setFillColor(SAND)
-    c.roundRect(bx - 22, by, 44, 26, 8, stroke=1, fill=1)
-    c.setFillColor(C("nanuk"))
-    c.roundRect(bx - 5, by + 6, 10, 15, 3, stroke=1, fill=1)
-    c.setStrokeColor(GRASS_DARK)
-    c.setLineWidth(3)
-    c.arc(bx - 30, by - 5, bx + 30, by + 31, 90, -250)
-    c.setFillColor(INK)
+    c.rect(x0, 14, sw, bar + 22, stroke=1, fill=1)
+    c.setFillColor(SUN_LIGHT)
     c.setFont("Sans", 6.6)
-    c.drawCentredString(bx, by - 12, "bublina s objednávkou a kroužkem trpělivosti")
+    for i, text in enumerate(["1. Jeden nanuk, prosím.", "2. Neviděla jste tu něco lesklého?", "3. Tak zatím."]):
+        c.drawString(x0 + 8, 14 + bar + 12 - i * 11, text)
+    c.setFillColor(INK)
+    c.setFont("Body-Italic", 7.6)
+    c.drawCentredString(x0 + sw / 2, 2, "Rozhovor: číslované volby místo inventáře")
+
+
+def layers(c, w, h):
+    items = [("4 · UI v souřadnicích obrazovky", "repliky, popisky, tlačítka, inventář, volby, mapa", DEEP),
+             ("3 · Rekvizity a předměty na zemi", "alobal, cívka, slunečníky, řazené podle hloubky", SEA),
+             ("2 · Postavy", "loutky z dílů a celé obrázky, okénko a hladina", HEAT),
+             ("1 · Malované pozadí", "jeden obraz 1280 × 720 na scénu", GRASS)]
+    bh = (h - 6 * (len(items) - 1)) / len(items)
+    for i, (title, sub, fill) in enumerate(items):
+        y = h - (i + 1) * bh - i * 6
+        x = i * 14
+        c.setFillColor(fill)
+        c.setStrokeColor(INK)
+        c.setLineWidth(1.3)
+        c.roundRect(x, y, w - 42, bh, 6, stroke=1, fill=1)
+        c.setFillColor(INK if is_light(fill) else SAND)
+        c.setFont("Display", 10.5)
+        c.drawString(x + 10, y + bh / 2 - 3.6, title)
+        c.setFont("Sans", 7.6)
+        c.drawRightString(x + w - 52, y + bh / 2 - 2.8, sub)
 
 
 def swatches(table, keys, per_row):
@@ -231,542 +199,488 @@ def swatches(table, keys, per_row):
     return draw
 
 
-def location_strip(c, w, h):
-    gap = 6
-    n = len(CHAPTER_ORDER)
-    bw = (w - gap * (n - 1)) / n
-    for i, key in enumerate(CHAPTER_ORDER):
-        name, primary, secondary, _ = LOCATION_ACCENTS[key]
-        x = i * (bw + gap)
-        c.setStrokeColor(INK)
-        c.setLineWidth(1.2)
-        c.setFillColor(accent(key, 0))
-        c.roundRect(x, 16, bw, h - 16, 6, stroke=1, fill=1)
-        c.setFillColor(accent(key, 1))
-        c.rect(x, 16, bw, 12, stroke=1, fill=1)
-        c.setFillColor(SAND)
-        c.setFont("Display", 16)
-        c.drawCentredString(x + bw / 2, h - 28, str(i + 1))
-        c.setFont("Sans", 6.2)
-        c.drawCentredString(x + bw / 2, 34, f"{primary} · {secondary}")
-        c.setFillColor(INK)
-        c.setFont("Sans-Bold", 6.6)
-        c.drawCentredString(x + bw / 2, 4, name)
+d.TOC([f"{i + 1}. {name}" for i, name in enumerate(CHAPTERS)])
 
-
-def layers(c, w, h):
-    items = [("4 · HUD a ovládání", "teploměr, tác, hodiny, kasička, tlačítka", DEEP),
-             ("3 · 2D efekty a bubliny", "kapky, dýška, srdíčka, objednávky, hlášky", SEA),
-             ("2 · Postavy", "malované 2D loutky a hosté, řazení podle hloubky", HEAT),
-             ("1 · Malované pozadí", "obraz 1280 × 720, louže, stíny, třpyt vody", GRASS)]
-    bh = (h - 6 * (len(items) - 1)) / len(items)
-    for i, (title, sub, fill) in enumerate(items):
-        y = h - (i + 1) * bh - i * 6
-        x = i * 14
-        c.setFillColor(fill)
-        c.setStrokeColor(INK)
-        c.setLineWidth(1.3)
-        c.roundRect(x, y, w - 42, bh, 6, stroke=1, fill=1)
-        c.setFillColor(INK if is_light(fill) else SAND)
-        c.setFont("Display", 10.5)
-        c.drawString(x + 10, y + bh / 2 - 3.6, title)
-        c.setFont("Sans", 7.6)
-        c.drawRightString(x + w - 52, y + bh / 2 - 2.8, sub)
-
-
-d.TOC([
-    "1. Přehled a vize", "2. Pilíře designu", "3. Cílová skupina", "4. Herní smyčka: okamžik, směna, den, kampaň",
-    "5. Mechaniky", "6. Ovládání: dotyk a klávesnice", "7. Vertikální řez M1: Směna na koupališti",
-    "8. Progrese", "9. Ekonomika", "10. Kampaň: šest lokací jednoho léta", "11. Postavy a archetypy",
-    "12. UI a HUD", "13. Art direction a animace", "14. Zvuk a hudba", "15. Přístupnost",
-    "16. Technická architektura", "17. Milníky a roadmapa rozšíření", "18. Rizika",
-])
-
-H1("1. Přehled a vize")
-Q("Je červenec, asfalt měkne a Vojta má první brigádu. Stačí roznést pár nanuků, neuvařit se a nenechat se "
-  "vypísknout plavčíkem. A možná pozvat Kláru do letního kina.")
+chapter(1)
+Q("Sobota. Letní kino. Klára. Dneska se to musí povést. Jenže promítač přišel o film i o klíč od kabiny "
+  "a do večera zbývá pár hodin.")
 T(["Parametr", "Hodnota"], [
     ["Název", "Horké léto"],
-    ["Žánr", "2,5D arkádová obsluhovačka (roznáška) s řízením rizika"],
-    ["Platformy", "iOS, Android, web – jedna kódová základna (Expo SDK 58, React Native 0.88, React 19, TypeScript)"],
-    ["Orientace", "Na šířku; herní svět 1280 × 720 jednotek, škáluje se na displej"],
-    ["Cílová skupina", "Rodinná hra 7+; jádro publika 10–40 let, děti i rodiče, kteří pamatují koupaliště"],
-    ["Hodnocení (cíl)", "PEGI 3–7 / App Store 4+: žádné násilí, alkohol, vulgarita ani nákupy uvnitř hry"],
-    ["Délka ponoru", "Jedna směna = 150 s; kampaň 30 směn, první průchod cca 3 hodiny, lov hvězd 8+ hodin"],
-    ["Režimy", "Kampaň pro 1 hráče; po vydání denní výzva „Tropický den“ a lokální kooperace"],
-    ["Jazyk", "Čeština; později slovenština a angličtina"],
-    ["Stav", "M1 – vertikální řez „Směna na koupališti“ je hratelný"],
+    ["Žánr", "Klasická point-and-click adventura ve stylu českých adventur konce 90. let"],
+    ["Platformy", "Web (hratelný), iOS a Android z jedné kódové základny: Expo SDK 58, React Native 0.88, React 19, TypeScript"],
+    ["Orientace", "Na šířku; herní svět 1280 × 720 jednotek, škáluje se na displej, pod ním pruh inventáře"],
+    ["Cílová skupina", "Rodinná hra 7+; děti se čtenářem vedle sebe, náctiletí a dospělí, kteří pamatují adventury konce 90. let"],
+    ["Hodnocení (cíl)", "PEGI 3 / App Store 4+: žádné násilí, alkohol, vulgarita ani nákupy uvnitř hry"],
+    ["Délka", "Kapitola 1: čtyři scény, 17 kroků řešení, odhad 20–40 minut. Celé léto (návrh): šest kapitol"],
+    ["Ovládání", "Ťuk / levé tlačítko jít a použít, podržet / pravé tlačítko prohlédnout, inventář dole, klávesové zkratky"],
+    ["Jazyk", "Čeština; lokalizace je návrh pro pozdější milníky"],
+    ["Stav", "M1 hotovo: kapitola 1 „Letní kino v ohrožení“ je hratelná na webu"],
 ], [0.22, 0.78])
+P("Hra běží na GitHub Pages: <b>https://hrdlickamartin.github.io/horke-leto/</b>")
 H2("High concept")
-P("Hráč je šestnáctiletý brigádník <b>Vojta Kadlec</b>. V městečku Kapří Lhota roznáší nanuky, limonády a langoše "
-  "z kiosku hostům na dekách. Za čerstvou a včasnou donášku dostane spropitné. Proti němu stojí vedro: ukazatel "
-  "<b>Horko</b> roste na slunci a při běhu, zrychluje mu nohy, ale rozpouští nanuky a nakonec ho složí úpal. "
-  "Chladit se dá vodou, stínem nebo snězením vlastní zakázky. Každá cesta přes koupaliště je malé rozhodnutí: "
-  "oběhnout bazén po trávě, vzít to zkratkou přes vodu, nebo riskovat běh po dlaždicích pod píšťalkou plavčíka.")
-P("Jedno léto má šest lokací: koupaliště, kemp, tábor, rybník, pouť a letní kino. Všechny stojí na stejném jádru "
-  "(roznáška a Horko) a každá přidává jeden vlastní zvrat. Příběhem je nevinná první láska: Vojta šetří na dva "
-  "lístky do letního kina a každou sobotu se něco pokazí.")
+P("Hráč vede brigádníka <b>Vojtu</b> po smyšleném městečku <b>Kapří Lhota</b>. Vojta chce vzít <b>Kláru</b> do letního "
+  "kina, ale promítači panu Cvakovi ukradla straka cívku s filmem a při honičce na loďce mu do rybníka spadl klíč od "
+  "promítací kabiny. Vojta proto obchází koupaliště, kemp a rybník, mluví s lidmi, sbírá a kombinuje věci a skládá "
+  "řetěz drobných výměn: hodnocení skoku za brýle, brýle za desetikorunu, desetikorunu za nanuk, nanuk za magnet, "
+  "magnet se šňůrou za klíč a alobal za film.")
+P("Hra vypadá a ovládá se jako ručně malovaná adventura konce 90. let: malované pozadí, karikaturní postavy, šedý pruh "
+  "replik se strojopisem a inventář dole. Postavy, příběh, scény i hádanky jsou vlastní a nepřebírají se z žádné "
+  "existující hry, filmu ani knihy.")
 H2("Čím se hra liší")
 UL([
-    "<b>Horko je výhoda i hrozba.</b> Rozpálený Vojta je o 22 % rychlejší, ale nanuk mu taje o 70 % rychleji. Hráč si sám volí, jak blízko k úpalu poběží.",
-    "<b>Chlazení něco stojí.</b> Bazén je pomalý, stín je zastávka, snězený nanuk musí kiosk připravit znovu a host mezitím čeká. Nic není zadarmo.",
-    "<b>Česká letní komedie bez cizích předloh.</b> Vlastní postavy a archetypy: plavčík s píšťalkou, kioskářka, spálený tatínek, děda v kruhu.",
-    "<b>Krátké směny, které se vejdou do kapsy.</b> Dvě a půl minuty, jasný cíl, tři hvězdy, výsledek s pointou.",
-    "<b>Rodinný tón.</b> Nikdo není terčem kvůli vzhledu, nikdo neprohrává krutě. Úpal končí mokrým ručníkem na čele.",
+    "<b>Adventura na jeden palec.</b> Žádná slovesná nabídka: ťuk znamená jít a použít, podržení prohlédnout. Na webu levé a pravé tlačítko myši.",
+    "<b>Žádné slepé uličky, ověřeno strojem.</b> Test prohledá všechny dosažitelné stavy hry a ověří, že konec jde dohrát z každého.",
+    "<b>Česká letní komedie.</b> Koupaliště s kioskem, plavčík s píšťalkou, děda v kruhu, správce kempu v ponožkách. Humor ze situací a archetypů.",
+    "<b>Krátké kapitoly.</b> Jedna kapitola je jedno odpoledne a jedno sezení. Hra se ukládá sama.",
+    "<b>Rodinný tón.</b> Nikdo není terčem kvůli vzhledu, první láska je nevinná, chyba je jen vtipná hláška.",
 ])
 
-H1("2. Pilíře designu")
+chapter(2)
 T(["Pilíř", "Co znamená", "Jak ho poznáme ve hře"], [
-    ["Vedro je spoluhráč i soupeř", "Horko nikdy není jen trest. V každém pásmu něco dává a něco bere.",
-     "Hráč vědomě drží Vojtu v pásmu Rozpálený a chladí se až těsně před úpalem."],
-    ["Každá cesta je rozhodnutí", "Mezi kioskem a hostem vždy existují aspoň dvě trasy s jinou cenou.",
-     "Tráva okolo, plavání napříč, běh po dlaždicích, zastávka ve stínu. Žádná není vždy nejlepší."],
-    ["Komedie ze situací", "Smích přichází z toho, co se stalo, ne z toho, kdo jak vypadá.",
-     "Uklouznutí s tácem, písknutí uprostřed sprintu, nanuk, který to vzdal metr před dekou."],
-    ["Čitelnost na první pohled", "Na malém displeji musí být jasné, kdo co chce a jak je na tom Vojta.",
-     "Bubliny s ikonou, kroužek trpělivosti, barva teploměru, kapky potu, výrazy hlav."],
-    ["Krátká směna, dlouhé léto", "Jedno sezení je jedna směna. Dál táhnou hvězdy, vybavení a příběh.",
-     "Směna 150 s, výsledek do 10 s, další směna na jedno klepnutí."],
-    ["Laskavý tón", "Hra se směje s postavami. Prohra je trapas, ne tragédie.",
-     "Padák znamená sbírání papírků, úpal mokrý ručník. Vždy lze hned zkusit znovu."],
+    ["Každé ťuknutí odpoví", "Prohlédnout nebo použít jde cokoli a vždy přijde replika, nejlépe s pointou.",
+     "Každé místo má vlastní popis; špatný předmět vyvolá aspoň výchozí hlášku a nic nerozbije."],
+    ["Logika světa, ne autora", "Řešení vyplývá z toho, jak se postavy a věci chovají.",
+     "Straka krade lesklé věci, tak dostane alobal. Správce se peče, tak chce nanuk."],
+    ["Nikdy se nezasekneš", "Žádný stav hry nevede do slepé uličky.",
+     "Test BFS v tests/story.test.ts; předměty potřebné později se jinde nespotřebují."],
+    ["Nápověda je v příběhu", "Každá hádanka má nápovědu v rozhovoru nebo popisu místa.",
+     "Děda Kruh ví o desetikoruně na dně, Šupinová ví, kde spadl klíč, Cvak umí shrnout úkol."],
+    ["Malované léto", "Jeden malovaný obraz na scénu, karikaturní postavy, teplé barvy.",
+     "Pozadí 1280 × 720, loutky z dílů, šedý pruh replik se strojopisem."],
+    ["Laskavý tón", "Hra se směje s postavami. Chyba je trapas, ne trest.",
+     "Ríša odejde, ne prohraje. Plavčík jen píská. Žádná smrt ani prohra."],
 ], [0.22, 0.38, 0.40])
 
-H1("3. Cílová skupina")
+chapter(3)
 T(["Skupina", "Co hledá", "Co jí hra dává"], [
-    ["Děti 7–12 let", "Rychlou, srozumitelnou hru s legračními postavami.", "Jednoduché ovládání, tři tlačítka, okamžitá odezva, Bomba a cákání."],
-    ["Náctiletí 12–17 let", "Výzvu, skóre, příběh o někom v jejich věku.", "Tři hvězdy, šňůry, optimalizace tras, linka s Klárou a Ríšou."],
-    ["Dospělí 25–45 let", "Krátkou hru na cestu a špetku nostalgie.", "Směna na jednu zastávku, archetypy z koupališť, suchý humor kioskářky."],
-    ["Rodiny", "Hru, kterou lze půjčit dítěti bez dozoru.", "Žádné nákupy, žádná reklama v jádru, žádný chat, vše offline."],
-], [0.2, 0.38, 0.42])
-P("Hra nemá mikrotransakce, loot boxy ani časovače, které by se daly přeskočit penězi. Obchodní model jádra je "
-  "jednorázová prémiová koupě nebo zdarma šířené demo první lokace s jednorázovým odemčením zbytku léta.")
+    ["Děti 7–10 let s rodičem", "Legrační postavy, jasný cíl, nic strašidelného.", "Jednoduché ťukání, čtení nahlas s rodičem, žádný časový tlak."],
+    ["Děti a náctiletí 10–15 let", "Samostatné hraní, hádanky, které jdou vyřešit.", "Logické výměny, nápovědy v rozhovorech, krátké kapitoly."],
+    ["Dospělí 30–45 let", "Nostalgii po adventurách konce 90. let a krátkou hru na večer.", "Malovaný styl, suchý humor, kapitola na jedno sezení."],
+    ["Rodiny", "Hru, kterou lze dát dítěti bez obav.", "Žádné nákupy, reklamy, chat ani sběr dat; vše offline, ukládá se samo."],
+], [0.22, 0.36, 0.42])
+P("Hra předpokládá čtení. Pro nejmenší je určená ke společnému hraní s rodičem; namluvení replik se posoudí v M2 "
+  "(kapitola 17).")
 
-H1("4. Herní smyčka")
-P("Hra má čtyři vnořené smyčky. Každá vyšší smyčka dává té nižší důvod a každá nižší té vyšší materiál.")
-H2("Okamžik (5–20 s): jedna donáška")
-d.DRAW(88, flow([
-    ("Objednávka", "bublina nad hostem\nběží trpělivost"),
-    ("Kiosk", "paní Vlasta připraví\n1,5–6 s"),
-    ("Tác", "AKCE u pultu\nnejvýš 2 kusy"),
-    ("Trasa", "tráva, dlažba,\nvoda nebo stín"),
-    ("Dýško", "čerstvost × čas\n+ šňůra"),
-], "další objednávka už čeká", [SUN, WOOD, SEA, WATER, GRASS]))
-H2("Směna (150 s): jedno odpoledne")
+chapter(4)
+P("Smyčka adventury je krátká a opakuje se v každé scéně: hráč prozkoumá místa, promluví s postavami, sebere, co jde, "
+  "použije nebo zkombinuje předměty a tím nastaví příznak, který otevře další scénu nebo další část hádanky.")
+d.DRAW(92, flow([
+    ("Prozkoumej", "prohlédni místa\na předměty"),
+    ("Mluv", "témata rozhovoru,\nnápovědy, lest"),
+    ("Seber", "předměty z míst\na od postav"),
+    ("Použij", "předmět na místo\nnebo zkombinuj"),
+    ("Odemkni", "příznak otevře\ndalší scénu"),
+], "nová scéna znamená nová místa, postavy a hádanky", [SEA, BERRY, GRASS, SUN, DEEP]))
+H2("Smyčka kapitoly")
 d.DRAW(60, flow([
-    ("13:00 Rozjezd", "objednávka\nkaždých 7,5 s"),
-    ("Špička", "až 4 objednávky\nnaráz"),
-    ("Horko roste", "chlazení stojí\nčas nebo dýško"),
-    ("17:30 Finiš", "objednávka\nkaždých 4,6 s"),
-    ("18:00 Kasa", "cíl 90 Kč\n1 až 3 hvězdy"),
-], None, [WATER_LIGHT, SUN, HEAT, MELON, DEEP]))
-H2("Den (5–8 min): směna a to kolem ní")
-d.DRAW(88, flow([
-    ("Rozhlas", "ranní hlášení:\nzvrat dne"),
-    ("Výbava", "kšiltovka, žabky,\ntaška, tác"),
-    ("Směna", "150 s roznášky"),
-    ("Výsledek", "Kč, hvězdy,\nsrdíčka, hláška"),
-    ("Večer", "nákup, pohlednice,\nscéna s Klárou"),
-], "zítra je taky den. A taky vedro.", [SEA, GRASS, SUN, DEEP, BERRY]))
-H2("Kampaň (jedno léto): šest lokací")
-d.DRAW(58, flow([
-    ("Koupaliště", "5 směn"), ("Kemp", "5 směn"), ("Tábor", "5 směn"),
-    ("Rybník", "5 směn"), ("Pouť", "5 směn"), ("Letní kino", "finále"),
-], None, [accent(k) for k in CHAPTER_ORDER]))
-P("Smyčky den a kampaň jsou návrh pro milníky M2 až M5. Vertikální řez M1 obsahuje kompletní okamžik a směnu.")
+    ("Cíl", "Klára: pozvání\ndo kina"),
+    ("Problém", "Cvak: film\na klíč"),
+    ("Dvě vlákna", "film a klíč\nv libovolném pořadí"),
+    ("Odevzdání", "film Cvakovi,\nklíč do kabiny"),
+    ("Závěr", "dva lístky\na obrázek"),
+], None, [BERRY, MELON, SEA, GRASS, DEEP]))
+P("Jedna kapitola odpovídá jednomu odpolednímu příběhu. Kapitola začíná vysloveným cílem, pokračuje bránou (scény se "
+  "odemknou rozhovorem), pak běží dvě až tři souběžná vlákna hádanek a končí jedním finálním rozhovorem.")
 
-H1("5. Mechaniky")
-H2("5.1 Horko")
-P("Horko je ukazatel 0–100 a hlavní zdroj napětí. Roste, kdykoli je Vojta na slunci, a klesá ve stínu a ve vodě. "
-  "Čtyři pásma mění rychlost pohybu a rychlost tání zboží na tácu.")
-d.DRAW(74, heat_meter)
-T(["Zdroj", "Změna Horka", "Poznámka"], [
-    ["Slunce (mimo stín a vodu)", "+4 za sekundu", "Základ. Z počátečních 18 do pásma Úpal za 18 s chůze po trávě."],
-    ["Dlaždice kolem bazénu", "+1,0 za sekundu", "Přičítá se ke slunci. Dlažba pálí."],
-    ["Běh", "+2,5 za sekundu", "Přičítá se ke slunci."],
-    ["Kus na tácu", "+0,6 za sekundu a kus", "Plný tác = +1,2. Běh s plným tácem po dlažbě dává +8,7 za sekundu."],
-    ["Stín (markýza kiosku, slunečníky)", "−3 za sekundu", "Ruší všechny přírůstky. Zboží ve stínu taje jen 0,4× rychlostí."],
-    ["Voda (bazén)", "−11 za sekundu", "Ze 100 na 0 za zhruba 9 s. Zboží ve vodě taje 0,4× rychlostí."],
-    ["Cáknutí od Bomby", "−14 jednorázově", "Když je Vojta do 135 jednotek od dopadu. Zároveň vzniknou dvě louže."],
-    ["Snězený nanuk / limonáda", "−40 / −25 jednorázově", "Vojta 0,75 s stojí, kus mizí z tácu a kiosk ho připravuje znovu. Langoš sníst nejde."],
-], [0.30, 0.22, 0.48])
-P("<b>Úpal.</b> V pásmu Úpal! (od 90) Vojta zpomalí na 72 % rychlosti a kape z něj pot. Jakmile Horko dosáhne 100, "
-  "běží čtyřsekundový odpočet; po něm Vojta zkolabuje a směna končí. Když Horko klesne pod 100, odpočet se vrací "
-  "dvojnásobnou rychlostí, takže krátké škrtnutí o strop je přežitelné.")
-H2("5.2 Objednávky a kiosk")
+chapter(5)
+H2("5.1 Slovesa")
+P("Hra má dvě slovesa a předmět. Nabídka sloves z klasických adventur je nahrazená gesty, aby šla hrát palcem.")
+T(["Sloveso", "Jak", "Co se stane"], [
+    ["Jít", "Ťuk do prázdného místa", "Vojta dojde k nejbližšímu povolenému bodu chodící plochy."],
+    ["Použít", "Ťuk na místo", "Vojta dojde k místu, otočí se k němu a provede pravidlo „use“. U postavy otevře rozhovor."],
+    ["Prohlédnout", "Podržet, pravé tlačítko nebo Oko", "Vojta se k místu jen otočí a řekne popis. Nikam nechodí."],
+    ["Použít na", "Ťuk na předmět, pak na místo", "Pravidlo „use“ s předmětem. Bez pravidla zazní výchozí hláška a předmět zůstane."],
+    ["Zkombinovat", "Ťuk na předmět, pak na jiný předmět", "Recept z COMBOS, jinak „Tyhle dvě věci k sobě nepatří.“"],
+    ["Prohlédnout předmět", "Podržet předmět v inventáři", "Vojtův popis předmětu."],
+], [0.17, 0.30, 0.53])
+H2("5.2 Inventář a předměty")
 UL([
-    "Hosté objednávají jeden kus: <b>nanuk</b> (váha výběru 40 %), <b>limonádu</b> (35 %) nebo <b>langoš</b> (25 %).",
-    "První objednávka přijde 1,2 s po začátku. Interval mezi objednávkami se během směny plynule zkracuje ze 7,5 s na 4,6 s.",
-    "Současně mohou být aktivní nejvýš 4 objednávky; host s aktivní objednávkou další nezadá.",
-    "Kiosk začne připravovat hned. Příprava trvá 1,5 s (nanuk), 2,5 s (limonáda) nebo 6 s (langoš). Hotový kus čeká na pultu a netaje.",
-    "Trpělivost hosta běží od chvíle objednání, tedy i během přípravy. Základ je 32 s krát faktor hosta.",
-    "Když trpělivost vyprší, host podá <b>stížnost</b> a šňůra se vynuluje. Třetí stížnost znamená padáka.",
+    "Inventář je pruh pod scénou. Předměty jsou čtvercové ikony; vybraný předmět má žlutý rámeček a popisek „Použít … na“.",
+    "Kapitola 1 má <b>9 předmětů</b>: potápěčské brýle, desetikoruna, nanuk, alobal, šňůra na prádlo, magnet, magnet na šňůře, cívka s filmem, klíč od kabiny.",
+    "Předmět vzniká příkazem give a mizí příkazem take. Špatné použití předmět nikdy nespotřebuje.",
+    "Každý předmět jde získat a každý se někde uplatní; hlídá to test.",
 ])
-H2("5.3 Tác, čerstvost a tání")
-P("Na tác se vejdou nejvýš <b>2 kusy</b>. Každý kus má čerstvost od 1 do 0. Nanuk vydrží na slunci v pásmu Svěží 17 s, "
-  "limonáda 32 s, langoš se nekazí. Pásmo Horka tání násobí (až ×2,2 v úpalu), stín a voda ho násobí 0,4. Kus s nulovou "
-  "čerstvostí z tácu zmizí a kiosk začne připravovat náhradu, trpělivost hosta ale běží dál. V nejhorším pásmu vydrží "
-  "nanuk necelých 8 sekund.")
-H2("5.4 Dýško")
-CODE("dýško = max(1, zaokrouhli(základ × (0,4 + 0,6 × čerstvost) × (0,55 + 0,45 × trpělivost) × host)) + šňůra<br/>"
-     "šňůra = min(celá část(donášky v řadě / 2), 3)")
-T(["Zboží", "Základ", "Příprava", "Výdrž na slunci", "Chlazení při snězení", "Role v rozhodování"], [
-    ["Nanuk", "8 Kč", "1,5 s", "17 s", "−40 Horka", "Rychlý výdělek, ale závod s táním. Nouzová brzda proti úpalu."],
-    ["Limonáda", "6 Kč", "2,5 s", "32 s", "−25 Horka", "Bezpečná zakázka, dobrá do dvojice na tác."],
-    ["Langoš", "11 Kč", "6 s", "nekazí se", "nelze sníst", "Nejvyšší dýško, dlouhá příprava ukrajuje trpělivost."],
-], [0.13, 0.10, 0.12, 0.15, 0.18, 0.32])
+H2("5.3 Kombinace")
+P("Kombinace jsou recepty dvou předmětů v poli COMBOS, pořadí nehraje roli. Kapitola 1 má jednu: <b>magnet + šňůra na "
+  "prádlo = magnet na šňůře</b>. Nápovědu dává paní Šupinová („magnet na provázku dělal můj nebožtík taky“) a molo, "
+  "když na něj hráč zkusí samotný magnet.")
+H2("5.4 Rozhovory s tématy")
 UL([
-    "<b>Čerstvost</b> a <b>trpělivost</b> jsou podíly 0–1 v okamžiku předání. I úplně rozteklá a pozdní donáška dá aspoň 1 Kč.",
-    "<b>Šňůra</b> roste každou donáškou a dává +1 Kč za každé dvě donášky v řadě, nejvýš +3 Kč. Nuluje ji stížnost, uklouznutí a písknutí.",
-    "<b>Perfektní donáška</b> má čerstvost aspoň 0,6 a zbývající trpělivost aspoň 0,4. Perfektní donáška Kláře přidá srdíčko (nejvýš 3 za směnu).",
+    "Ťuk na postavu otevře rozhovor: postava pozdraví a místo inventáře se ukáže číslovaný seznam témat.",
+    "Téma může mít podmínku (předmět v kapse, příznak) a může být jednorázové (once); vyčerpané téma zmizí.",
+    "Rozloučení „Tak zatím.“ přidává engine ke každému rozhovoru sám.",
+    "Rozhovor nese tři druhy obsahu: <b>vtip</b> (plavčíkovo jméno), <b>nápovědu</b> (Děda o desetikoruně) a <b>akci</b> (lest na Ríšu, nákup nanuku, odevzdání filmu).",
 ])
-H2("5.5 Pohyb a povrchy")
-T(["Povrch / režim", "Rychlost", "Horko", "Riziko a užitek"], [
-    ["Tráva, chůze", "150", "slunce", "Bezpečný základ. Dlouhé obcházení bazénu."],
-    ["Tráva, běh (držet BĚH)", "255", "slunce + běh", "Bez postihu, jen rychle hřeje."],
-    ["Dlaždice, chůze", "150", "slunce + dlažba", "Nejkratší suchá cesta kolem bazénu."],
-    ["Dlaždice, běh", "255", "slunce + dlažba + běh", "V dohledu plavčíka písknutí, v louži uklouznutí."],
-    ["Voda, plavání", "105 (s tácem 76)", "−11 za sekundu", "Zkratka napříč bazénem a nejsilnější chlazení. Běžet nejde."],
-    ["Stín", "podle povrchu", "−3 za sekundu", "Zastávka: chladí pomaleji než voda, ale šetří zboží."],
-], [0.25, 0.17, 0.22, 0.36])
-S("Rychlosti jsou v herních jednotkách za sekundu a násobí se pásmem Horka (×1 / ×1,1 / ×1,22 / ×0,72). Pohyb do hloubky "
-  "scény je zpomalen na 72 %, aby odpovídal perspektivě.")
-H2("5.6 Plavčík, Bomba a louže")
+H2("5.5 Mapa")
+P("Tlačítko Mapa (klávesa M) se objeví, jakmile jsou odemčené aspoň dvě scény. Mapa „Kapří Lhota“ ukazuje náhledy "
+  "odemčených scén v pořadí SCENE_ORDER. Cestování je okamžité, Vojta se objeví na startovním bodě scény.")
+H2("5.6 Příznaky a podmínky")
+P("Celý logický stav hry je čtveřice <b>scéna, inventář, příznaky, otevřený rozhovor</b>. Příznak je pojmenovaná "
+  "událost (risa_odesel, klic_nalezen). Podmínka má čtyři části a všechny musí platit:")
+T(["Část", "Význam", "Příklad z kapitoly 1"], [
+    ["has", "Vojta má všechny tyto předměty.", "Volba „Dejte si nanuk.“ jen s nanukem."],
+    ["lacks", "Vojta nemá žádný z těchto předmětů.", "„Zatím hledám.“ jen bez cívky a bez klíče."],
+    ["flags", "Všechny příznaky jsou nastavené.", "Alobal na trávě je vidět až po risa_odesel."],
+    ["not", "Žádný z příznaků není nastavený.", "Ríša je vidět jen bez risa_odesel."],
+], [0.12, 0.40, 0.48])
+P("Podmínky řídí viditelnost míst, výběr pravidla, nabídku témat a odemčení scén.")
+H2("5.7 Nápovědy přes postavy")
 UL([
-    "<b>Pan Píšťala</b> obchází bazén po dlaždicích rychlostí 62. Když Vojta běží po dlaždicích blíž než 190 jednotek, zapíská: "
-    "Vojta stojí 1,3 s a šňůra padá. Po písknutí má plavčík 3,5 s pauzu.",
-    "<b>Bomba</b> vyčkává 5 až 9 s, rozběhne se a skočí do bazénu. Dopad ochladí Vojtu, je-li do 135 jednotek, a nechá na dlažbě u horní "
-    "hrany bazénu dvě louže na 9 s.",
-    "<b>Louže</b> je neškodná při chůzi. Běh přes louži na dlaždicích znamená uklouznutí: 1,15 s na zemi, prázdný tác a konec šňůry. "
-    "Kiosk rozsypané kusy připraví znovu, trpělivost hostů ale běží.",
+    "Každá hádanka má aspoň jednu nápovědu v rozhovoru nebo popisu místa, většina dvě z různých míst.",
+    "Lákavé omyly mají vlastní hlášku, která zároveň napoví (desetikorunu straka nedostane, samotný magnet potřebuje provázek).",
+    "Postavy pro rekapitulaci: pan Cvak („Zatím hledám.“ zopakuje, kde hledat) a Klára („Už vím, co se v kině stalo.“).",
+    "Tlačítko Místa (klávesa H) na 2,5 s ukáže popisky všech míst ve scéně, takže hráč nemusí hledat pixely.",
 ])
-H2("5.7 Konce směny")
-T(["Konec", "Podmínka", "Výsledek"], [
-    ["Výhra", "V 18:00 je v kasičce aspoň 90 Kč.", "1 až 3 hvězdy (90 / 130 / 170 Kč), Vojta jásá."],
-    ["Čas", "V 18:00 je v kasičce méně než 90 Kč.", "Bez hvězd. „Na jeden lístek to je. Na dva ne.“"],
-    ["Úpal", "Horko drží 100 po dobu 4 s.", "Okamžitý konec. Vojta se probere pod slunečníkem."],
-    ["Padák", "Tři stížnosti.", "Okamžitý konec. Paní Vlasta sebere tác. Dočasně."],
-], [0.14, 0.42, 0.44])
+H2("5.8 Žádné slepé uličky")
+P("Test v <i>tests/story.test.ts</i> projde prohledáváním do šířky (BFS) všechny stavy dosažitelné ze startu a pro "
+  "každý ověří, že z něj vede cesta ke konci hry. Dále hlídá, že každý předmět jde získat a uplatnit, že místa leží "
+  "v chodící ploše a mají jedinečná id, a přehraje oficiální řešení. Stav, ve kterém by hráč spotřeboval potřebný "
+  "předmět nebo zavřel cestu, by test okamžitě odhalil.")
 
-H1("6. Ovládání")
-P("Hra se ovládá dvěma palci. Levý palec řídí pohyb, pravý tři tlačítka. Žádná gesta, žádné dvojité klepnutí, "
-  "žádný text, který by bylo nutné číst během akce.")
-T(["Akce", "Dotyk", "Klávesnice (web)", "Chování"], [
-    ["Pohyb", "Virtuální joystick vlevo (průměr 120)", "WASD nebo šipky", "Analogový; mrtvá zóna 12 %. Ve vodě se automaticky plave."],
-    ["AKCE", "Velké tlačítko vpravo dole (78)", "J nebo mezerník", "Kontextové: u hosta s odpovídající objednávkou podej, u pultu vezmi. Podání má přednost."],
-    ["BĚH", "Tlačítko vlevo od AKCE (60), držet", "Shift nebo K, držet", "Rychlost 255 místo 150. Ve vodě nefunguje."],
-    ["SNĚZ", "Tlačítko nad AKCÍ (60)", "L", "Sní první nanuk nebo limonádu z tácu. Tlačítko je vidět jen s jedlým kusem na tácu."],
-    ["Pauza", "Tlačítko vpravo nahoře (min. 44)", "Esc nebo P", "Zastaví simulaci, nabídne Pokračovat a Znovu (Nastavení od M2)."],
-], [0.11, 0.28, 0.19, 0.42])
+chapter(6)
+P("Hra se ovládá jedním prstem nebo myší. Klávesnice na webu jen zrychluje.")
+T(["Akce", "Dotyk", "Myš", "Klávesnice"], [
+    ["Jít / použít", "Ťuk", "Levé tlačítko", "–"],
+    ["Prohlédnout", "Podržet (déle než 0,45 s) nebo Oko a ťuk", "Pravé tlačítko nebo Oko", "–"],
+    ["Název místa", "Tlačítko Místa", "Najetí kurzorem", "H"],
+    ["Vybrat předmět", "Ťuk v inventáři", "Klik v inventáři", "–"],
+    ["Použít předmět na", "Ťuk na předmět, pak na místo", "Klik na předmět, pak na místo", "–"],
+    ["Zkombinovat", "Ťuk na předmět, pak na jiný", "Klik na předmět, pak na jiný", "–"],
+    ["Zrušit výběr", "Ťuk na stejný předmět nebo do prázdna", "Totéž", "–"],
+    ["Přeskočit repliku", "Ťuk", "Klik", "Mezerník, Enter"],
+    ["Téma rozhovoru", "Ťuk na volbu", "Klik na volbu", "Číslice 1–9"],
+    ["Mapa", "Tlačítko Mapa", "Tlačítko Mapa", "M"],
+    ["Menu", "Tlačítko Menu", "Tlačítko Menu", "Esc"],
+], [0.20, 0.32, 0.28, 0.20])
 UL([
-    "Tlačítko AKCE mění popisek a ikonu podle toho, co právě udělá (Vezmi / Podej). Když nic udělat nejde, je ztlumené.",
-    "Dosah podání je 78 jednotek, dosah pultu také 78. Hráč nemusí mířit přesně; vybere se nejbližší host, kterému lze něco podat.",
-    "Joystick má v M1 pevné místo vlevo dole. Plovoucí varianta (objeví se pod palcem) a režim pro leváky jsou plán pro M2.",
-    "Na webu se hraje klávesnicí. Gamepad je zapojený (levá páčka, A akce, B/RB/RT běh, X sněz, Start pauza), ale zatím neotestovaný na zařízení.",
+    "Ťuk během repliky jen přeskočí repliku; nepohne Vojtou. Během rozhovoru scéna na ťuk nereaguje.",
+    "Když se klikací plochy překrývají, vyhrává menší (alobal na trávě před Ríšou, cívka před břízou).",
+    "Úvodní obrazovka nabízí <b>Pokračovat</b> (když existuje uložená hra) a <b>Nová hra</b>; Enter nebo mezerník spustí výchozí volbu.",
 ])
 
-d.BREAK()
-H1("7. Vertikální řez M1: Směna na koupališti")
-P("M1 dokazuje, že jádro baví: jedna lokace, jedna směna, kompletní smyčka od objednávky po výsledkovou obrazovku. "
-  "Čísla v této kapitole i v kapitole 5 odpovídají souboru <i>src/game/constants.ts</i>, který je zdrojem pravdy.")
-d.DRAW(190, pool_map)
-S("Tmavé ovály jsou stín, červená čárkovaná linka je obchůzka plavčíka (dohled 190 jednotek), trojúhelník je start Vojty.")
-T(["Host", "Kde", "Dýško", "Trpělivost", "Čím je zajímavý"], [
-    ["Klára", "Deka nahoře u bazénu", "×1,0", "×1,0 (32 s)", "Perfektní donášky dávají srdíčka a tři příběhové repliky."],
-    ["Teta Květa", "Lehátko vpravo nahoře", "×1,2", "×0,9 (28,8 s)", "Nejlepší dýška, ale čeká nerada."],
-    ["Pan Opálený", "Pravý okraj bazénu", "×1,0", "×1,0 (32 s)", "Nejdál od kiosku. Nejkratší cesta vede vodou, nejrychlejší po dlažbě."],
-    ["Děda Kruh", "Plave uprostřed bazénu", "×1,1", "×1,25 (40 s)", "Obsloužit ho lze jen z vody. Trpělivý."],
-    ["Ríša", "Lehátko dole pod bazénem", "×0,5", "×0,8 (25,6 s)", "Poloviční dýško, nejmenší trpělivost. Zdroj stížností."],
-], [0.15, 0.22, 0.09, 0.15, 0.39])
-H2("Rozhodnutí, která M1 nabízí")
+chapter(7)
+P("V kapitole 1 je progrese čistě příběhová: scény se odemykají příznaky z rozhovorů a místa se objevují podle "
+  "příznaků. Nejsou body, úrovně ani měny.")
+d.DRAW(78, strip(SCENES_K1))
+T(["Scéna", "Podmínka odemčení", "Kdo příznak nastaví", "Co scéna přinese"], [
+    ["Koupaliště U Tří vrb", "od začátku", "–", "Brýle, desetikoruna, nanuk, alobal, šňůra; zadání od Kláry"],
+    ["Letní kino", "cil_kino", "Klára: „Půjdeš se mnou v sobotu do letního kina?“", "Zadání od Cvaka, kabina, finále"],
+    ["Kemp Borůvka", "cvak_mluvil", "Cvak: „Co se stalo?“", "Magnet, výměna se strakou, cívka"],
+    ["Rybník Žabák", "cvak_mluvil", "Cvak: „Co se stalo?“", "Rada Šupinové, klíč z konce mola"],
+], [0.20, 0.16, 0.34, 0.30])
+H2("Progrese mezi kapitolami (návrh)")
 UL([
-    "<b>Co vzít na tác:</b> dva nanuky jsou 16 Kč základu, ale druhý se rozteče, když je první host daleko.",
-    "<b>Kudy jít:</b> k Opálenému vede cesta vodou (chladí, je pomalá, míjí Dědu) nebo po dlaždicích (rychlá, hřeje, hlídá ji plavčík).",
-    "<b>Kdy běžet:</b> běh je bezpečný na trávě a podezřele výhodný na dlažbě, dokud je plavčík na druhé straně bazénu.",
-    "<b>Kdy se chladit:</b> skočit do vody cestou, nebo dojít ještě jednu donášku v pásmu Rozpálený, kde jsou nohy nejrychlejší?",
-    "<b>Koho obětovat:</b> když hoří dvě objednávky, Ríšovo poloviční dýško za stížnost stojí. Nebo ne, když je to třetí stížnost.",
-    "<b>Sníst, nebo donést:</b> snězený nanuk srazí Horko o 40, ale kiosk ho připravuje znovu a hostovi dál ubývá trpělivost. V úpalu je to přesto nejrychlejší záchrana.",
-])
-H2("Orientační vyvážení")
-P("Průměrný základ dýška podle vah výběru je zhruba 8 Kč. Za směnu přijde nejvýš kolem 24 objednávek. Cíl 90 Kč "
-  "odpovídá přibližně 12 slušným donáškám, tři hvězdy (170 Kč) vyžadují téměř bezchybnou směnu s držením šňůry. "
-  "Hodnoty jsou odhad z konstant; cílová úspěšnost prvního pokusu je 40–60 % a ověří se herními testy v M2.")
-H2("Co M1 obsahuje a co ne")
-T(["Hotovo v M1", "Odloženo"], [
-    ["Engine směny: Horko, objednávky, tác, tání, dýško, šňůra, srdíčka", "Více směn a modifikátory dne (M2)"],
-    ["Plavčík, Bomba, louže, uklouznutí, písknutí", "Náhodné události: bouřka, zmrzlinář, výpadek proudu (M2)"],
-    ["Pět hostů, kioskářka, čtyři konce směny, výsledková obrazovka", "Uložení postupu, nastavení, zvuk a hudba (M2)"],
-    ["Malované pozadí a 2D loutky ve stylu adventur konce 90. let, HUD, dotyk i klávesnice", "Mapa léta, vybavení, pohlednice, scény s Klárou (M3)"],
-    ["Testy enginu přes node:test (horko, obsluha, směna)", "Tutoriál vedený hláškami paní Vlasty (M2)"],
-], [0.5, 0.5])
-
-H1("8. Progrese")
-P("Progrese je návrh pro milníky M3 až M5. Stojí na čtyřech měnách, z nichž každá odpovídá jinému důvodu hrát "
-  "a žádná se nedá koupit za skutečné peníze.")
-T(["Měna", "Jak se získává", "K čemu je", "Motivace"], [
-    ["Spropitné (Kč)", "Donášky během směny.", "Vybavení a spotřební drobnosti.", "Chci být silnější."],
-    ["Hvězdy", "1–3 za vyhranou směnu podle kasičky.", "Odemykají další lokace na mapě léta.", "Chci vidět, co je dál."],
-    ["Srdíčka", "Perfektní donášky Kláře, nejvýš 3 za směnu.", "Odemykají příběhové scény s Klárou.", "Chci vědět, jak to dopadne."],
-    ["Pohlednice", "Úkoly směn a skryté momenty.", "Sběratelské album s texty.", "Chci mít všechno."],
-], [0.16, 0.30, 0.30, 0.24])
-H2("Vybavení (návrh hodnot)")
-T(["Vybavení", "Cena", "Účinek", "Odemčení"], [
-    ["Kšiltovka", "60 Kč", "Přírůstek Horka ze slunce −15 %.", "Od začátku"],
-    ["Žabky", "90 Kč", "Dlaždice nepřidávají Horko.", "Po 2. směně koupaliště"],
-    ["Mokrý ručník", "120 Kč", "Po vylezení z vody 4 s bez přírůstku Horka.", "Kemp"],
-    ["Chladicí taška", "150 Kč", "Tání na tácu −30 %.", "Kemp"],
-    ["Větší tác", "220 Kč", "Kapacita 3 kusy místo 2.", "Tábor"],
-    ["Zvonek na kolo", "180 Kč", "Dav na pouti uhýbá z cesty.", "Pouť"],
-    ["Slamák od tety Květy", "příběh", "Stín chladí o třetinu rychleji.", "3 hvězdy ve všech směnách koupaliště"],
-], [0.22, 0.10, 0.40, 0.28])
-P("Do směny si Vojta bere nejvýš <b>dva</b> kusy vybavení. Vybavení neruší jádro: Horko dál roste, jen se mění, "
-  "které riziko si hráč může dovolit. Tři hvězdy musí být dosažitelné i bez vybavení.")
-H2("Hvězdy a mapa léta")
-T(["Lokace", "Potřebné hvězdy", "Směn", "Hvězd k zisku"], [
-    ["1 · Koupaliště U Tří vrb", "0", "5", "15"],
-    ["2 · Kemp Borůvka", "6", "5", "15"],
-    ["3 · Tábor Stříbrná šipka", "15", "5", "15"],
-    ["4 · Rybník Žabák", "26", "5", "15"],
-    ["5 · Pouť na návsi", "38", "5", "15"],
-    ["6 · Letní kino", "50", "5", "15"],
-], [0.40, 0.22, 0.16, 0.22])
-P("Prahy rostou pomaleji než nabídka hvězd: k odemčení další lokace stačí zhruba dvě hvězdy na směnu, takže hráč "
-  "nemusí být dokonalý, ale nemůže lokace jen proběhnout na jednu hvězdu.")
-H2("Srdíčka a scény s Klárou")
-P("Každá lokace má tři scény (za 3, 8 a 13 srdíček získaných v dané lokaci). Scény jsou krátké, nejvýš šest replik, "
-  "a dají se přeskočit. Počet scén rozhoduje o variantě epilogu, viz <i>docs/story-bible.md</i>.")
-
-H1("9. Ekonomika")
-T(["Tok", "Zdroj", "Odtok", "Pojistka"], [
-    ["Spropitné", "90–170 Kč za vyhranou směnu, i prohraná směna dává vydělané Kč.", "Vybavení 60–220 Kč, opakovatelné drobnosti.", "Opakování směny dává jen rozdíl proti osobnímu rekordu."],
-    ["Hvězdy", "Nejvýš 3 za směnu, celkem 90.", "Neutrácejí se, jen se počítají.", "Práh další lokace je vždy splnitelný na 2 hvězdy za směnu."],
-    ["Srdíčka", "Nejvýš 3 za směnu.", "Neutrácejí se.", "Scény se odemykají součtem, nikdy se neztrácí."],
-    ["Pohlednice", "1 za splněný úkol směny, 6 skrytých.", "Neutrácejí se.", "Úkoly jsou vidět předem, skryté mají nápovědu."],
-], [0.14, 0.32, 0.26, 0.28])
-UL([
-    "<b>Žádné mikrotransakce</b> v návrhu jádra: žádná prémiová měna, energie ani reklama za odměnu.",
-    "<b>Opakovatelné drobnosti</b> (návrh): opalovací krém 15 Kč (první minuta směny s polovičním sluncem), láhev vody 20 Kč (jedno ochlazení −30 bez snězení zboží).",
-    "<b>Příběhový nákup:</b> dva lístky do letního kina stojí 90 Kč, tedy přesně cíl první směny. Lístky jsou příběhový předmět, ne měna.",
-    "<b>Tempo:</b> první vybavení si hráč koupí po první vyhrané směně, poslední kolem páté lokace. Kasička se nikdy nenuluje.",
-    "<b>Obtížnost:</b> cíle směn rostou v rámci lokace (návrh 90 / 100 / 110 / 120 / 130 Kč), vybavení a znalost tras růst vyrovnávají.",
+    "Po závěru kapitoly se odemkne další kapitola léta; dokončené kapitoly jdou hrát znovu.",
+    "Každá kapitola začíná s prázdnými kapsami. Jeden předmět si Vojta odnese jako suvenýr (např. potápěčské brýle) a v pozdější kapitole se hodí.",
+    "Mapa Kapří Lhoty se rozrůstá: kapitoly přidávají nové scény a vracejí se do starých v jiné denní době.",
 ])
 
-H1("10. Kampaň: šest lokací jednoho léta")
-P("Smyšlené městečko <b>Kapří Lhota</b> leží u říčky <b>Šplouchavky</b>. Každá lokace je jedna kapitola příběhu "
-  "a pět směn. Jádro zůstává: někdo něco chce, Vojta to donese, Horko roste. Každá lokace k tomu přidává jeden zvrat, "
-  "který mění čtení mapy.")
-d.DRAW(92, location_strip)
-T(["Lokace", "Co se roznáší", "Zvrat mechaniky", "Strážce pravidel", "Chlazení"], [
-    ["1 · Koupaliště U Tří vrb", "Nanuk, limonáda, langoš z kiosku", "<b>Bazén jako zkratka.</b> Voda chladí a zkracuje cestu, dlaždice hlídá plavčík, Bomba dělá louže.", "Pan Píšťala, plavčík", "Bazén, slunečníky, markýza"],
-    ["2 · Kemp Borůvka", "Špekáček, malinovka, meloun", "<b>Polední klid a oheň.</b> Zóny spících kempařů, kde běh budí; stanové šňůry; špekáčky si Vojta opéká sám a hlídá okno „akorát“.", "Pan Kolík, správce kempu", "Sprcha na žeton, stín borovic"],
-    ["3 · Tábor Stříbrná šipka", "Čaj z várnice, chleba s máslem, meloun", "<b>Pohyblivé cíle a nástup.</b> Oddíly se přesouvají mezi stanovišti; na povel „Nástup!“ musí všichni 3 s stát; čaj při běhu šplíchá.", "Hlavní vedoucí Bobr", "Umývárna, les"],
-    ["4 · Rybník Žabák", "Limonáda, rybí bageta, nanuk", "<b>Šlapadlo.</b> Vojta rozváží po vodě: setrvačnost, vlny, rákosí. Rybáři chtějí klid, kachny kradou z tácu.", "Kapitán Bidlo, půjčovna", "Skok do vody, vrby na břehu"],
-    ["5 · Pouť na návsi", "Cukrová vata, jablko v karamelu, limonáda", "<b>Dav a kolotoč.</b> Proudy lidí brzdí cestu, hosty na atrakcích lze obsloužit jen při zastávce. Ríša roznáší z konkurenčního stánku.", "Pan Cukrkandl, principál", "Kašna, stín kolotoče"],
-    ["6 · Letní kino", "Limonáda, pražená kukuřice, nanuk", "<b>Tma a ticho.</b> Běh dělá hluk, kužel projektoru se nesmí křížit, přestávka mezi kotouči je špička. Dusno před bouřkou.", "Paní Baterková, uvaděčka", "Větrák u kabiny, první kapky"],
-], [0.17, 0.17, 0.36, 0.15, 0.15])
-H2("Stavba lokace: pět směn")
-T(["Směna", "Role", "Příklad na koupališti"], [
-    ["1 · Seznámení", "Představí zvrat lokace v klidném tempu.", "„První den“: základní pravidla, vedení hláškami paní Vlasty."],
-    ["2 · Přitvrzení", "Více objednávek, první modifikátor dne.", "„Vlna veder“: slunce hřeje o čtvrtinu víc, jeden slunečník navíc."],
-    ["3 · Zvláštní den", "Jedno pravidlo se dočasně změní.", "„Dětský den“: dva skokani, dvojnásobek louží i cáknutí."],
-    ["4 · Zkouška", "Strážce pravidel je přísnější.", "„Kontrola“: plavčík má větší dohled a kratší pauzu mezi písknutími."],
-    ["5 · Tropický den", "Finále lokace, všechno naráz.", "„Tropická sobota“: plno hostů, šest míst, cíl 130 Kč."],
-], [0.2, 0.36, 0.44])
-H2("Příběhová linka")
-P("Vojta si v první kapitole vydělá na dva lístky do letního kina. Promítačka se ale porouchá a promítání se odkládá. "
-  "Léto pak Vojtu i Kláru vede přes kemp, tábor, rybník a pouť, kde lístky málem skončí v tombole. Finále je poslední "
-  "prázdninová sobota v letním kině: Vojta nejdřív obslouží celé hlediště a teprve potom si sedne. Léto končí první "
-  "bouřkou. Podrobnosti, scény a hlášky jsou v <i>docs/story-bible.md</i>.")
+chapter(8)
+P("V adventuře nejsou měny, jen předměty a jejich směna. Ekonomika je řetěz výměn, který dává smysl ve světě "
+  "a zároveň tvoří hádanku.")
+T(["Předmět", "Jak ho Vojta získá", "Co za něj dostane"], [
+    ["Hodnocení „za deset“", "Vlastní pohotovost", "Potápěčské brýle od Bomby (půjčka „až budeš slavnej“)"],
+    ["Potápěčské brýle", "Bomba", "Desetikoruna ze dna bazénu"],
+    ["Desetikoruna", "Dno bazénu", "Nanuk za osm korun; dvě koruny paní Vlasta dluží „do konce prázdnin“"],
+    ["Nanuk", "Kiosk", "Magnet z lednice od správce Lojzy"],
+    ["Šňůra na prádlo", "Převlékací kabinky („Půjčuju si ji. Na neurčito.“)", "S magnetem udici na železo"],
+    ["Alobal", "Tráva po Ríšovi", "Cívku s filmem od straky („lesklé za lesklé“)"],
+    ["Magnet na šňůře", "Kombinace", "Klíč od kabiny z rybníka"],
+    ["Film a klíč", "Straka a rybník", "Dva lístky do kina zdarma"],
+], [0.20, 0.34, 0.46])
+UL([
+    "<b>Ceny jsou vtip i nápověda.</b> Ceník: nanuk osm, limonáda šest, langoš jedenáct. Loďka 50 Kč na hodinu, na tu Vojta nemá.",
+    "<b>Každá výměna je jednorázová</b> a nedá se promarnit: desetikorunu jde utratit jen za nanuk, nanuk dát jen Lojzovi.",
+    "<b>Žádné mikrotransakce.</b> Žádná měna za peníze, nápovědy za peníze, reklamy ani energie.",
+    "<b>Obchodní model (návrh):</b> web zdarma; v obchodech první kapitola zdarma a celé léto jednorázovou koupí, bez nákupů uvnitř hry.",
+])
 
-H1("11. Postavy a archetypy")
-P("Postavy jsou původní. Jména jsou mluvicí a přehnaná, aby bylo zřejmé, že nejde o skutečné lidi. Humor míří na "
-  "roli a situaci, nikdy na tělo, věk nebo původ.")
-T(["Postava", "Archetyp", "Role ve hře", "Typická hláška"], [
-    ["Vojta Kadlec (16)", "Brigádník, který to myslí vážně", "Hrdina. Roznáší, potí se, komentuje vlastní trapasy.", "„Jsem rychlej, protože hořím.“"],
-    ["Klára (16)", "Holka s knížkou", "První láska. Zdroj srdíček a příběhových scén. Neteř tety Květy.", "„V sobotu je letní kino. Jen tak říkám.“"],
-    ["Ríša (17)", "Frajer se zrcadlovkami", "Rival. Poloviční dýško, malá trpělivost. Na pouti soupeř v roznášce.", "„Dýško? Rada zní: zrychli.“"],
-    ["Pan Píšťala", "Plavčík a správce", "Strážce pravidel koupaliště. Píská za běh po dlaždicích.", "„Neběhat kolem bazénu!“"],
-    ["Paní Vlasta", "Kioskářka", "Připravuje zboží, vede tutoriál, suše glosuje. Vojtova šéfová.", "„Kečup je za příplatek. Úsměv taky.“"],
-    ["Teta Květa", "Teta se slamákem", "Nejlepší dýška, nejhlasitější pochvaly. Nenápadně dohazuje.", "„Díky, zlatíčko!“"],
-    ["Pan Opálený", "Tatínek, co usnul na slunci", "Host na vzdáleném konci. Táta Bomby.", "„No konečně něco studenýho.“"],
-    ["Děda Kruh", "Děda v nafukovacím kruhu", "Host uprostřed bazénu. Trpělivý, obsluha jen z vody.", "„To je servis jak u moře.“"],
-    ["Bomba (9)", "Kluk, co skáče bomby", "Chodící událost: cáknutí chladí, louže kloužou.", "„Bombááá!“"],
-], [0.18, 0.20, 0.36, 0.26])
-H2("Postavy dalších lokací")
-T(["Postava", "Lokace", "Role"], [
-    ["Pan Kolík", "Kemp Borůvka", "Správce kempu. Hlídá polední klid a rovné řady stanů. Stížnosti zapisuje do sešitu."],
-    ["Toník Tříakord", "Kemp Borůvka", "Kytarista u ohně. Umí tři akordy a všechny písničky na ně."],
-    ["Manželé Plachtovi", "Kemp Borůvka", "Staví stan celé léto. Jejich šňůry jsou všude."],
-    ["Hlavní vedoucí Bobr", "Tábor Stříbrná šipka", "Megafon, nástupy, bodování. Všechno je u něj „bojovka“."],
-    ["Paní Vařečková", "Tábor Stříbrná šipka", "Kuchařka. Várnice čaje je její svátost."],
-    ["Oddíly Sršni a Rosničky", "Tábor Stříbrná šipka", "Pohybliví zákazníci. Sršni spěchají, Rosničky zpívají."],
-    ["Kapitán Bidlo", "Rybník Žabák", "Majitel půjčovny šlapadel. Mluví jako na moři, vyplul nejdál k hrázi."],
-    ["Pan Splávek", "Rybník Žabák", "Rybář. Chce ticho a klidnou hladinu."],
-    ["Labuť Generál", "Rybník Žabák", "Hlídá zátoku. Nesyčí, jen se dívá."],
-    ["Pan Cukrkandl", "Pouť na návsi", "Principál pouti. Všechno je u něj „největší na světě“."],
-    ["Pan Cívka", "Letní kino", "Promítač. Film má na třech kotoučích a jeden vždycky hledá."],
-    ["Paní Baterková", "Letní kino", "Uvaděčka s baterkou. Svítí na každého, kdo ruší."],
-    ["Paní Hlásná", "Celá Kapří Lhota", "Hlas místního rozhlasu. Uvádí každou směnu."],
-    ["Šimon", "Mimo obraz", "Vojtův kamarád u moře. Adresát pohlednic."],
-], [0.24, 0.24, 0.52])
+chapter(9)
+P("Smyšlené městečko <b>Kapří Lhota</b> má koupaliště, kemp v borovém lese, rybník, náves a letní kino. Celá hra je "
+  "jedno léto rozdělené do kapitol; každá kapitola je jedna příhoda na jedno odpoledne nebo jednu noc.")
+d.DRAW(72, strip(SEASON, True))
+T(["Kapitola", "Stav", "Premisa", "Scény", "Nový prvek"], [
+    ["1 · Letní kino v ohrožení", "M1 hotovo", "Straka ukradla film, klíč od kabiny je v rybníce. Vojta chce vzít Kláru do kina.",
+     "Koupaliště, Letní kino, Kemp, Rybník", "Základ: rozhovory, výměny, kombinace, mapa"],
+    ["2 · Noc v kempu", "návrh, M3", "Vojta s Klárou chtějí z vyhlídky vidět padat hvězdy, ale v kempu platí noční klid a Lojza zamkl závoru.",
+     "Kemp v noci, Vyhlídka, Umývárna, Les", "Tma: místa vidět jen s baterkou"],
+    ["3 · Tábor", "návrh, M4", "Klára vypomáhá na dětském táboře a před nástupem zmizela oddílová vlajka. Bomba je táborník.",
+     "Tábořiště, Kuchyně, Potok, Les", "Šifra v popisech, hádanka s pořadím"],
+    ["4 · Pouť na návsi", "návrh, M5", "Vojta chce Kláře vystřelit růži, kolotoč stojí a Ríša má vlastní plán.",
+     "Náves, Střelnice, Kolotoč, Kašna", "Delší řetěz směn mezi stánky"],
+    ["5 · Rybářské závody", "návrh, M5", "Paní Šupinová závodí o pohár a někdo jí schoval návnadu.",
+     "Hráz, Ostrůvek, Loděnice, Molo", "Výslech: témata odemykaná odpověďmi"],
+    ["6 · Poslední prázdninová sobota", "návrh, M6", "Poslední promítání léta ohrožuje bouřka. Pomůže každý, komu Vojta pomohl.",
+     "Letní kino, Náves, Koupaliště v dešti", "Finále z úkolů všech postav"],
+], [0.18, 0.10, 0.32, 0.20, 0.20])
+H2("Kapitola 1: Letní kino v ohrožení (M1, hotovo)")
+T(["Scéna", "Místa", "Postavy", "Hádanky"], [
+    ["Koupaliště U Tří vrb", "10: Paní Vlasta, Klára, Bomba, Ríša, Alobal, Plavčík, Děda Kruh, Bazén, Převlékací kabinky, Ceník",
+     "Vlasta, Klára, Bomba, Ríša, Plavčík, Děda Kruh", "Brýle za hodnocení, mince z bazénu, nanuk, lest na Ríšu, šňůra"],
+    ["Letní kino", "5: Pan Cvak, Promítací kabina, Plátno, Lavičky, Pokladna", "Pan Cvak", "Zadání, odemčení kabiny, odevzdání filmu"],
+    ["Kemp Borůvka", "8: Správce Lojza, Straka na hnízdě, Cívka s filmem, Bříza, Karavan, Stany, Ohniště, Rozcestník",
+     "Lojza, Straka", "Nanuk za magnet, alobal za cívku"],
+    ["Rybník Žabák", "5: Paní Šupinová, Konec mola, Loďky, Loděnice, Rybník", "Paní Šupinová", "Kde spadl klíč, lovení magnetem"],
+], [0.18, 0.40, 0.18, 0.24])
+H2("Pravidla pro každou další kapitolu")
+UL([
+    "3–5 scén, z toho aspoň jedna nová; 12–20 kroků řešení; 2–3 souběžná vlákna po úvodní bráně.",
+    "Aspoň jedna kombinace, jedna lest v rozhovoru, jedna výměna a jedna postava pro rekapitulaci úkolu.",
+    "Každá hádanka má nápovědu; test BFS a oficiální řešení se rozšíří o novou kapitolu.",
+])
 
-H1("12. UI a HUD")
-d.DRAW(232, hud_mock)
-T(["Oblast", "Prvek", "Co ukazuje"], [
-    ["Vlevo nahoře", "Teploměr Horko", "Čtyři barevná pásma, jezdec, název pásma. V úpalu pulzuje a ukazuje odpočet."],
-    ["Vlevo nahoře", "Tác", "Dvě pozice s ikonou zboží; výplň ukazuje čerstvost, pod 30 % bliká."],
-    ["Uprostřed", "Hodiny směny", "13:00 až 18:00; posledních 30 minut herního času zčervenají."],
-    ["Uprostřed", "Kasička", "Vydělané Kč a cíl; po splnění cíle se rozsvítí první hvězda."],
-    ["Vpravo nahoře", "Srdíčka", "Tři pozice, plní se při perfektní donášce Kláře."],
-    ["Vpravo nahoře", "Stížnosti", "Tři pozice; třetí znamená padáka. Při druhé se panel zachvěje."],
-    ["Vpravo nahoře", "Pauza", "Dotykový cíl aspoň 44 bodů."],
-    ["Nad hosty", "Bublina objednávky", "Ikona zboží, kroužek trpělivosti (zelená, žlutá, červená), stav: připravuje se / hotovo / na cestě."],
-    ["Nad postavou", "Hláška", "Jeden šedý pruh se strojopisem naráz, 2,6 s, nejvýš 44 znaků."],
-    ["Dole", "Ovládání", "Joystick 120, AKCE 78, BĚH a SNĚZ 60, rozestup 12."],
-], [0.18, 0.22, 0.60])
+chapter(10)
+P("Oficiální řešení je <i>WALKTHROUGH</i> v <i>tests/helpers.ts</i>; testy ho přehrávají logikou i ťukáním. Rozloučení "
+  "„Tak zatím.“ za rozhovory je vynechané.")
+T(["#", "Scéna", "Akce", "Výsledek"], [
+    ["1", "Koupaliště", "Klára: „Půjdeš se mnou v sobotu do letního kina?“", "cil_kino, odemkne Letní kino"],
+    ["2", "Letní kino", "Pan Cvak: „Co se stalo?“", "cvak_mluvil, odemkne Kemp a Rybník"],
+    ["3", "Koupaliště", "Bomba: „Za deset. Hasiči volali, jestli neprotekla hráz.“", "potápěčské brýle"],
+    ["4", "Koupaliště", "Brýle na Bazén", "desetikoruna"],
+    ["5", "Koupaliště", "Desetikoruna na paní Vlastu, „Jeden nanuk, prosím.“", "nanuk"],
+    ["6", "Koupaliště", "Ríša: „Plavčík říkal, že se na dece nesmí jíst.“", "Ríša odejde, alobal na trávě"],
+    ["7", "Koupaliště", "Seber Alobal", "alobal"],
+    ["8", "Koupaliště", "Použij Převlékací kabinky", "šňůra na prádlo"],
+    ["9", "Kemp", "Nanuk na správce Lojzu, „Dejte si nanuk.“", "magnet"],
+    ["10", "kdekoli", "Zkombinuj magnet a šňůru", "magnet na šňůře"],
+    ["11", "Kemp", "Alobal na Straku na hnízdě", "straka shodí cívku"],
+    ["12", "Kemp", "Seber Cívku s filmem", "cívka s filmem"],
+    ["13", "Rybník", "Šupinová: „Neviděla jste, kam panu Cvakovi spadl klíč?“", "supina_poradila"],
+    ["14", "Rybník", "Magnet na šňůře na Konec mola", "klíč od kabiny"],
+    ["15", "Letní kino", "Klíč na Promítací kabinu", "kabina_odemcena"],
+    ["16", "Letní kino", "Cívka na pana Cvaka, „Mám vaši cívku s filmem!“", "film_predan"],
+    ["17", "Letní kino", "„Takže se dneska hraje?“", "konec, závěrečný obrázek"],
+], [0.05, 0.13, 0.50, 0.32])
+S("Alternativy: krok 15 nahradí volba „Mám váš klíč!“ u Cvaka. Kroky 3–8 jdou udělat i před rozhovorem s Klárou. "
+  "Vlákna film a klíč jdou prokládat v libovolném pořadí.")
+H2("Graf závislostí")
+S("Brána")
+d.DRAW(56, flow([
+    ("Klára", "pozvání do kina\ncil_kino"),
+    ("Letní kino", "Cvak: Co se stalo?\ncvak_mluvil"),
+    ("Kemp, Rybník", "odemčené\nna mapě"),
+    ("Finále", "film_predan +\nkabina_odemcena"),
+], None, [BERRY, accent("letniKino"), GRASS, DEEP]))
+S("Vlákno film")
+d.DRAW(56, flow([
+    ("Ríša", "lest s plavčíkem\nrisa_odesel"),
+    ("Alobal", "zůstal na trávě"),
+    ("Straka", "lesklé za lesklé"),
+    ("Cívka", "spadla pod břízu"),
+    ("Pan Cvak", "film_predan"),
+], None, [HAZE, SUN_LIGHT, INK, SEA, accent("letniKino")]))
+S("Vlákno klíč, část 1: řetěz výměn")
+d.DRAW(56, flow([
+    ("Bomba", "za deset\npotápěčské brýle"),
+    ("Bazén", "brýle\ndesetikoruna"),
+    ("Paní Vlasta", "desetikoruna\nnanuk"),
+    ("Lojza", "nanuk\nmagnet"),
+], None, [WATER_LIGHT, WATER, WOOD, GRASS_DARK]))
+S("Vlákno klíč, část 2: udice a molo")
+d.DRAW(56, flow([
+    ("Kabinky", "šňůra na prádlo"),
+    ("Kombinace", "magnet + šňůra\nmagnet na šňůře"),
+    ("Šupinová", "klíč spadl u mola\nsupina_poradila"),
+    ("Konec mola", "udice\nklíč od kabiny"),
+    ("Kabina", "kabina_odemcena"),
+], None, [TOWEL, SUN, accent("rybnik"), SEA, accent("letniKino")]))
+T(["Předmět / příznak", "Kde se získá", "Předpoklad", "K čemu je", "Spotřebuje se"], [
+    ["potápěčské brýle", "Bomba, hodnocení za deset", "–", "Bazén", "ne"],
+    ["desetikoruna", "Bazén", "brýle", "Nanuk u Vlasty", "ano"],
+    ["nanuk", "Paní Vlasta", "desetikoruna", "Magnet od Lojzy", "ano"],
+    ["magnet", "Správce Lojza", "nanuk, Kemp", "Kombinace", "ano"],
+    ["šňůra na prádlo", "Převlékací kabinky", "–", "Kombinace", "ano"],
+    ["magnet na šňůře", "Kombinace", "magnet, šňůra", "Konec mola", "ne"],
+    ["risa_odesel", "Ríša, lest s plavčíkem", "–", "Ukáže alobal", "–"],
+    ["alobal", "Tráva po Ríšovi", "risa_odesel", "Straka", "ano"],
+    ["cívka s filmem", "Pod břízou", "výměna se strakou", "Pan Cvak", "ano"],
+    ["supina_poradila", "Paní Šupinová", "Rybník", "Lovení u mola", "–"],
+    ["klíč od kabiny", "Konec mola", "udice, rada", "Kabina nebo Cvak", "ano"],
+    ["kabina_odemcena", "Kabina nebo Cvak", "klíč", "Finále", "–"],
+    ["film_predan", "Pan Cvak", "cívka", "Finále", "–"],
+], [0.20, 0.26, 0.20, 0.20, 0.14])
+
+chapter(11)
+P("Postavy jsou původní. Humor míří na roli a situaci, nikdy na tělo, věk nebo původ. Hlas postav a ukázky replik "
+  "jsou v <i>docs/story-bible.md</i>.")
+T(["Postava", "Archetyp", "Role v kapitole 1", "Typická replika"], [
+    ["Vojta", "Brigádník, který slibuje víc, než umí", "Hrdina. Všechny popisy jsou jeho komentáře.", "„Dno bazénu je nejlepší banka v okrese.“"],
+    ["Klára", "Holka s knížkou", "Zadá cíl, shrne úkol.", "„Hned? Ty? Tak to jsem zvědavá.“"],
+    ["Paní Vlasta", "Kioskářka", "Prodá nanuk, napoví alobal.", "„Brigádník dostane zadarmo radu: nanuk je za osm.“"],
+    ["Bomba", "Osmiletý skokan", "Půjčí brýle za hodnocení.", "„Konečně odborník!“"],
+    ["Ríša", "Frajer se zrcadlovkami", "Hlídá alobal, naletí na lest.", "„Tobě nedám ani alobal.“"],
+    ["Plavčík", "Plavčík s píšťalkou", "Komická autorita, munice pro lest.", "„Neběhat!“"],
+    ["Děda Kruh", "Děda v nafukovacím kruhu", "Nápověda k desetikoruně.", "„Babička myslí, že jsem na rybách.“"],
+    ["Správce Lojza", "Správce kempu", "Magnet za nanuk, nápověda ke strace.", "„Peču se tu jak buchta na plechu.“"],
+    ["Paní Šupinová", "Rybářka", "Kde spadl klíč, nápověda k udici.", "„Ššš! Plašíš mi kapry.“"],
+    ["Pan Cvak", "Promítač", "Zadání, převzetí, finále.", "„Katastrofa! Tragédie! Drama!“"],
+    ["Straka", "Zlodějka lesklých věcí", "Výměna alobalu za cívku.", "„Krrrák!“"],
+], [0.15, 0.24, 0.29, 0.32])
+S("Na koupališti jsou navíc dvě němé kulisy: teta na lehátku a tatínek pod slunečníkem.")
+H2("Postavy dalších kapitol (návrh)")
+T(["Postava", "Kapitola", "Role"], [
+    ["Hlavní vedoucí tábora", "3 · Tábor", "Píšťalka, nástupy, bodování; autorita jako plavčík, ale s megafonem."],
+    ["Táborová kuchařka", "3 · Tábor", "Várnice čaje je její svátost. Nápověda výměnou za pomoc v kuchyni."],
+    ["Střelmistr", "4 · Pouť", "Majitel střelnice. Všechno je u něj „skoro největší v okrese“."],
+    ["Rybář soupeř", "5 · Rybářské závody", "Šupinové věčný rival. Podezřelý číslo jedna, ale nevinný."],
+    ["Bouřka", "6 · Finále", "Nemluví, ale hrozí. Každá kapitola ji ohlašuje v jedné replice."],
+], [0.24, 0.20, 0.56])
+
+chapter(12)
+d.DRAW(196, screen_mock)
+T(["Prvek", "Kde", "Co ukazuje"], [
+    ["Replika", "Nad hlavou mluvčího", "Šedý poloprůhledný pruh, strojopis, jméno mluvčího žlutě (u Vojty bez jména). Přeskočí se ťukem."],
+    ["Popisek místa", "U kurzoru", "Název místa; s vybraným předmětem „Použít … na …“, v režimu Oko „Prohlédnout …“."],
+    ["Místa", "Vpravo nahoře", "Na 2,5 s ukáže popisky všech viditelných míst."],
+    ["Oko", "Vpravo nahoře", "Přepne další ťuk na prohlížení; aktivní tlačítko je žluté."],
+    ["Mapa", "Vpravo nahoře", "Jen když jsou odemčené aspoň dvě scény. Náhledy scén, aktuální má žlutý rámeček."],
+    ["Menu", "Vpravo nahoře", "Pokračovat, Nová hra; postup se ukládá automaticky."],
+    ["Inventář", "Pruh pod scénou", "Ikony předmětů, vybraný má žlutý rámeček. Prázdný: „Kapsy prázdné. Zatím.“"],
+    ["Volby rozhovoru", "Místo inventáře", "Číslovaný seznam témat, žlutý strojopis."],
+    ["Závěr", "Celá obrazovka", "Malovaný obrázek, nadpis Konec, tři věty závěru, tlačítko Hrát znovu."],
+], [0.17, 0.20, 0.63])
 H2("Obrazovky")
 d.DRAW(58, flow([
-    ("Titul", "Hrát, Nastavení"), ("Mapa léta", "lokace a směny"), ("Rozhlas", "zadání směny"),
-    ("Směna", "HUD"), ("Výsledek", "Kč, hvězdy, hláška"), ("Večer", "nákup, album"),
-], None, [SUN, GRASS, SEA, WATER, DEEP, BERRY]))
+    ("Úvod", "Pokračovat,\nNová hra"), ("Hra", "scéna, inventář,\nrepliky"), ("Rozhovor", "témata\nmísto inventáře"),
+    ("Mapa", "odemčené\nscény"), ("Menu", "Esc"), ("Závěr", "obrázek,\nHrát znovu"),
+], None, [SUN, WATER, BERRY, GRASS, SEA, DEEP]))
 UL([
-    "<b>Výsledková obrazovka</b> ukazuje příčinu konce, kasičku proti cíli, hvězdy, donášky, stížnosti, nejdelší šňůru, nejvyšší Horko, písknutí a uklouznutí a jednu hlášku.",
-    "<b>Panely a HUD</b> jsou šedé poloprůhledné pruhy (Panel) s téměř ostrými rohy a strojopisem jako repliky v adventurách. Tlačítka mají spodní hranu a při stisku se o ni zamáčknou.",
-    "<b>Text v akci</b> je nejvýš jeden řádek. Všechno důležité má ikonu a barvu, text je jen potvrzení.",
-    "M1 má titul, směnu, pauzu a výsledek. Mapa léta, rozhlas a večer přijdou v M2 a M3.",
+    "Pruh inventáře má výšku 11 % obrazovky (54–80 bodů); scéna se škáluje do zbytku a centruje.",
+    "Všechny panely jsou šedé poloprůhledné pruhy s téměř ostrými rohy, jak bývaly v adventurách konce 90. let.",
+    "Nadpisy a tlačítka úvodu používají Baloo 2 a Nunito, vše ve hře strojopis Courier Prime.",
 ])
 
-H1("13. Art direction a animace")
-P("Hra vypadá jako ručně malovaná česká adventura z konce 90. let: pozadí je jeden malovaný obraz se znatelným "
-  "tahem štětce a jemným rastrem, postavy jsou karikatury s protáhlými končetinami a velkými nosy, s tenkou tmavou "
-  "linkou a měkkým stínováním. Předlohou stylu jsou obrázky v <i>docs/images</i>; postavy, místa a scény jsou vlastní. "
-  "Repliky se ukazují v šedém poloprůhledném pruhu se strojopisným písmem.")
-H2("Paleta")
-d.DRAW(164, swatches(PALETTE, list(PALETTE.keys()), 5))
-H2("Ukazatele, pásma Horka a zboží")
-d.DRAW(44, swatches({**METERS, **HEAT_COLORS}, list(METERS.keys()) + list(HEAT_COLORS.keys()), 9))
-d.DRAW(44, swatches(ITEM_COLORS, list(ITEM_COLORS.keys()), 9))
-S("Hodnoty odpovídají <i>src/ui/theme.ts</i> (COLORS, METERS, HEAT_COLORS, ITEM_COLORS, LOCATION_ACCENTS). Akcenty lokací jsou v kapitole 10.")
+chapter(13)
+P("Hra vypadá jako ručně malovaná adventura konce 90. let: pozadí je jeden malovaný obraz se znatelným tahem štětce "
+  "a jemným rastrem, postavy jsou karikatury s protáhlými končetinami a velkými nosy, s tenkou tmavou linkou a měkkým "
+  "stínováním. Předloha stylu je lokálně v <i>docs/images</i> a není v repozitáři. Postavy, místa a scény jsou vlastní.")
+H2("Pozadí a scény")
+UL([
+    "Každá scéna je jeden malovaný obraz <b>1280 × 720</b> (assets/backgrounds) a závěrečný obrázek konec.jpg.",
+    "Nad obrazem leží neviditelná data: chodící plocha (sjednocení mnohoúhelníků), hloubkové měřítko postav (např. na koupališti 0,92 vzadu až 1,45 vpředu), klikací obdélníky a místa pro postavu.",
+    "Když se změní malba, přeměří se chodící plocha, klikací plochy a místa pro postavu ve story.ts.",
+])
 H2("Postavy")
 UL([
-    "<b>Loutky z dílů:</b> Vojta, plavčík a Bomba se skládají z trupu, ruky, nohy a hlavy ve čtyřech výrazech. Díly se otáčejí kolem kloubů (krk, rameno, kyčel); kotvy jsou v <i>src/render/rigs.ts</i>.",
-    "<b>Hosté a kioskářka</b> jsou celé malované obrázky v pozici (sedí, leží, plave v kruhu); náladu ukazuje poskok, mávnutí nebo zavrtění.",
-    "<b>Pipeline:</b> <i>tools/assets/generate.sh</i> vygeneruje sady dílů a pozadí podle stylové předlohy, <i>sprites.py</i> je rozstříhá, ořízne hlavy u krku a zapíše velikosti, <i>rig_preview.py</i> složí náhled loutek bez prohlížeče.",
-    "<b>Silueta na prvním místě:</b> každou postavu určuje jeden rekvizit: píšťalka, slamák, zrcadlovky, nafukovací kruh, tác, knížka.",
-    "<b>Výšky:</b> Vojta 150, Klára 146, Bomba 104, plavčík 172 herních jednotek. Postavy v hloubce scény se zmenšují až na 80 %.",
-    "<b>Karikatura bez posměchu:</b> nosy, uši a protáhlé končetiny přehání styl u všech stejně; vtip nikdy nestojí na tom, jak kdo vypadá. Pan Opálený je vtipný tím, že usnul.",
+    "<b>2D loutky z dílů:</b> Vojta, plavčík a Bomba se skládají z trupu, ruky, nohy a hlavy. Vojta má čtyři hlavy (neutrální, radost, horko, úlek), plavčík tři, Bomba čtyři. Kotvy kloubů jsou v src/render/rigs.ts.",
+    "<b>Celé obrázky:</b> Klára, paní Vlasta, Ríša, Děda Kruh, Lojza, Šupinová, pan Cvak, straka a kulisy (teta, tatínek, slunečník). Paní Vlasta je ořezaná okénkem kiosku, Děda hladinou bazénu.",
+    "<b>Předměty</b> mají ikonu item_&lt;id&gt; pro inventář; alobal a cívka leží i ve scéně jako rekvizity.",
+    "<b>Řazení:</b> postavy a rekvizity se kreslí podle hloubky (y), postava v okénku vždy vzadu.",
+    "<b>Karikatura bez posměchu:</b> nosy, uši a protáhlé končetiny přehání styl u všech stejně; vtip nestojí na vzhledu.",
 ])
-H2("Animace")
-P("Póza postavy je <b>čistá funkce stavu</b>: ze stavu postavy (stav, čas ve stavu, fáze kroku, squash) se každý snímek "
-  "spočítají úhly kloubů. Nejsou žádné klipy ani přechodové stromy, takže animace je deterministická a testovatelná.")
-T(["Stav", "Póza", "Důraz"], [
-    ["Chůze / běh", "Fáze kroku řídí nohy a protipohyb rukou; tác drží rovinu.", "V běhu náklon vpřed a delší krok."],
-    ["Plavání", "Trup napůl pod hladinou, tác nad hlavou.", "Kruhy na vodě ve 2D vrstvě."],
-    ["Uklouznutí", "Nohy vpřed, tác letí.", "Squash při dopadu, otřes kamery 5."],
-    ["Písknutí", "Vojta ztuhne v půlkroku, plavčík ukazuje prstem.", "Otřes kamery 4, hláška."],
-    ["Jídlo", "Ruka k ústům, 0,75 s.", "Obláček úlevy, teploměr skočí dolů."],
-    ["Úpal a kolaps", "Vrávorání, pak pomalý sed.", "Kapky potu každých 0,25 s, tetelení vzduchu."],
-    ["Nálady hostů", "Mávání při objednávce, radost, mračení.", "1,8 s, pak návrat do klidu."],
-], [0.2, 0.46, 0.34])
-UL([
-    "<b>Squash a stretch</b> na všem, co dopadá, bere nebo podává. Krátké (do 0,2 s) a nikdy nemění herní kolizi.",
-    "<b>2D efekty:</b> kapky, cáknutí, letící dýško s částkou, srdíčko, roztékající se nanuk, louže s odleskem.",
-    "<b>Světlo:</b> slunce je namalované v pozadí; stíny postav jsou 2D elipsy. Denní doba posouvá odstín oblohy od poledne k podvečeru.",
-    "<b>Písmo:</b> repliky, HUD a čísla ve hře strojopisem Courier Prime na šedém pruhu; nabídky a tlačítka Baloo 2 a Nunito.",
-])
+H2("Animace loutek")
+P("Póza je čistá funkce stavu: ze stavu Vojty (stav, čas ve stavu, fáze kroku, mluví / nemluví) se každý snímek "
+  "spočítá cílová póza a plynule se k ní dotahuje. Nejsou klipy ani přechodové stromy.")
+T(["Stav", "Póza", "Kdy"], [
+    ["Stání a mluvení", "Klidné dýchání; při replice gesto rukou a kývání hlavou", "Když loutka mluví"],
+    ["Chůze", "Fáze kroku řídí nohy a protipohyb rukou", "Cesta k místu"],
+    ["pick", "Předklon a sebrání ze země", "Alobal, cívka"],
+    ["reach", "Natažení ruky", "Šňůra, straka, kabina, molo"],
+    ["dive", "Skok do bazénu", "Brýle na bazén"],
+    ["cheer", "Radost s rukama nahoře", "Závěr"],
+    ["give", "Podání předmětu (stejná póza jako reach)", "Připraveno pro další kapitoly"],
+], [0.18, 0.44, 0.38])
+H2("Pipeline obrázků")
+T(["Krok", "Nástroj", "Výstup"], [
+    ["Generování", "tools/assets/generate.sh (sady test, cast, kluk, adventure)", "Surové sady dílů, postav, předmětů a pozadí v tools/assets/raw; stylová předloha docs/images"],
+    ["Rozstříhání", "tools/assets/sprites.py", "Díly a hlavy ořezané u krku, výřezy pozadí 1280 × 720, spriteSizes.ts a spriteSources.ts"],
+    ["Kontrola loutek", "tools/assets/rig_preview.py", "Náhled složených loutek v pózách bez prohlížeče"],
+    ["Kontrola ve hře", "tests/render.test.ts", "Každý předmět, postava a rekvizita má obrázek, loutka má hlavy a výšku"],
+], [0.18, 0.40, 0.42])
+H2("Paleta")
+d.DRAW(164, swatches(PALETTE, list(PALETTE.keys()), 5))
+S("Hodnoty odpovídají <i>src/ui/theme.ts</i>. Ve hře: Panel je pruh replik, popisků a tlačítek; Slunce světlé jméno "
+  "mluvčího a volby rozhovoru; Slunce rámeček vybraného předmětu a aktivní tlačítko; Opar tlumený text. Ostatní barvy "
+  "nesou úvod, tlačítka a dokumenty.")
 
-H1("14. Zvuk a hudba")
-P("Zvuk je naplánován na M2. Léto má znít dřív, než je vidět: cikády, šplouchání, vzdálený rozhlas.")
+chapter(14)
+P("Zvuk je plán pro M2. Kapitola 1 je zatím tichá a musí fungovat bez zvuku i potom.")
 T(["Vrstva", "Obsah", "Pravidlo"], [
-    ["Hudba", "Lehká kytara, ukulele, foukací harmonika, perkuse. Jeden motiv na lokaci.", "Tempo a hustota aranže rostou s pásmem Horka; v úpalu se hudba rozladí a ztlumí."],
-    ["Atmosféra", "Cikády, děti, šplouchání, vítr v topolech, hlášení rozhlasu.", "Cikády sílí s Horkem. Ve vodě je zvuk přidušený."],
-    ["Efekty hry", "Cinknutí dýška, píšťalka, šplouchnutí, uklouznutí, syčení langoše, zvonek kiosku.", "Každá herní událost enginu má právě jeden zvuk."],
-    ["Hlasy", "Krátké nesrozumitelné slabiky podle postavy místo dabingu.", "Text je v bublině; hlas nese náladu, ne význam."],
-    ["Výstraha", "Tlukot srdce a pískání v uších v úpalu, tikání při docházející trpělivosti.", "Vždy spolu s vizuálním signálem, nikdy samostatně."],
-], [0.16, 0.44, 0.40])
+    ["Hudba", "Jeden motiv na scénu: kytara a ukulele na koupališti, harmonika v kempu, smyčce u rybníka, šramlík v kině.", "Smyčka 60–90 s, při rozhovoru se ztiší."],
+    ["Atmosféra", "Cikády, šplouchání, děti, vítr v borovicích, kachny, cvrčci v kině.", "Každá scéna má vlastní smyčku."],
+    ["Efekty", "Kroky podle povrchu, cinknutí mince, šplouchnutí, píšťalka, Krrrák, cvaknutí zámku.", "Každý zisk předmětu má krátký zvuk."],
+    ["Hlasy", "Varianta A: brblání podle postavy. Varianta B: český dabing hlavních postav.", "Rozhodne se v M2 podle ceny a testů s dětmi."],
+], [0.14, 0.52, 0.34])
 UL([
-    "Píšťalka pana Píšťaly je nejhlasitější zvuk ve hře a má vlastní posuvník hlasitosti.",
-    "Šňůra donášek stoupá po tónech stupnice; přerušení zahraje krátký sestupný tón.",
-    "Všechna hudba a zvuky jsou původní. Žádné převzaté písně ani znělky.",
-    "Na telefonu hra respektuje tichý režim a umí běžet úplně bez zvuku.",
+    "Všechna hudba a zvuky jsou původní; žádné převzaté písně ani znělky.",
+    "Text replik zůstává vždy zobrazený, i s dabingem (titulky jsou základ, ne volba).",
+    "Na telefonu hra respektuje tichý režim.",
 ])
 
-H1("15. Přístupnost")
-T(["Oblast", "Opatření"], [
-    ["Zrak a barvy", "Pásma Horka se liší barvou, názvem i polohou jezdce. Trpělivost je barva i úbytek kroužku. Režim pro barvoslepé mění paletu pásem a přidává vzory."],
-    ["Čitelnost", "Nejmenší text 12 bodů, vysoký kontrast Písek na Hlubině, obrysy postav. Volitelně větší bubliny."],
-    ["Motorika", "Tři tlačítka, cíle 60–78 bodů. Volitelně přepínací běh místo držení, plovoucí joystick, režim pro leváky, nastavitelná velikost ovládání."],
-    ["Sluch", "Každý zvukový signál má vizuální dvojníka (písknutí = ikona a otřes, úpal = pulz okraje). Vibrace lze vypnout."],
-    ["Pohyb obrazu", "Otřesy kamery a tetelení vzduchu lze vypnout. Žádné rychlé blikání."],
-    ["Obtížnost", "Režim Pohoda: Horko roste o 30 % pomaleji a trpělivost je o 25 % delší; hvězdy se počítají stejně. Režim Tropy pro zkušené."],
-    ["Čtení", "Akce nevyžaduje čtení. Hlášky jsou ozdoba. Texty scén lze krokovat vlastním tempem."],
-    ["Děti", "Žádné nákupy, odkazy ven, reklamy ani sběr dat. Pauza kdykoli, směna se dá hned opakovat."],
-], [0.2, 0.8])
+chapter(15)
+T(["Oblast", "Stav v M1", "Plán"], [
+    ["Bez reflexů a časového tlaku", "Nic nespěchá, nejde prohrát.", "Zachovat i v dalších kapitolách."],
+    ["Hledání míst", "Tlačítko Místa / klávesa H ukáže popisky všech míst.", "Volitelně trvalé zvýraznění míst."],
+    ["Alternativy gest", "Podržet = pravé tlačítko = Oko.", "Nastavitelná doba podržení."],
+    ["Čtení", "Repliky jdou přeskočit, délka podle počtu znaků.", "Volba: replika čeká na ťuk. Větší písmo. Dabing (M2)."],
+    ["Barvy", "Výběr předmětu: rámeček i popisek, ne jen barva.", "Kontrola kontrastu pruhu na světlých pozadích."],
+    ["Velikost cílů", "Klikací plochy aspoň 21 × 21 jednotek světa, tlačítka s velkou plochou.", "Kontrola na malých telefonech."],
+    ["Děti", "Žádné nákupy, odkazy ven, reklamy ani sběr dat.", "Zachovat."],
+], [0.22, 0.40, 0.38])
 
-d.BREAK()
-H1("16. Technická architektura")
-P("Herní logika je čistý TypeScript bez závislosti na React Native. Vykreslení jen čte stav. Díky tomu se engine "
-  "testuje v Node bez emulátoru a stejný kód běží na iOS, Androidu i webu.")
+chapter(16)
+P("Herní logika je čistý TypeScript bez závislosti na React Native. Vykreslení jen čte stav. Engine se testuje v Node "
+  "bez emulátoru a stejný kód běží na webu, iOS i Androidu.")
 d.DRAW(128, layers)
 T(["Část", "Soubor", "Odpovědnost"], [
-    ["Konstanty", "src/game/constants.ts", "Všechna čísla vyvážení, pozice, texty hlášek. Zdroj pravdy pro tento dokument."],
-    ["Typy", "src/game/types.ts", "GameState, Actor, Order, Input, GameEvent, ShiftResult."],
-    ["Náhoda", "src/game/rng.ts", "Deterministický generátor se semínkem uloženým ve stavu."],
-    ["Svět", "src/game/world.ts", "Povrchy (tráva, dlažba, voda), stín, vzdálenosti, fronta událostí, hlášky, efekty."],
-    ["Horko", "src/game/heat.ts", "Přírůstek Horka, pásma, odpočet úpalu."],
-    ["Objednávky", "src/game/orders.ts", "Vznik objednávek, příprava, tání, podání, dýško, srdíčka."],
-    ["Postavy", "src/game/npc.ts", "Plavčík, Bomba, louže."],
-    ["Animace", "src/game/animation.ts", "Fáze kroku, squash, otáčení. Vstup pro pózy."],
-    ["Engine", "src/game/engine.ts", "createGame, step, drainEvents, konce směny."],
-    ["Smyčka", "src/hooks", "useGameLoop (requestAnimationFrame), useFrame."],
-    ["Loutky", "src/render", "pose.ts (čistá póza), rig.ts (skládání dílů), cast.ts (plynulé dotažení póz), Puppet.tsx."],
-    ["2D a UI", "src/render, src/ui", "Svět, efekty, bubliny, HUD, Joystick, Button, Panel, theme.ts."],
-    ["Testy", "tests/*.test.ts", "node:test: horko, obsluha, směna, pózy, skládání loutek."],
-], [0.15, 0.27, 0.58])
-CODE("const state = createGame({ seed });<br/>"
-     "step(state, input, 1 / 60);<br/>"
+    ["Obsah", "src/game/story.ts", "Scény, místa, pravidla, předměty, kombinace, rozhovory, úvod, závěr, pořadí scén."],
+    ["Typy", "src/game/types.ts", "Logic, Command, Condition, Hotspot, Scene, Dialog, GameState, Tap, GameEvent."],
+    ["Logika", "src/game/logic.ts", "holds (podmínky), resolve (akce na příkazy), výchozí hlášky, apply, possibleActions, stateKey."],
+    ["Engine", "src/game/engine.ts", "createGame, step, fronta příkazů, chůze a akce po příchodu, hotspotAt, options."],
+    ["Chůze", "src/game/path.ts", "Chodící plocha, nejbližší povolený bod, A* po mřížce 16, vyhlazení cesty, depthAt."],
+    ["Konstanty", "src/game/constants.ts", "Svět 1280 × 720, krok 1/60 s, rychlost chůze 230, délka replik LINE_*."],
+    ["Smyčka", "src/hooks", "useGameLoop, Live a nextFrame, useKeys."],
+    ["Vykreslení", "src/render", "World.tsx, cast.ts, pose.ts, rig.ts, rigs.ts, Puppet.tsx, generované zdroje obrázků."],
+    ["UI", "src/ui, src/GameScreen.tsx", "Hud.tsx, TapLayer (dotyk a web), Panel, Button, ItemIcon, theme.ts; obrazovky, škálování, autosave."],
+    ["Uložení", "src/save.ts", "Logic do AsyncStorage pod klíčem horke-leto:save:1, rozhovor se neukládá."],
+    ["Testy", "tests/*.test.ts", "story (BFS, předměty, data scén), engine (dohrání ťukáním, chůze, rozhovory, mapa), render (pózy, obrázky)."],
+], [0.13, 0.25, 0.62])
+CODE("const state = createGame();<br/>"
+     "step(state, { taps: [{ kind: 'point', x: 640, y: 400, look: false }] }, 1 / 60);<br/>"
      "const events = drainEvents(state);")
 UL([
-    "<b>Stav v refu:</b> GameState žije mimo React stav. Komponenty se překreslují ze smyčky, ne z každé změny pole.",
-    "<b>Pevný krok 60 Hz:</b> čas snímku se střádá a odbavuje po krocích 1/60 s, nejvýš 5 kroků na snímek. Pomalý telefon zpomalí obraz, ne pravidla.",
-    "<b>Události:</b> engine nic nepřehrává ani nekreslí. Vrací seznam GameEvent (objednávka, hotovo, podání, srdíčko, stížnost, roztátí, pásmo, písknutí, uklouznutí, skok do vody, cáknutí, hláška, otřes, konec) a vrstvy nad ním na ně reagují.",
-    "<b>Determinismus:</b> stejné semínko a stejné vstupy dají stejnou směnu. To umožní denní výzvu a záznam směny.",
-    "<b>Data místo kódu:</b> další lokace jsou popis mapy, hostů, zboží a zvratu; engine dostane rozšiřující body, ne kopie.",
-    "<b>Kontrola:</b> npm run check spouští typovou kontrolu, lint a testy. Dokumenty generují npm run docs:gdd a docs:story.",
+    "<b>Logický stav</b> je jen scéna, inventář, příznaky a otevřený rozhovor. Z něj se počítá vše ostatní; ukládá se a prohledává v testech.",
+    "<b>Pravidla s podmínkami:</b> resolve vybere první pravidlo místa, kde sedí sloveso, předmět a podmínka; jinak výchozí hlášku.",
+    "<b>Fronta příkazů:</b> replika, předmět, příznak, rozhovor, přesun, póza, konec. Replika čeká na dočtení, póza na svůj čas.",
+    "<b>Chůze:</b> ťuk se převede do souřadnic světa, cesta se najde A* po mřížce uvnitř mnohoúhelníků a zkrátí přímou viditelností. Rychlost se násobí hloubkovým měřítkem.",
+    "<b>Pevný krok 60 Hz:</b> čas snímku se střádá a odbavuje po krocích 1/60 s, nejvýš 5 kroků na snímek.",
+    "<b>Události:</b> engine nic nekreslí ani nepřehrává; vrací události replika, předmět, scéna, rozhovor a konec.",
+    "<b>Autosave:</b> po každé změně logického stavu mimo rozhovor. Úvod nabídne Pokračovat.",
+    "<b>Nasazení:</b> push do main spustí npm run check, export webu a nasazení na GitHub Pages.",
 ])
 
-H1("17. Milníky a roadmapa rozšíření")
+chapter(17)
 T(["Milník", "Obsah", "Hotovo, když"], [
-    ["M1 · Vertikální řez (hotovo)", "Jedna lokace, jedna směna, kompletní smyčka, malované 2D postavy, HUD, dotyk a klávesnice, testy enginu.", "Směna se dá vyhrát i prohrát všemi čtyřmi způsoby a hráč chce hrát znovu."],
-    ["M2 · Obsah koupaliště", "Pět směn s modifikátory, náhodné události, tutoriál paní Vlasty, zvuk a hudba, uložení, nastavení a přístupnost.", "Koupaliště vydrží hodinu hraní bez opakování."],
-    ["M3 · Meta-progrese a mapa léta", "Mapa léta, hvězdy, vybavení, večerní obrazovka, pohlednice, první scény s Klárou, rozhlas.", "Hráč má důvod vrátit se ke směně kvůli hvězdě, věci nebo scéně."],
-    ["M4 · Lokace 2–3", "Kemp Borůvka a Tábor Stříbrná šipka, rozšiřující body enginu, nové zboží a postavy.", "Zvraty obou lokací mění trasy, ne jen kulisy."],
-    ["M5 · Lokace 4–6 a finále", "Rybník Žabák, Pouť na návsi, Letní kino, epilog a jeho varianty.", "Kampaň se dá dohrát od první směny po titulky."],
-    ["M6 · Vydání", "Ladění obtížnosti, výkon na slabších telefonech, lokalizace, obchody, podklady pro hodnocení.", "Stabilních 60 snímků na cílových zařízeních a schválení v obchodech."],
-], [0.24, 0.44, 0.32])
-H2("Roadmapa po vydání")
-T(["Rozšíření", "Popis", "Co musí jádro umět už teď"], [
-    ["Denní výzva „Tropický den“", "Jedna směna denně se stejným semínkem pro všechny, tabulka přátel.", "Determinismus enginu, záznam vstupů."],
-    ["Lokální kooperace", "Dva brigádníci na jednom zařízení nebo dvou ovladačích; druhou postavou je Klára.", "Více hráčů ve stavu, sdílený kiosk, vlastní Horko."],
-    ["Zimní speciál", "Kluziště a svařený mošt pro děti: ukazatel Zima místo Horka, obrácená logika.", "Ukazatel jako vyměnitelný modul."],
-    ["Nekonečná směna", "Směna bez konce se zrychlujícími objednávkami, hraje se na rekord.", "Plynulé škálování intervalu objednávek."],
-    ["Editor směn", "Vlastní rozmístění hostů a stínů, sdílení kódem.", "Lokace jako data."],
-    ["Lokalizace", "Slovenština, angličtina, němčina, polština.", "Texty v datech, limity délky z bible."],
-], [0.24, 0.44, 0.32])
+    ["M1 · Kapitola 1 (hotovo)", "Čtyři scény, 11 postav, 9 předmětů, rozhovory, mapa, autosave, loutky, dotyk, myš a klávesnice, testy včetně BFS. Hratelné na webu.", "Kapitolu jde dohrát na webu i v testu a BFS nenajde slepou uličku."],
+    ["M2 · Zvuk a hudba", "Hudba scén, atmosféra, efekty, nastavení hlasitosti; rozhodnutí o dabingu; volba „replika čeká na ťuk“; mobilní buildy.", "Kapitola 1 zní kompletně a dá se hrát na iOS a Androidu."],
+    ["M3 · Kapitola 2 (návrh)", "Noc v kempu: noční varianta scén, baterka a tma, výběr kapitol.", "Kapitola 2 projde BFS a navazuje na kapitolu 1."],
+    ["M4 · Kapitola 3 (návrh)", "Tábor: nové scény, šifra, Bomba jako táborník.", "Hráči ji dohrají bez návodu."],
+    ["M5 · Kapitoly 4 a 5 (návrh)", "Pouť na návsi a Rybářské závody.", "Léto má pět hratelných kapitol."],
+    ["M6 · Finále a vydání (návrh)", "Poslední prázdninová sobota, epilog, lokalizace, obchody, hodnocení.", "Hra je v obchodech a celé léto jde dohrát."],
+], [0.24, 0.46, 0.30])
+P("Web s kapitolou 1: <b>https://hrdlickamartin.github.io/horke-leto/</b>")
+H2("Možná rozšíření po vydání (návrh)")
+T(["Rozšíření", "Popis", "Co musí jádro umět"], [
+    ["Režim nápověd", "Tlačítko, které nechá Vojtu nahlas přemýšlet o dalším kroku.", "Výběr nejbližšího kroku z WALKTHROUGH podle příznaků."],
+    ["Komentář autorů", "Po dohrání odemčené poznámky ke scénám a hádankám.", "Texty jako data."],
+    ["Zimní speciál", "Kluziště, sněhulák a ztracené brusle.", "Další scény a předměty bez změny enginu."],
+    ["Lokalizace", "Slovenština, angličtina, polština.", "Texty mimo kód, limity délky z bible."],
+], [0.20, 0.46, 0.34])
 
-H1("18. Rizika")
+chapter(18)
 T(["Riziko", "Dopad", "Opatření"], [
-    ["Jádro se okouká po pár směnách.", "Vysoký", "Každá lokace přidává zvrat, každá směna modifikátor. M2 ověří hodinu hraní na jedné lokaci dřív, než vzniknou další."],
-    ["Horko je vnímáno jen jako trest.", "Vysoký", "Pásmo Rozpálený zřetelně zrychluje, chlazení je vždy na dosah. Sledovat, kolik času hráči tráví v jednotlivých pásmech."],
-    ["Dotykové ovládání je nepřesné.", "Vysoký", "Jen tři tlačítka, velkorysé dosahy, kontextová AKCE, velký joystick. Testy na malých telefonech od M1."],
-    ["Výkon mnoha obrázků nad React Native.", "Střední", "Loutka má šest dílů, hosté jeden obrázek, pozadí jeden JPEG. Měřit na slabém Androidu v každém milníku."],
-    ["Čitelnost při čtyřech objednávkách naráz.", "Střední", "Ikony místo textu, jedna hláška naráz, barvy bublin podle stavu, zvýraznění hosta, kterému lze podat."],
-    ["Rozsah šesti lokací.", "Střední", "Lokace jako data nad společným enginem. Pořadí M4 a M5 dovoluje vydat i se čtyřmi lokacemi a zbytek doplnit."],
-    ["Tón sklouzne k posměchu nebo k nevhodnému obsahu.", "Střední", "Hranice humoru a kontrolní seznam ve story bible platí pro každý text i animaci."],
-    ["Podobnost s existujícími díly.", "Střední", "Původní postavy, jména i scény. Žádné reálné značky, osoby ani obce. Revize před vydáním."],
-    ["Vyvážení se rozejde s dokumenty.", "Nízký", "Zdroj pravdy je constants.ts; tento dokument se při změně čísel vygeneruje znovu."],
-    ["Obtížnost je pro děti příliš vysoká.", "Střední", "Režim Pohoda, okamžité opakování, laskavé prohry, cíl první směny nastavený na úspěch do tří pokusů."],
+    ["Hádanky jsou pro děti příliš těžké.", "Vysoký", "Dvě nápovědy na hádanku, rekapitulace u Cvaka a Kláry, tlačítko Místa; testy s dětmi v M2."],
+    ["Hra vyžaduje čtení.", "Vysoký", "Krátké repliky, hraní s rodičem, rozhodnutí o dabingu v M2."],
+    ["Slepá ulička v nové kapitole.", "Vysoký", "BFS test v npm run check a v nasazení; nic bez zeleného testu nejde na web."],
+    ["Styl obrázků mezi scénami ujíždí.", "Střední", "Jedna stylová předloha, ruční kontrola, náhledy loutek, společná paleta."],
+    ["Podobnost s existujícími díly.", "Střední", "Vlastní postavy, jména, scény a hádanky; žádné reálné značky, osoby ani obce; revize před vydáním."],
+    ["Dlouhý stisk na dotyku je neobjevitelný.", "Střední", "Tlačítko Oko, nápověda na úvodní obrazovce."],
+    ["Výkon na slabších telefonech.", "Střední", "Jedno pozadí na scénu, málo dílů na loutku; měření v M2."],
+    ["Výchozí hlášky působí obecně.", "Nízký", "Formulace bez skloňování, vlastní pravidla pro lákavé omyly."],
+    ["Uložená hra po změně obsahu.", "Nízký", "Verzovaný klíč uložení, ověření uložené scény při načtení."],
+    ["Rozsah šesti kapitol.", "Střední", "Kapitoly jako data nad stejným enginem; vydat lze i s méně kapitolami."],
 ], [0.30, 0.10, 0.60])
-Q("„Zítra je taky den. A taky vedro.“")
+Q("„Hraje! V osm. A ty máš dva lístky zdarma, zachránce.“")
 
 OUTPUT = sys.argv[1] if len(sys.argv) > 1 else str(DOCS / "Horke-leto-GDD.pdf")
 d.build(OUTPUT, "Game Design Document", "Game Design Document", cover, VERSION)

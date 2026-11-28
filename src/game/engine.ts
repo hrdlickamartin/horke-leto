@@ -1,80 +1,24 @@
-import { squash, updateAnimation } from './animation.ts';
-import {
-  DEPTH_SPEED, EAT_TIME, GUEST_SPOTS, HEAT_START, HEIGHTS, ITEMS, KID_HOME, KID_WAIT, LANE_BOTTOM, LANE_TOP, LINES, MAX_COMPLAINTS, ORDER_FIRST, PLAYER_START,
-  RUN_SPEED, SHIFT_TIME, SLIP_TIME, STAR_GOALS, SWIM_SPEED, TIP_GOAL, TRAY_SWIM_FACTOR, VENDOR_SPOT, WALK_SPEED, WALL_LEFT, WALL_RIGHT, WHISTLE_TIME,
-} from './constants.ts';
-import { bandOf, coolDown, updateHeat } from './heat.ts';
-import { guardCorner, puddleAt, updateGuard, updateKid, updatePuddles } from './npc.ts';
-import { dropTray, edible, reconcile, updateOrders, performAction } from './orders.ts';
-import { clamp } from './rng.ts';
-import type { Actor, ActorKind, ActorState, FinishCause, GameEvent, GameState, Input, Posture, ShiftResult } from './types.ts';
-import { emit, say, splashFx, surfaceAt } from './world.ts';
+import { ARRIVE, LINE_BASE, LINE_MIN, LINE_PER_CHAR, WALK_SPEED } from './constants.ts';
+import { apply, dialogOptions, findHotspot, resolve, START_LOGIC, visibleHotspots } from './logic.ts';
+import { depthAt, findPath, nearestWalkable } from './path.ts';
+import { DIALOGS, OPENING, SCENES } from './story.ts';
+import type { Action, Command, GameEvent, GameState, Hotspot, Input, Logic, Point, Tap } from './types.ts';
 
-export const NO_INPUT: Input = { x: 0, y: 0, use: false, eat: false, run: false };
+export const NO_INPUT: Input = { taps: [] };
 
-export interface GameOptions {
-  seed?: number;
-  quiet?: boolean;
-}
-
-function makeActor(state: { nextId: number }, kind: ActorKind, x: number, z: number, posture: Posture = 'stand', facing: 1 | -1 = 1): Actor {
+export function createGame(logic: Logic = START_LOGIC, opening = true): GameState {
+  const scene = SCENES[logic.scene];
   return {
-    id: state.nextId++,
-    kind,
-    posture,
-    x,
-    z,
-    y: 0,
-    vx: 0,
-    vz: 0,
-    vy: 0,
-    facing,
-    state: 'idle',
-    stateTime: 0,
-    anim: { walk: 0, stride: 0, turn: facing, squash: 0, sway: 0 },
-  };
-}
-
-export function createGame(options: GameOptions = {}): GameState {
-  const seed = options.seed ?? Math.floor(Math.random() * 0xffffffff);
-  const ids = { nextId: 1 };
-  const player = makeActor(ids, 'vojta', PLAYER_START.x, PLAYER_START.z);
-  const start = guardCorner(1);
-  const guard = makeActor(ids, 'plavcik', start.x, start.z, 'stand', -1);
-  const kid = makeActor(ids, 'kluk', KID_HOME.x, KID_HOME.z);
-  const vendor = makeActor(ids, 'vlasta', VENDOR_SPOT.x, VENDOR_SPOT.z, 'counter');
-  const guests = GUEST_SPOTS.map((spot) => makeActor(ids, spot.kind, spot.x, spot.z, spot.posture, spot.facing));
-  return {
-    seed,
-    rngState: seed >>> 0,
+    logic,
     time: 0,
-    nextId: ids.nextId,
-    quiet: options.quiet ?? false,
-    player,
-    guests,
-    vendor,
-    guard: { actor: guard, corner: 2, cooldown: 0 },
-    kid: { actor: kid, phase: 'wait', timer: KID_WAIT[0], homeX: KID_HOME.x, homeZ: KID_HOME.z, targetX: 0, jumpFromZ: 0 },
-    tray: [],
-    orders: [],
-    orderTimer: ORDER_FIRST,
-    puddles: [],
-    fx: [],
-    heat: HEAT_START,
-    band: bandOf(HEAT_START).id,
-    upalTime: 0,
-    maxHeat: HEAT_START,
-    tips: 0,
-    streak: 0,
-    bestStreak: 0,
-    hearts: 0,
-    delivered: 0,
-    missed: 0,
-    whistles: 0,
-    slips: 0,
+    player: { x: scene.start.x, y: scene.start.y, facing: 1, state: 'idle', stateTime: 0, walk: 0, stride: 0, target: null },
+    path: [],
+    pending: null,
+    queue: opening ? [...OPENING] : [],
+    wait: 0,
     line: null,
-    lineCooldown: 0,
-    finished: null,
+    selected: null,
+    ended: logic.flags.includes('konec'),
     events: [],
   };
 }
@@ -85,152 +29,197 @@ export function drainEvents(state: GameState): GameEvent[] {
   return events;
 }
 
-export const starsFor = (tips: number) => STAR_GOALS.filter((goal) => tips >= goal).length;
+export const busy = (state: GameState) => state.queue.length > 0 || state.line !== null || state.wait > 0;
 
-export function clockMinutes(time: number, from: number, to: number) {
-  return Math.floor(from + (to - from) * Math.min(1, time / SHIFT_TIME));
+export const scene = (state: GameState) => SCENES[state.logic.scene];
+
+export const lineTime = (text: string) => Math.max(LINE_MIN, LINE_BASE + text.length * LINE_PER_CHAR);
+
+export function hotspotAt(state: GameState, x: number, y: number): Hotspot | null {
+  const hits = visibleHotspots(state.logic).filter((h) => x >= h.rect.x && x <= h.rect.x + h.rect.w && y >= h.rect.y && y <= h.rect.y + h.rect.h);
+  if (!hits.length) return null;
+  return hits.reduce((best, h) => (h.rect.w * h.rect.h < best.rect.w * best.rect.h ? h : best));
 }
 
-function setState(actor: Actor, next: ActorState) {
-  if (actor.state === next) return;
-  actor.state = next;
-  actor.stateTime = 0;
+function walkTo(state: GameState, target: Point) {
+  const path = findPath(scene(state), state.player, target);
+  state.path = path;
+  state.player.target = path[path.length - 1] ?? null;
 }
 
-function finish(state: GameState, cause: FinishCause) {
-  const result: ShiftResult = {
-    won: cause === 'win',
-    cause,
-    tips: state.tips,
-    goal: TIP_GOAL,
-    stars: cause === 'win' ? starsFor(state.tips) : 0,
-    delivered: state.delivered,
-    missed: state.missed,
-    hearts: state.hearts,
-    bestStreak: state.bestStreak,
-    maxHeat: state.maxHeat,
-    whistles: state.whistles,
-    slips: state.slips,
-    time: state.time,
-  };
-  state.finished = result;
-  state.player.vx = 0;
-  state.player.vz = 0;
-  setState(state.player, cause === 'win' ? 'cheer' : cause === 'upal' ? 'collapse' : 'idle');
-  emit(state, { type: 'finished', result });
+function run(state: GameState, commands: Command[]) {
+  state.queue.push(...commands);
 }
 
-const LOCK_TIMES: Partial<Record<ActorState, number>> = { slip: SLIP_TIME, caught: WHISTLE_TIME, eat: EAT_TIME };
-
-function slip(state: GameState) {
-  const p = state.player;
-  setState(p, 'slip');
-  p.vx *= 0.6;
-  p.vz *= 0.6;
-  state.slips++;
-  state.streak = 0;
-  squash(p, 0.3);
-  dropTray(state);
-  emit(state, { type: 'slip' });
-  emit(state, { type: 'shake', power: 5 });
-  say(state, p.id, LINES.slip, true);
+function perform(state: GameState, action: Action) {
+  run(state, resolve(state.logic, action));
 }
 
-function eat(state: GameState) {
-  const p = state.player;
-  const item = edible(state);
-  if (!item) return;
-  state.tray = state.tray.filter((other) => other !== item);
-  coolDown(state, ITEMS[item.kind].cool);
-  reconcile(state);
-  setState(p, 'eat');
-  p.vx = 0;
-  p.vz = 0;
-  emit(state, { type: 'eat', kind: item.kind });
-  say(state, p.id, LINES.eat);
-}
-
-function updatePlayer(state: GameState, input: Input, dt: number) {
-  const p = state.player;
-  const lock = LOCK_TIMES[p.state];
-  if (lock !== undefined) {
-    if (p.stateTime < lock) {
-      if (p.state === 'slip') {
-        p.x = clamp(p.x + p.vx * dt, WALL_LEFT, WALL_RIGHT);
-        p.z = clamp(p.z + p.vz * dt, LANE_TOP, LANE_BOTTOM);
-        p.vx *= 1 - Math.min(1, dt * 3);
-        p.vz *= 1 - Math.min(1, dt * 3);
+function handleTap(state: GameState, tap: Tap) {
+  if (state.ended) return;
+  if (state.line && tap.kind !== 'travel') {
+    if (tap.kind === 'point' || tap.kind === 'skip') state.line.ttl = 0;
+    return;
+  }
+  if (busy(state)) return;
+  const logic = state.logic;
+  switch (tap.kind) {
+    case 'choose':
+      if (logic.dialog) perform(state, { kind: 'choose', option: tap.option });
+      return;
+    case 'travel':
+      if (!logic.dialog) {
+        state.pending = null;
+        state.path = [];
+        perform(state, { kind: 'travel', scene: tap.scene });
       }
       return;
+    case 'deselect':
+      state.selected = null;
+      return;
+    case 'skip':
+      return;
+    case 'item':
+      if (logic.dialog) return;
+      if (tap.look) {
+        perform(state, { kind: 'lookItem', item: tap.item });
+        return;
+      }
+      if (!state.selected) state.selected = tap.item;
+      else if (state.selected === tap.item) state.selected = null;
+      else {
+        perform(state, { kind: 'combine', a: state.selected, b: tap.item });
+        state.selected = null;
+      }
+      return;
+    case 'point': {
+      if (logic.dialog) return;
+      const hotspot = hotspotAt(state, tap.x, tap.y);
+      if (!hotspot) {
+        if (state.selected) {
+          state.selected = null;
+          return;
+        }
+        state.pending = null;
+        walkTo(state, { x: tap.x, y: tap.y });
+        return;
+      }
+      if (tap.look) {
+        state.player.facing = hotspot.rect.x + hotspot.rect.w / 2 >= state.player.x ? 1 : -1;
+        perform(state, { kind: 'hotspot', id: hotspot.id, verb: 'look' });
+        return;
+      }
+      state.pending = { kind: 'hotspot', id: hotspot.id, verb: 'use', item: state.selected ?? undefined };
+      state.selected = null;
+      walkTo(state, hotspot.at);
+      return;
     }
-    setState(p, 'idle');
   }
-
-  if (input.use && performAction(state)) squash(p, 0.12);
-  if (input.eat) {
-    eat(state);
-    if (p.state === 'eat') return;
-  }
-
-  const wasSwimming = p.state === 'swim';
-  const swimming = surfaceAt(p.x, p.z) === 'water';
-  const length = Math.hypot(input.x, input.y);
-  const scale = length > 1 ? 1 / length : 1;
-  const moving = length > 0.12;
-  const running = input.run && moving && !swimming;
-  const base = swimming ? SWIM_SPEED * (state.tray.length ? TRAY_SWIM_FACTOR : 1) : running ? RUN_SPEED : WALK_SPEED;
-  const speed = base * bandOf(state.heat).speed;
-  p.vx = moving ? input.x * scale * speed : 0;
-  p.vz = moving ? input.y * scale * speed * DEPTH_SPEED : 0;
-  p.x = clamp(p.x + p.vx * dt, WALL_LEFT, WALL_RIGHT);
-  p.z = clamp(p.z + p.vz * dt, LANE_TOP, LANE_BOTTOM);
-  if (Math.abs(input.x) > 0.12) p.facing = input.x > 0 ? 1 : -1;
-
-  const nowSwimming = surfaceAt(p.x, p.z) === 'water';
-  setState(p, nowSwimming ? 'swim' : !moving ? 'idle' : running ? 'run' : 'walk');
-  if (nowSwimming && !wasSwimming) {
-    emit(state, { type: 'dive' });
-    splashFx(state, p.x, p.z, 7);
-    squash(p, 0.2);
-    say(state, p.id, LINES.dive);
-  }
-  if (p.state === 'run' && surfaceAt(p.x, p.z) === 'tiles' && puddleAt(state, p.x, p.z)) slip(state);
 }
 
-function updateFx(state: GameState, dt: number) {
-  for (const fx of state.fx) {
-    fx.ttl -= dt;
-    fx.x += fx.vx * dt;
-    fx.y += fx.vy * dt;
-    if (fx.kind === 'drop' || fx.kind === 'sweat') fx.vy -= 620 * dt;
+function setPlayerState(state: GameState, next: GameState['player']['state']) {
+  if (state.player.state === next) return;
+  state.player.state = next;
+  state.player.stateTime = 0;
+}
+
+function execute(state: GameState, command: Command) {
+  const before = state.logic;
+  state.logic = apply(state.logic, command);
+  if ('say' in command) {
+    state.line = { speaker: command.say, text: command.text, ttl: lineTime(command.text) };
+    state.events.push({ type: 'line', speaker: command.say, text: command.text });
+  } else if ('give' in command && !before.inventory.includes(command.give)) {
+    state.events.push({ type: 'item', item: command.give, gained: true });
+  } else if ('take' in command && before.inventory.includes(command.take)) {
+    if (state.selected === command.take) state.selected = null;
+    state.events.push({ type: 'item', item: command.take, gained: false });
+  } else if ('dialog' in command) {
+    state.queue.unshift(...DIALOGS[command.dialog].greeting);
+    state.events.push({ type: 'dialog', dialog: command.dialog });
+  } else if ('endDialog' in command) {
+    state.events.push({ type: 'dialog', dialog: null });
+  } else if ('go' in command) {
+    const target = nearestWalkable(SCENES[command.go], command.at);
+    state.player.x = target.x;
+    state.player.y = target.y;
+    state.player.facing = command.facing;
+    state.player.target = null;
+    state.path = [];
+    setPlayerState(state, 'idle');
+    state.events.push({ type: 'scene', scene: command.go });
+  } else if ('pose' in command) {
+    setPlayerState(state, command.pose);
+    state.wait = command.time;
+  } else if ('end' in command) {
+    state.ended = true;
+    state.events.push({ type: 'end' });
   }
-  state.fx = state.fx.filter((fx) => fx.ttl > 0 && fx.y > -10);
+}
+
+function updateQueue(state: GameState, dt: number) {
+  if (state.line) {
+    state.line.ttl -= dt;
+    if (state.line.ttl > 0) return;
+    state.line = null;
+  }
+  if (state.wait > 0) {
+    state.wait -= dt;
+    if (state.wait > 0) return;
+    state.wait = 0;
+    if (state.player.state !== 'cheer') setPlayerState(state, 'idle');
+  }
+  while (state.queue.length && !state.line && state.wait <= 0) execute(state, state.queue.shift()!);
+}
+
+function updateWalk(state: GameState, dt: number) {
+  const p = state.player;
+  const next = state.path[0];
+  if (!next) {
+    if (p.state === 'walk') setPlayerState(state, 'idle');
+    p.stride = Math.max(0, p.stride - dt * 6);
+    return;
+  }
+  const dx = next.x - p.x;
+  const dy = next.y - p.y;
+  const dist = Math.hypot(dx, dy);
+  const speed = WALK_SPEED * depthAt(scene(state).depth, p.y);
+  setPlayerState(state, 'walk');
+  p.stride = Math.min(1, p.stride + dt * 6);
+  p.walk += dt * 9;
+  if (Math.abs(dx) > 1) p.facing = dx > 0 ? 1 : -1;
+  if (dist <= Math.max(ARRIVE, speed * dt)) {
+    p.x = next.x;
+    p.y = next.y;
+    state.path.shift();
+    if (!state.path.length) {
+      p.target = null;
+      setPlayerState(state, 'idle');
+      arrive(state);
+    }
+    return;
+  }
+  p.x += (dx / dist) * speed * dt;
+  p.y += (dy / dist) * speed * dt;
+}
+
+function arrive(state: GameState) {
+  const action = state.pending;
+  state.pending = null;
+  if (!action || action.kind !== 'hotspot') return;
+  const hotspot = findHotspot(state.logic, action.id);
+  if (!hotspot) return;
+  state.player.facing = hotspot.facing;
+  perform(state, action);
 }
 
 export function step(state: GameState, input: Input, dt: number) {
-  if (state.finished) {
-    updateAnimation(state, dt);
-    return;
-  }
   state.time += dt;
-  state.lineCooldown = Math.max(0, state.lineCooldown - dt);
-  if (state.line) {
-    state.line.ttl -= dt;
-    if (state.line.ttl <= 0) state.line = null;
-  }
-
-  updatePlayer(state, input, dt);
-  updateGuard(state, dt);
-  updateKid(state, dt);
-  updatePuddles(state, dt);
-  updateOrders(state, dt);
-  const collapsed = updateHeat(state, dt);
-  updateFx(state, dt);
-  updateAnimation(state, dt);
-
-  if (collapsed) finish(state, 'upal');
-  else if (state.missed >= MAX_COMPLAINTS) finish(state, 'padak');
-  else if (state.time >= SHIFT_TIME) finish(state, state.tips >= TIP_GOAL ? 'win' : 'cas');
+  state.player.stateTime += dt;
+  for (const tap of input.taps) handleTap(state, tap);
+  updateQueue(state, dt);
+  if (!busy(state) && !state.logic.dialog) updateWalk(state, dt);
+  else if (state.player.state === 'walk') setPlayerState(state, 'idle');
 }
 
-export const heightOf = (actor: Actor) => HEIGHTS[actor.kind];
+export const options = (state: GameState) => (busy(state) ? [] : dialogOptions(state.logic));

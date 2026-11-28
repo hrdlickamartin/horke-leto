@@ -1,193 +1,211 @@
-export type ActorKind = 'vojta' | 'plavcik' | 'kluk' | 'klara' | 'teta' | 'tata' | 'deda' | 'risa' | 'vlasta';
+export type SceneId = 'koupaliste' | 'kemp' | 'rybnik' | 'kino';
 
-export type GuestKind = 'klara' | 'teta' | 'tata' | 'deda' | 'risa';
+export type ItemId = 'bryle' | 'mince' | 'nanuk' | 'alobal' | 'snura' | 'magnet' | 'udice' | 'civka' | 'klic';
 
-export type ActorState =
-  | 'idle'
-  | 'walk'
-  | 'run'
-  | 'swim'
-  | 'slip'
-  | 'caught'
-  | 'eat'
-  | 'collapse'
-  | 'cheer'
-  | 'whistle'
-  | 'jump'
-  | 'wave'
-  | 'happy'
-  | 'grumpy';
+export type FlagId =
+  | 'cil_kino'
+  | 'cvak_mluvil'
+  | 'bomba_hodnoceni'
+  | 'mince_nalezena'
+  | 'nanuk_koupen'
+  | 'risa_odesel'
+  | 'alobal_vzat'
+  | 'snura_vzata'
+  | 'magnet_dostal'
+  | 'straka_vymenila'
+  | 'civka_vzata'
+  | 'supina_poradila'
+  | 'klic_nalezen'
+  | 'kabina_odemcena'
+  | 'film_predan'
+  | 'konec'
+  | `hovor:${string}`;
 
-export type Posture = 'stand' | 'sit' | 'lie' | 'float' | 'counter';
+export type DialogId = 'klara' | 'vlasta' | 'bomba' | 'risa' | 'plavcik' | 'deda' | 'lojza' | 'supina' | 'cvak';
 
-export type Surface = 'grass' | 'tiles' | 'water';
+export type SpeakerId = 'vojta' | 'klara' | 'vlasta' | 'bomba' | 'risa' | 'plavcik' | 'deda' | 'lojza' | 'supina' | 'cvak' | 'straka';
 
-export type ItemKind = 'nanuk' | 'limo' | 'langos';
+export type Verb = 'use' | 'look';
 
-export type Band = 'svezi' | 'rozehraty' | 'rozpaleny' | 'upal';
+export type PoseId = 'pick' | 'reach' | 'dive' | 'cheer' | 'give';
 
-export interface Anim {
-  walk: number;
-  stride: number;
-  turn: number;
-  squash: number;
-  sway: number;
-}
-
-export interface Actor {
-  id: number;
-  kind: ActorKind;
-  posture: Posture;
+export interface Point {
   x: number;
-  z: number;
   y: number;
-  vx: number;
-  vz: number;
-  vy: number;
-  facing: 1 | -1;
-  state: ActorState;
-  stateTime: number;
-  anim: Anim;
 }
 
-export interface Carried {
-  kind: ItemKind;
-  fresh: number;
-}
-
-export type OrderStage = 'prep' | 'ready' | 'taken';
-
-export interface Order {
-  id: number;
-  guestId: number;
-  kind: ItemKind;
-  stage: OrderStage;
-  prep: number;
-  patience: number;
-  maxPatience: number;
-}
-
-export interface Zone {
-  id: number;
+export interface Rect {
   x: number;
-  z: number;
-  radius: number;
-  ttl: number;
-  life: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
-export type KidPhase = 'wait' | 'run' | 'jump' | 'swim' | 'back';
-
-export interface Kid {
-  actor: Actor;
-  phase: KidPhase;
-  timer: number;
-  homeX: number;
-  homeZ: number;
-  targetX: number;
-  jumpFromZ: number;
+export interface Condition {
+  has?: ItemId[];
+  lacks?: ItemId[];
+  flags?: FlagId[];
+  not?: FlagId[];
 }
 
-export interface Guard {
-  actor: Actor;
-  corner: number;
-  cooldown: number;
+export type Command =
+  | { say: SpeakerId; text: string }
+  | { give: ItemId }
+  | { take: ItemId }
+  | { set: FlagId }
+  | { dialog: DialogId }
+  | { endDialog: true }
+  | { go: SceneId; at: Point; facing: 1 | -1 }
+  | { pose: PoseId; time: number }
+  | { end: true };
+
+export interface Rule {
+  verb: Verb;
+  item?: ItemId;
+  when?: Condition;
+  then: Command[];
 }
+
+export interface Hotspot {
+  id: string;
+  name: string;
+  rect: Rect;
+  at: Point;
+  facing: 1 | -1;
+  when?: Condition;
+  speaker?: SpeakerId;
+  prop?: Prop;
+  actor?: ActorArt;
+  rules: Rule[];
+}
+
+export interface Prop {
+  sprite: string;
+  x: number;
+  y: number;
+  height: number;
+  flip?: boolean;
+}
+
+export interface ActorArt {
+  sprite?: string;
+  puppet?: 'plavcik' | 'kluk';
+  x: number;
+  y: number;
+  height: number;
+  flip?: boolean;
+  water?: boolean;
+  window?: Rect;
+}
+
+export interface DepthScale {
+  y1: number;
+  s1: number;
+  y2: number;
+  s2: number;
+}
+
+export interface Scene {
+  id: SceneId;
+  name: string;
+  walk: Point[][];
+  depth: DepthScale;
+  start: Point;
+  unlock?: Condition;
+  decor: Prop[];
+  hotspots: Hotspot[];
+}
+
+export interface DialogOption {
+  id: string;
+  text: string;
+  when?: Condition;
+  once?: boolean;
+  then: Command[];
+}
+
+export interface Dialog {
+  id: DialogId;
+  greeting: Command[];
+  options: DialogOption[];
+}
+
+export interface ItemSpec {
+  id: ItemId;
+  name: string;
+  look: string;
+}
+
+export interface Combo {
+  a: ItemId;
+  b: ItemId;
+  then: Command[];
+}
+
+export interface Logic {
+  scene: SceneId;
+  inventory: ItemId[];
+  flags: FlagId[];
+  dialog: DialogId | null;
+}
+
+export type Target = { kind: 'hotspot'; id: string } | { kind: 'item'; id: ItemId };
+
+export type Action =
+  | { kind: 'hotspot'; id: string; verb: Verb; item?: ItemId }
+  | { kind: 'combine'; a: ItemId; b: ItemId }
+  | { kind: 'lookItem'; item: ItemId }
+  | { kind: 'choose'; option: string }
+  | { kind: 'travel'; scene: SceneId };
+
+export type Tap =
+  | { kind: 'point'; x: number; y: number; look: boolean }
+  | { kind: 'item'; item: ItemId; look: boolean }
+  | { kind: 'choose'; option: string }
+  | { kind: 'travel'; scene: SceneId }
+  | { kind: 'skip' }
+  | { kind: 'deselect' };
 
 export interface Input {
-  x: number;
-  y: number;
-  use: boolean;
-  eat: boolean;
-  run: boolean;
+  taps: Tap[];
 }
 
-export type FxKind = 'tip' | 'drop' | 'heart' | 'sweat' | 'melt';
+export type PlayerState = 'idle' | 'walk' | PoseId;
 
-export interface Fx {
-  kind: FxKind;
+export interface Player {
   x: number;
-  z: number;
   y: number;
-  vx: number;
-  vy: number;
-  ttl: number;
-  life: number;
-  value: number;
+  facing: 1 | -1;
+  state: PlayerState;
+  stateTime: number;
+  walk: number;
+  stride: number;
+  target: Point | null;
 }
 
 export interface Line {
+  speaker: SpeakerId;
   text: string;
   ttl: number;
-  speakerId: number;
-}
-
-export type FinishCause = 'win' | 'cas' | 'upal' | 'padak';
-
-export interface ShiftResult {
-  won: boolean;
-  cause: FinishCause;
-  tips: number;
-  goal: number;
-  stars: number;
-  delivered: number;
-  missed: number;
-  hearts: number;
-  bestStreak: number;
-  maxHeat: number;
-  whistles: number;
-  slips: number;
-  time: number;
 }
 
 export type GameEvent =
-  | { type: 'order'; guestId: number; kind: ItemKind }
-  | { type: 'ready'; kind: ItemKind }
-  | { type: 'take'; kind: ItemKind }
-  | { type: 'deliver'; kind: ItemKind; tip: number; perfect: boolean }
-  | { type: 'heart'; hearts: number }
-  | { type: 'missed'; guestId: number }
-  | { type: 'melted'; kind: ItemKind }
-  | { type: 'eat'; kind: ItemKind }
-  | { type: 'band'; band: Band }
-  | { type: 'whistle' }
-  | { type: 'slip' }
-  | { type: 'dive' }
-  | { type: 'splash'; x: number; z: number }
-  | { type: 'line'; text: string }
-  | { type: 'shake'; power: number }
-  | { type: 'finished'; result: ShiftResult };
+  | { type: 'line'; speaker: SpeakerId; text: string }
+  | { type: 'item'; item: ItemId; gained: boolean }
+  | { type: 'scene'; scene: SceneId }
+  | { type: 'dialog'; dialog: DialogId | null }
+  | { type: 'end' };
 
 export interface GameState {
-  seed: number;
-  rngState: number;
+  logic: Logic;
   time: number;
-  nextId: number;
-  quiet: boolean;
-  player: Actor;
-  guests: Actor[];
-  vendor: Actor;
-  guard: Guard;
-  kid: Kid;
-  tray: Carried[];
-  orders: Order[];
-  orderTimer: number;
-  puddles: Zone[];
-  fx: Fx[];
-  heat: number;
-  band: Band;
-  upalTime: number;
-  maxHeat: number;
-  tips: number;
-  streak: number;
-  bestStreak: number;
-  hearts: number;
-  delivered: number;
-  missed: number;
-  whistles: number;
-  slips: number;
+  player: Player;
+  path: Point[];
+  pending: Action | null;
+  queue: Command[];
+  wait: number;
   line: Line | null;
-  lineCooldown: number;
-  finished: ShiftResult | null;
+  selected: ItemId | null;
+  ended: boolean;
   events: GameEvent[];
 }

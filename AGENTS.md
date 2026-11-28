@@ -1,48 +1,48 @@
 # Horké léto
 
-2,5D arkádová roznáška z koupaliště (Expo SDK 58, React Native 0.88, React 19, TypeScript) pro iOS, Android a web, na šířku. Brigádník Vojta nosí z kiosku nanuky, limonády a langoše hostům na dekách; hlavní mechanikou je ukazatel Horko (víc horka = rychlejší nohy, ale taje zboží a hrozí úpal). Tón: česká letní komedie o prázdninách a první lásce, rodinná. Návrh hry je v `docs/Horke-leto-GDD.pdf`, příběh v `docs/story-bible.md`.
+Point-and-click adventura (Expo SDK 58, React Native 0.88, React 19, TypeScript) pro iOS, Android a web, na šířku. Brigádník Vojta v Kapří Lhotě zachraňuje sobotní letní kino, aby mohl pozvat Kláru: mluví s lidmi, sbírá a kombinuje předměty a řeší hádanky ve čtyřech scénách (koupaliště, letní kino, kemp, rybník). Vizuální styl odpovídá ručně malovaným českým adventurám konce 90. let; postavy, příběh, scény a hádanky jsou vlastní. Návrh hry je v `docs/Horke-leto-GDD.pdf`, příběh a texty v `docs/story-bible.md`. Hra běží na https://hrdlickamartin.github.io/horke-leto/.
 
 ## Pravidla
 
 - Texty ve hře, commity i odpovědi uživateli jsou česky.
 - Kód bez komentářů; srozumitelnost nese pojmenování.
-- Původní postavy, příběh a humor. Žádné dialogy, postavy ani scény z existujících filmů, žádné reálné značky, osoby, celebrity ani obce. Humor míří na situace a archetypy.
+- Původní postavy, příběh, scény a hádanky. Nekopíruj postavy, dialogy, scény ani vzhled žádné existující hry či filmu, žádné reálné značky, osoby ani obce. Humor míří na situace a archetypy.
 - Rodinný tón: bez vulgarit a alkoholu, první láska je nevinná, nikdo není terčem kvůli vzhledu.
-- Před dokončením spusť `npm run check` (typy, lint, testy enginu).
-- Commituj a pushuj jen na výslovný pokyn.
+- Každá hádanka má nápovědu (v rozhovoru nebo popisu) a nesmí vzniknout slepá ulička; test prohledávání stavů v `tests/story.test.ts` to hlídá.
+- Před dokončením spusť `npm run check` (typy, lint, testy).
+- Commituj a pushuj jen na výslovný pokyn. Push do `main` automaticky nasadí web.
 
 ## Struktura
 
-- `App.tsx` – načte fonty Baloo 2, Nunito a Courier Prime (repliky a HUD) a vykreslí `GameScreen`.
-- `src/GameScreen.tsx` – orchestrátor: obrazovky úvod / hra / pauza / výsledek, pevný krok 60 Hz (akumulátor), vstupy, události enginu, otřes a záře horka.
-- `src/game/` – čistý TypeScript engine (M1 směna na koupališti): `engine.ts` (`createGame`, `step`, pohyb hráče, uklouznutí, jídlo z tácu, konec směny), `heat.ts` (horko, pásma, úpal), `orders.ts` (objednávky, příprava v kiosku, tác, donáška, dýško, šňůra, srdíčka, tání), `npc.ts` (plavčík a písknutí, kluk Bomba, louže), `world.ts` (povrchy tráva / dlaždice / voda, stín, hlášky, efekty), `animation.ts` (fáze kroku, otočka, stlačení), `rng.ts` (seedovaný generátor), `constants.ts` (rozměry, čísla vyvážení, hosté, zboží, hlášky), `types.ts`. Importy uvnitř `src/game`, v `src/render/pose.ts`, `rig.ts`, `rigs.ts`, `spriteSizes.ts` a v testech mají příponu `.ts`, aby je Node spustil bez sestavení; engine nesmí táhnout React Native ani Expo. S okolím mluví jen přes `state.events`.
-- `src/render/` – vrstvy světa 1280 × 720 z React Native Views a obrázků. `World.tsx`: malované pozadí `assets/backgrounds/koupaliste.jpg`, třpyt vody, kioskářka oříznutá okénkem kiosku, zboží na pultě, louže, dohled plavčíka, stíny; postavy a slunečníky seřazené podle hloubky `z`; bubliny objednávek, efekty a replika v šedém pruhu se strojopisem. Loutky (Vojta, plavčík, Bomba): `pose.ts` je čistá funkce `targetPose(actor, time, { heat, carrying })` s úhly kloubů pro každý stav (bez RN), `rig.ts` z pózy spočítá polohu, natočení a velikost dílů (trup, 2× ruka, 2× noha, hlava podle výrazu z `headFor`), `rigs.ts` drží kotvy kloubů ve zlomcích obrázku, `cast.ts` (`Cast`) póz plynule dotahuje (`blendPose`), `Puppet.tsx` je vykreslí. Plavci se ořezávají hladinou. Hosté jsou celé obrázky s konfigurací v `ART` ve `World.tsx`. `spriteSizes.ts` a `spriteSources.ts` generuje `tools/assets/sprites.py`, ručně je neupravuj. `clocks.ts` drží sdílené `Animated` hodiny. Render stav jen čte; `GameScreen` volá `cast.update(state, dt)` po každém snímku.
-- `assets/sprites/`, `assets/backgrounds/` – malované obrázky ve stylu ručně kreslených adventur konce 90. let (předloha stylu je v `docs/images`, jen lokálně a mimo repozitář; postavy a scény jsou vlastní).
-- `tools/assets/` – pipeline obrázků: `guide.py` (rozvržení scény jako podklad), `generate.sh` (generování přes skill generate-media, `test` / `cast` / `kluk`, stylová předloha `docs/images/horkeleto_5.png`), `raw/` (surové výstupy a logy), `sprites.py` (rozstříhání sad, ořez hlav u krku, pozadí 1280 × 720, zápis `spriteSizes.ts` a `spriteSources.ts`), `rig_preview.py` (náhled složených loutek bez prohlížeče), `preview.py` (náhledová mřížka). Když se změní malba, přeměř bazén, dlažbu a okénko kiosku a uprav `POOL`, `TILES`, `KIOSK`, `COUNTER_Y` v `constants.ts`.
-- `src/hooks/` – herní smyčka (`useGameLoop`), `Live`/`nextFrame` (`useFrame`), `useControls` (klávesnice, gamepad, dotyk).
-- `src/ui/` – `HUD` (šedé pruhy se strojopisem: teploměr, tác, hodiny, kasička, srdíčka, stížnosti), `ItemIcon` (malované zboží), `TouchControls`, `Joystick`, `GameButton`, `Panel`, `Heart`.
-- `src/ui/theme.ts` – grafický styl v kódu: barvy (`COLORS`, `METERS`, `HEAT_COLORS`, `ITEM_COLORS`, `LOCATION_ACCENTS`), varianty tlačítek (`BUTTONS`), fonty, zaoblení, dotykové rozměry. Hex hodnoty a fonty ber jen odtud.
-- `tests/` – testy enginu, póz a skládání loutek (`node:test`, spouští `npm test` přes nativní TypeScript v Node 24). `helpers.ts` má bota `waiter`, který odehraje celou směnu. Každá nová mechanika nebo oprava enginu dostane test.
-- `docs/Horke-leto-GDD.pdf` – game design (smyčky, mechaniky, kampaň, roadmapa).
-- `docs/story-bible.md` – příběh, postavy, kapitoly, hlášky, formáty herních textů, kontrolní seznam humoru; `docs/Horke-leto-Story-Bible.pdf` je její krátká verze. Nová jména a fakta drž v souladu s GDD.
-- `tools/docs/` – generátory PDF (Python, reportlab): `brand.py` (paleta, fonty z `node_modules/@expo-google-fonts`, šablona stránky, kreslicí pomocníci, kontrola chybějících glyfů), `gdd.py`, `story.py`. PDF se needitují ručně; při změně designu uprav skript a přegeneruj. Paleta v `brand.py` a `src/ui/theme.ts` musí sedět, čísla v GDD a `src/game/constants.ts` také.
+- `App.tsx` – načte fonty Baloo 2, Nunito a Courier Prime a vykreslí `GameScreen`.
+- `src/GameScreen.tsx` – orchestrátor: obrazovky úvod (Pokračovat / Nová hra), hra, menu a závěr; pevný krok 60 Hz s akumulátorem; ťuknutí se převádějí ze souřadnic obrazovky do světa 1280 × 720; repliky, popisky, inventář, volby rozhovoru a mapa se kreslí v souřadnicích obrazovky; automatické ukládání.
+- `src/game/` – čistý TypeScript engine bez React Native a Expo, importy s příponou `.ts`:
+  - `story.ts` – veškerý obsah: `SCENES` (pozadí, chodící plocha jako sjednocení mnohoúhelníků, hloubkové měřítko, dekorace, místa s klikací plochou, místem pro postavu, podmínkou viditelnosti, vzhledem postavy nebo předmětu a pravidly), `ITEMS`, `COMBOS`, `DIALOGS` (pozdrav a témata s podmínkou a volbou `once`), `OPENING`, `ENDING_TEXT`, `SCENE_ORDER`.
+  - `logic.ts` – čistá logika hádanek nad `Logic` (scéna, inventář, příznaky, otevřený rozhovor): `holds`, `resolve` (akce → příkazy, výchozí hlášky), `apply`/`applyAll`, `possibleActions` a `stateKey` pro prohledávání stavů.
+  - `engine.ts` – běh hry: `createGame`, `step(state, input, dt)`, fronta příkazů (replika, předmět, příznak, rozhovor, přesun, póza, konec), chůze k místu a provedení akce po příchodu, `hotspotAt`, `options`.
+  - `path.ts` – chodící plocha, nejbližší povolený bod, A* po mřížce 16 px a vyhlazení cesty přímou viditelností, `depthAt`.
+  - `types.ts`, `constants.ts`.
+- `src/render/` – `World.tsx` (malované pozadí scény, dekorace, postavy, předměty na zemi a loutky seřazené podle hloubky; kioskářka ořezaná okénkem, děda ořezaný hladinou), loutky Vojty, plavčíka a Bomby: `pose.ts` (čistá póza: stání, chůze, mluvení, sebrání, natažení, skok, radost), `rig.ts` (skládání dílů a výběr hlavy), `rigs.ts` (kotvy kloubů), `cast.ts` (`Cast` dotahuje pózy a skládá loutky každý snímek), `Puppet.tsx`. `spriteSizes.ts` a `spriteSources.ts` generuje `tools/assets/sprites.py`, ručně je neupravuj.
+- `src/ui/` – `Hud.tsx` (replika nad mluvčím, popisek místa, inventář, volby rozhovoru, tlačítka, mapa), `TapLayer.tsx` / `TapLayer.web.tsx` (ťuk = použít, dlouhý stisk nebo pravé tlačítko = prohlédnout, najetí myší = popisek), `ItemIcon`, `GameButton`, `Panel`, `theme.ts` (paleta a fonty, hex hodnoty ber jen odtud).
+- `src/hooks/` – `useGameLoop`, `Live`/`nextFrame`, `useKeys`.
+- `src/save.ts` – uložení `Logic` do AsyncStorage.
+- `assets/backgrounds/`, `assets/sprites/` – malované obrázky.
+- `tools/assets/` – pipeline obrázků: `generate.sh` (generování přes skill generate-media, sady `test`, `cast`, `kluk`, `adventure`; stylová předloha `docs/images`, která je jen lokálně a mimo repozitář), `raw/` (surové výstupy a logy), `sprites.py` (rozstříhání sad, ořez hlav, výřezy pozadí 1280 × 720, zápis `spriteSizes.ts` a `spriteSources.ts`), `rig_preview.py` (náhled loutek), `preview.py`, `guide.py`. Když se změní malba scény, přeměř chodící plochu, klikací plochy a místa pro postavu ve `story.ts`.
+- `tests/` – `node:test`: `story.test.ts` (prohledání všech logických stavů: konec dosažitelný odevšad, každý předmět jde získat a uplatnit, data scén), `engine.test.ts` (dohrání celé hry ťukáním, chůze kolem bazénu, prohlížení, rozhovory, mapa), `helpers.ts` (`WALKTHROUGH` = oficiální řešení).
+- `docs/` – `Horke-leto-GDD.pdf`, `Horke-leto-Story-Bible.pdf`, `story-bible.md`. Generátory v `tools/docs/` (`brand.py`, `gdd.py`, `story.py`); PDF se needitují ručně. Paleta v `brand.py` a `theme.ts` musí sedět.
+- `.github/workflows/pages.yml` – při pushi do `main` spustí `npm run check`, vyexportuje web s podcestou z `EXPO_BASE_URL` (viz `app.config.js`) a nasadí na GitHub Pages.
 
-## Architektura
+## Jak přidat obsah
 
-Jednosměrný tok, jedna obrazovka bez Expo Routeru.
-
-```
-useGameLoop (rAF) → step(state, input, dt) → GameEvent[] → GameScreen.handleEvents
-```
-
-- `GameState` je mutabilní objekt v refu, ne React state; React se o změnách dozví přes `nextFrame()` / `<Live>`.
-- Konec směny = event `finished` s `ShiftResult` (`win` / `cas` / `upal` / `padak`).
-- Souřadnice: `x` vodorovně, `z` hloubka (obrazovkové y chodidel), `y` výška nad zemí. Postavy se řadí a zmenšují podle `z`.
-- Vrstvy: malované pozadí → postavy a slunečníky podle hloubky → efekty, bubliny a replika → HUD → dotykové ovládání → panely.
+- Nové místo: záznam v `SCENES[scena].hotspots` (klikací plocha, `at` uvnitř chodící plochy, pravidla `look`/`use`, případně s předmětem a podmínkou).
+- Nový předmět: `ItemId` v `types.ts`, záznam v `ITEMS`, ikona `item_<id>` v `assets/sprites` (přes `sprites.py`).
+- Nový rozhovor: `DialogId` a `SpeakerId`, záznam v `DIALOGS` a `SPEAKER_NAMES`, místo s `speaker`.
+- Nová scéna: `SceneId`, záznam v `SCENES` a `SCENE_ORDER`, pozadí v `assets/backgrounds` a `BACKGROUNDS` ve `World.tsx`, podmínka `unlock`.
+- Po každé změně obsahu doplň `WALKTHROUGH` a spusť testy; prohledání stavů odhalí slepé uličky.
 
 ## Ovládání
 
-Dotyk: joystick vlevo, vpravo AKCE (kontextově VEZMI / PODEJ), BĚH (držet), SNĚZ (jen s nanukem nebo limonádou na tácu). Web: WASD/šipky pohyb, J / mezerník / E akce, Shift nebo K běh, L nebo Q sněz, Esc/P pauza, Enter start. Gamepad: A akce, X sněz, B/RB/RT běh, Start pauza. Ve vývojovém buildu B přidá 25 horka, N 30 Kč, M přeskočí na konec směny.
+Myš: levé tlačítko jít a použít, pravé prohlédnout, najetí ukáže název místa. Dotyk: ťuk jít a použít, podržet prohlédnout, tlačítko Oko přepne další ťuk na prohlížení, Místa ukáže názvy všech míst. Předmět vybereš ťukem v inventáři, pak ťukneš na místo (použít na) nebo na jiný předmět (kombinovat). Klávesy: mezerník nebo Enter přeskočí repliku, číslice vyberou téma rozhovoru, H místa, M mapa, Esc menu.
 
 ## Expo
 

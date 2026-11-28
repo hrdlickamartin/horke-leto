@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/straka.png"
+  ],
+  "usage": {
+    "input_tokens": 459,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 136
+    },
+    "output_tokens": 1409,
+    "output_tokens_details": {
+      "image_tokens": 1056,
+      "text_tokens": 353
+    },
+    "total_tokens": 1868
+  }
+}

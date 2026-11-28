@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/cvak.png"
+  ],
+  "usage": {
+    "input_tokens": 487,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 164
+    },
+    "output_tokens": 1965,
+    "output_tokens_details": {
+      "image_tokens": 1584,
+      "text_tokens": 381
+    },
+    "total_tokens": 2452
+  }
+}

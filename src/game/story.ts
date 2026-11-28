@@ -1,0 +1,647 @@
+import type { Combo, Command, Dialog, DialogId, ItemId, ItemSpec, Scene, SceneId, SpeakerId } from './types.ts';
+
+const vojta = (text: string): Command => ({ say: 'vojta', text });
+const line = (speaker: SpeakerId, text: string): Command => ({ say: speaker, text });
+
+export const SPEAKER_NAMES: Record<SpeakerId, string> = {
+  vojta: 'Vojta',
+  klara: 'Klára',
+  vlasta: 'Paní Vlasta',
+  bomba: 'Bomba',
+  risa: 'Ríša',
+  plavcik: 'Plavčík',
+  deda: 'Děda Kruh',
+  lojza: 'Správce Lojza',
+  supina: 'Paní Šupinová',
+  cvak: 'Pan Cvak',
+  straka: 'Straka',
+};
+
+export const ITEMS: Record<ItemId, ItemSpec> = {
+  bryle: { id: 'bryle', name: 'potápěčské brýle', look: 'Bombovy brýle. Voní chlórem a dětskou sebedůvěrou.' },
+  mince: { id: 'mince', name: 'desetikoruna', look: 'Deset korun z bazénu. Mokré peníze jsou pořád peníze.' },
+  nanuk: { id: 'nanuk', name: 'nanuk', look: 'Malinový nanuk. Musím si pospíšit, než z něj bude polévka.' },
+  alobal: { id: 'alobal', name: 'alobal', look: 'Mastný alobal od langoše. Leskne se jak Ríšovo ego.' },
+  snura: { id: 'snura', name: 'šňůra na prádlo', look: 'Dva metry šňůry. Pár plavek si teď bude muset schnout na plotě.' },
+  magnet: { id: 'magnet', name: 'magnet', look: 'Červený podkovový magnet z lednice. Drží jak klíště.' },
+  udice: { id: 'udice', name: 'magnet na šňůře', look: 'Rybářský prut pro chudé. Kapra nechytím, ale železo ano.' },
+  civka: { id: 'civka', name: 'cívka s filmem', look: 'Cívka s filmem. Doufám, že je to romantika a ne dokument o hlemýždích.' },
+  klic: { id: 'klic', name: 'klíč od kabiny', look: 'Starý železný klíč. Je na něm kus leknínu.' },
+};
+
+export const COMBOS: Combo[] = [
+  {
+    a: 'magnet',
+    b: 'snura',
+    then: [{ take: 'magnet' }, { take: 'snura' }, { give: 'udice' }, vojta('Magnet na šňůře. Inženýr by se smál, ale já mám prázdniny.')],
+  },
+];
+
+export const SCENE_ORDER: SceneId[] = ['koupaliste', 'kino', 'kemp', 'rybnik'];
+
+export const SCENES: Record<SceneId, Scene> = {
+  koupaliste: {
+    id: 'koupaliste',
+    name: 'Koupaliště U Tří vrb',
+    walk: [
+      [{ x: 30, y: 214 }, { x: 1250, y: 214 }, { x: 1250, y: 342 }, { x: 30, y: 342 }],
+      [{ x: 30, y: 214 }, { x: 378, y: 214 }, { x: 378, y: 712 }, { x: 30, y: 712 }],
+      [{ x: 1018, y: 214 }, { x: 1250, y: 214 }, { x: 1250, y: 712 }, { x: 1018, y: 712 }],
+      [{ x: 30, y: 520 }, { x: 1250, y: 520 }, { x: 1250, y: 712 }, { x: 30, y: 712 }],
+    ],
+    depth: { y1: 214, s1: 0.92, y2: 712, s2: 1.45 },
+    start: { x: 230, y: 268 },
+    decor: [
+      { sprite: 'umbrella', x: 1160, y: 300, height: 230 },
+      { sprite: 'umbrella', x: 200, y: 610, height: 250 },
+      { sprite: 'teta', x: 800, y: 286, height: 150 },
+      { sprite: 'tata', x: 1170, y: 470, height: 170, flip: true },
+    ],
+    hotspots: [
+      {
+        id: 'vlasta',
+        name: 'Paní Vlasta',
+        rect: { x: 100, y: 60, w: 165, h: 110 },
+        at: { x: 190, y: 236 },
+        facing: -1,
+        speaker: 'vlasta',
+        actor: { sprite: 'vlasta', x: 180, y: 172, height: 112, window: { x: 107, y: 74, w: 148, h: 84 } },
+        rules: [
+          { verb: 'look', then: [vojta('Paní Vlasta. Vládne kiosku, nanukům a celé jižní polovině koupaliště.')] },
+          { verb: 'use', item: 'mince', then: [{ dialog: 'vlasta' }] },
+        ],
+      },
+      {
+        id: 'klara',
+        name: 'Klára',
+        rect: { x: 440, y: 200, w: 160, h: 110 },
+        at: { x: 600, y: 330 },
+        facing: -1,
+        speaker: 'klara',
+        actor: { sprite: 'klara', x: 520, y: 290, height: 128 },
+        rules: [{ verb: 'look', then: [vojta('Klára. Čte knížku a vypadá, že ví něco, co já ne. Asi všechno.')] }],
+      },
+      {
+        id: 'bomba',
+        name: 'Bomba',
+        rect: { x: 300, y: 170, w: 70, h: 110 },
+        at: { x: 380, y: 285 },
+        facing: -1,
+        speaker: 'bomba',
+        actor: { puppet: 'kluk', x: 330, y: 268, height: 98 },
+        rules: [{ verb: 'look', then: [vojta('Bomba. Osmiletý expert na skoky do vody a na nervy plavčíka.')] }],
+      },
+      {
+        id: 'risa',
+        name: 'Ríša',
+        rect: { x: 570, y: 560, w: 200, h: 110 },
+        at: { x: 520, y: 650 },
+        facing: 1,
+        speaker: 'risa',
+        when: { not: ['risa_odesel'] },
+        actor: { sprite: 'risa', x: 660, y: 640, height: 150 },
+        rules: [{ verb: 'look', then: [vojta('Ríša. Zrcadlovky, langoš a sebevědomí na tři koupaliště.')] }],
+      },
+      {
+        id: 'alobal',
+        name: 'Alobal',
+        rect: { x: 625, y: 615, w: 70, h: 50 },
+        at: { x: 600, y: 650 },
+        facing: 1,
+        when: { flags: ['risa_odesel'], not: ['alobal_vzat'] },
+        prop: { sprite: 'item_alobal', x: 660, y: 648, height: 26 },
+        rules: [
+          { verb: 'look', then: [vojta('Ríša nechal na trávě alobal od langoše. Leskne se.')] },
+          { verb: 'use', then: [{ pose: 'pick', time: 0.5 }, { give: 'alobal' }, { set: 'alobal_vzat' }, vojta('Pořádek na koupališti. A lesklá věc do kapsy.')] },
+        ],
+      },
+      {
+        id: 'plavcik',
+        name: 'Plavčík',
+        rect: { x: 1000, y: 440, w: 90, h: 170 },
+        at: { x: 960, y: 600 },
+        facing: 1,
+        speaker: 'plavcik',
+        actor: { puppet: 'plavcik', x: 1045, y: 590, height: 172 },
+        rules: [{ verb: 'look', then: [vojta('Plavčík. Píšťalku má i ve spánku. Možná se s ní narodil.')] }],
+      },
+      {
+        id: 'deda',
+        name: 'Děda Kruh',
+        rect: { x: 610, y: 360, w: 140, h: 100 },
+        at: { x: 690, y: 336 },
+        facing: 1,
+        speaker: 'deda',
+        actor: { sprite: 'deda', x: 680, y: 452, height: 118, water: true },
+        rules: [{ verb: 'look', then: [vojta('Děda v nafukovacím kruhu. Pluje tu od června, prý kvůli klidu.')] }],
+      },
+      {
+        id: 'bazen',
+        name: 'Bazén',
+        rect: { x: 395, y: 360, w: 600, h: 150 },
+        at: { x: 560, y: 336 },
+        facing: 1,
+        rules: [
+          { verb: 'look', when: { not: ['mince_nalezena'] }, then: [vojta('Voda je průzračná. Na dně se něco blýská, ale bez brýlí to neuvidím.')] },
+          { verb: 'look', then: [vojta('Bazén. Teď už jen voda, děda a obyčejné dno.')] },
+          {
+            verb: 'use',
+            item: 'bryle',
+            when: { not: ['mince_nalezena'] },
+            then: [
+              line('plavcik', 'Před koupáním sprcha!'),
+              vojta('Jenom na skok!'),
+              { pose: 'dive', time: 1.4 },
+              { give: 'mince' },
+              { set: 'mince_nalezena' },
+              vojta('Desetikoruna! Dno bazénu je nejlepší banka v okrese.'),
+            ],
+          },
+          { verb: 'use', item: 'bryle', then: [vojta('Dno už jsem vybral. Víc tam není, jen ztracená gumička.')] },
+          { verb: 'use', then: [vojta('Teď ne. Mám důležitější věci než se koupat. Skoro.')] },
+        ],
+      },
+      {
+        id: 'kabinky',
+        name: 'Převlékací kabinky',
+        rect: { x: 895, y: 50, w: 320, h: 140 },
+        at: { x: 1060, y: 232 },
+        facing: 1,
+        rules: [
+          { verb: 'look', when: { not: ['snura_vzata'] }, then: [vojta('Kabinky. Mezi nimi je natažená šňůra na prádlo a na ní schnou cizí plavky.')] },
+          { verb: 'look', then: [vojta('Kabinky. Plavky teď schnou na plotě. Nikdo nic neviděl.')] },
+          {
+            verb: 'use',
+            when: { not: ['snura_vzata'] },
+            then: [{ pose: 'reach', time: 0.7 }, { give: 'snura' }, { set: 'snura_vzata' }, vojta('Plavky na plot, šňůra do kapsy. Půjčuju si ji. Na neurčito.')],
+          },
+          { verb: 'use', then: [vojta('Převlékat se nebudu. Jsem v pracovním.')] },
+        ],
+      },
+      {
+        id: 'kiosk',
+        name: 'Ceník',
+        rect: { x: 40, y: 20, w: 60, h: 160 },
+        at: { x: 120, y: 240 },
+        facing: -1,
+        rules: [{ verb: 'look', then: [vojta('Nanuk osm, limonáda šest, langoš jedenáct. Úsměv paní Vlasty nemá cenu. Doslova.')] }],
+      },
+    ],
+  },
+  kino: {
+    id: 'kino',
+    name: 'Letní kino',
+    unlock: { flags: ['cil_kino'] },
+    walk: [
+      [{ x: 20, y: 560 }, { x: 1260, y: 560 }, { x: 1260, y: 712 }, { x: 20, y: 712 }],
+      [{ x: 20, y: 325 }, { x: 158, y: 325 }, { x: 158, y: 600 }, { x: 20, y: 600 }],
+    ],
+    depth: { y1: 325, s1: 0.82, y2: 712, s2: 1.42 },
+    start: { x: 640, y: 660 },
+    decor: [],
+    hotspots: [
+      {
+        id: 'cvak',
+        name: 'Pan Cvak',
+        rect: { x: 380, y: 420, w: 90, h: 200 },
+        at: { x: 520, y: 620 },
+        facing: -1,
+        speaker: 'cvak',
+        actor: { sprite: 'cvak', x: 425, y: 600, height: 205 },
+        rules: [
+          { verb: 'look', then: [vojta('Pan Cvak, promítač. Vypadá jako člověk, kterému ukradli film. Protože jo.')] },
+          { verb: 'use', item: 'civka', then: [{ dialog: 'cvak' }] },
+          { verb: 'use', item: 'klic', then: [{ dialog: 'cvak' }] },
+        ],
+      },
+      {
+        id: 'kabina',
+        name: 'Promítací kabina',
+        rect: { x: 108, y: 150, w: 217, h: 167 },
+        at: { x: 140, y: 340 },
+        facing: 1,
+        rules: [
+          { verb: 'look', when: { not: ['kabina_odemcena'] }, then: [vojta('Promítací kabina. Zamčená. Uvnitř spí promítačka a čeká na film.')] },
+          { verb: 'look', then: [vojta('Kabina je odemčená. Voní tam prach, olej a trochu dobrodružství.')] },
+          { verb: 'use', item: 'klic', when: { not: ['kabina_odemcena'] }, then: [{ pose: 'reach', time: 0.6 }, { take: 'klic' }, { set: 'kabina_odemcena' }, vojta('Cvak! Odemčeno. Klíč nechám v zámku, ať ho pan Cvak zase někam neutopí.')] },
+          { verb: 'use', when: { not: ['kabina_odemcena'] }, then: [vojta('Zamčeno. Klíč má pan Cvak. Teda měl.')] },
+          { verb: 'use', item: 'civka', then: [vojta('Film zakládá promítač. Já bych pustil titulky pozpátku.')] },
+          { verb: 'use', then: [vojta('Dovnitř nepolezu. Tohle je svatyně pana Cvaka.')] },
+        ],
+      },
+      {
+        id: 'platno',
+        name: 'Plátno',
+        rect: { x: 779, y: 96, w: 413, h: 208 },
+        at: { x: 980, y: 590 },
+        facing: 1,
+        rules: [
+          { verb: 'look', then: [vojta('Plátno. Zatím ukazuje jen západ slunce. Hezký, ale bez děje.')] },
+          { verb: 'use', then: [vojta('Na plátno se nesahá. To ví každý, kdo někdy dostal od promítače.')] },
+        ],
+      },
+      {
+        id: 'lavicky',
+        name: 'Lavičky',
+        rect: { x: 160, y: 390, w: 1000, h: 170 },
+        at: { x: 760, y: 590 },
+        facing: 1,
+        rules: [
+          { verb: 'look', then: [vojta('Lavičky. Druhá řada zleva, kraj. Tam si sedneme s Klárou. Pokud bude film.')] },
+          { verb: 'use', then: [vojta('Sednout si můžu, až bude co sledovat.')] },
+        ],
+      },
+      {
+        id: 'pokladna',
+        name: 'Pokladna',
+        rect: { x: 0, y: 200, w: 104, h: 130 },
+        at: { x: 90, y: 400 },
+        facing: -1,
+        rules: [{ verb: 'look', then: [vojta('Pokladna. Cedulka: Dnes promítáme. Pod ní tužkou: snad.')] }],
+      },
+    ],
+  },
+  kemp: {
+    id: 'kemp',
+    name: 'Kemp Borůvka',
+    unlock: { flags: ['cvak_mluvil'] },
+    walk: [
+      [{ x: 20, y: 492 }, { x: 570, y: 492 }, { x: 570, y: 712 }, { x: 20, y: 712 }],
+      [{ x: 570, y: 548 }, { x: 772, y: 548 }, { x: 772, y: 712 }, { x: 570, y: 712 }],
+      [{ x: 772, y: 492 }, { x: 1022, y: 492 }, { x: 1022, y: 712 }, { x: 772, y: 712 }],
+      [{ x: 1022, y: 592 }, { x: 1260, y: 592 }, { x: 1260, y: 712 }, { x: 1022, y: 712 }],
+    ],
+    depth: { y1: 492, s1: 0.86, y2: 712, s2: 1.35 },
+    start: { x: 640, y: 660 },
+    decor: [],
+    hotspots: [
+      {
+        id: 'lojza',
+        name: 'Správce Lojza',
+        rect: { x: 250, y: 330, w: 110, h: 220 },
+        at: { x: 400, y: 545 },
+        facing: -1,
+        speaker: 'lojza',
+        actor: { sprite: 'lojza', x: 300, y: 540, height: 205 },
+        rules: [
+          { verb: 'look', then: [vojta('Správce Lojza. Rudý vous, ponožky do půl lýtek a kemp pevně v rukou.')] },
+          { verb: 'use', item: 'nanuk', then: [{ dialog: 'lojza' }] },
+        ],
+      },
+      {
+        id: 'straka',
+        name: 'Straka na hnízdě',
+        rect: { x: 950, y: 20, w: 240, h: 130 },
+        at: { x: 1000, y: 600 },
+        facing: 1,
+        speaker: 'straka',
+        when: { not: ['straka_vymenila'] },
+        actor: { sprite: 'straka', x: 1100, y: 108, height: 64, flip: false },
+        prop: { sprite: 'item_civka', x: 1035, y: 112, height: 30 },
+        rules: [
+          { verb: 'look', then: [vojta('Straka na hnízdě. A v hnízdě se leskne cívka s filmem!')] },
+          { verb: 'use', item: 'alobal', then: [vojta('Hej, ty zlodějko! Lesklé za lesklé?'), { pose: 'reach', time: 0.8 }, { take: 'alobal' }, line('straka', 'Krrrák!'), { set: 'straka_vymenila' }, vojta('Vzala si alobal a cívku shodila dolů. Obchod jako na burze.')] },
+          { verb: 'use', item: 'mince', then: [vojta('Desetikorunu jí nedám. Ta mi ještě bude chybět.')] },
+          { verb: 'use', then: [vojta('Je moc vysoko. A straky klovou. Hlavně do brigádníků.')] },
+        ],
+      },
+      {
+        id: 'civka',
+        name: 'Cívka s filmem',
+        rect: { x: 950, y: 610, w: 90, h: 60 },
+        at: { x: 940, y: 650 },
+        facing: 1,
+        when: { flags: ['straka_vymenila'], not: ['civka_vzata'] },
+        prop: { sprite: 'item_civka', x: 995, y: 645, height: 40 },
+        rules: [
+          { verb: 'look', then: [vojta('Cívka s filmem. Spadla do trávy a nerozmotala se. Zázrak.')] },
+          { verb: 'use', then: [{ pose: 'pick', time: 0.5 }, { give: 'civka' }, { set: 'civka_vzata' }, vojta('Mám film! Pan Cvak bude plakat štěstím.')] },
+        ],
+      },
+      {
+        id: 'briza',
+        name: 'Bříza',
+        rect: { x: 1030, y: 150, w: 90, h: 430 },
+        at: { x: 1000, y: 600 },
+        facing: 1,
+        rules: [
+          { verb: 'look', then: [vojta('Bříza. Kmen hladký jak klouzačka. Nahoru se nedostanu.')] },
+          { verb: 'use', then: [vojta('Na stromy jsem lezl naposledy ve školce. Skončilo to sádrou.')] },
+        ],
+      },
+      {
+        id: 'karavan',
+        name: 'Karavan',
+        rect: { x: 0, y: 270, w: 395, h: 220 },
+        at: { x: 200, y: 520 },
+        facing: -1,
+        rules: [
+          { verb: 'look', then: [vojta('Karavan pana správce. Na dveřích visí cedule: Kancelář. Klepat. Neklepat.')] },
+          { verb: 'use', then: [vojta('Dovnitř nemůžu, je to kancelář. A taky ložnice. A kuchyň.')] },
+        ],
+      },
+      {
+        id: 'stany',
+        name: 'Stany',
+        rect: { x: 450, y: 345, w: 300, h: 90 },
+        at: { x: 600, y: 556 },
+        facing: 1,
+        rules: [{ verb: 'look', then: [vojta('Stany. Z oranžového je slyšet chrápání, z modrého kytara. Obojí falešně.')] }],
+      },
+      {
+        id: 'ohniste',
+        name: 'Ohniště',
+        rect: { x: 578, y: 478, w: 186, h: 64 },
+        at: { x: 670, y: 560 },
+        facing: 1,
+        rules: [{ verb: 'look', then: [vojta('Vyhaslé ohniště. Večer se tu budou opékat buřty a zpívat písničky se třemi akordy.')] }],
+      },
+      {
+        id: 'rozcestnik',
+        name: 'Rozcestník',
+        rect: { x: 860, y: 375, w: 110, h: 160 },
+        at: { x: 880, y: 545 },
+        facing: 1,
+        rules: [{ verb: 'look', then: [vojta('Rozcestník: Koupaliště, Rybník, Kino. Šipky ukazují všude a nikam.')] }],
+      },
+    ],
+  },
+  rybnik: {
+    id: 'rybnik',
+    name: 'Rybník Žabák',
+    unlock: { flags: ['cvak_mluvil'] },
+    walk: [
+      [{ x: 0, y: 522 }, { x: 560, y: 522 }, { x: 640, y: 600 }, { x: 640, y: 712 }, { x: 0, y: 712 }],
+      [{ x: 600, y: 650 }, { x: 1270, y: 650 }, { x: 1270, y: 712 }, { x: 600, y: 712 }],
+      [{ x: 232, y: 530 }, { x: 380, y: 530 }, { x: 742, y: 304 }, { x: 664, y: 292 }],
+    ],
+    depth: { y1: 292, s1: 0.5, y2: 712, s2: 1.42 },
+    start: { x: 200, y: 660 },
+    decor: [],
+    hotspots: [
+      {
+        id: 'supina',
+        name: 'Paní Šupinová',
+        rect: { x: 60, y: 420, w: 120, h: 230 },
+        at: { x: 230, y: 640 },
+        facing: -1,
+        speaker: 'supina',
+        actor: { sprite: 'supina', x: 110, y: 640, height: 240 },
+        rules: [{ verb: 'look', then: [vojta('Paní Šupinová. Rybaří tu prý od doby, kdy byl rybník ještě louže.')] }],
+      },
+      {
+        id: 'molo',
+        name: 'Konec mola',
+        rect: { x: 600, y: 255, w: 170, h: 70 },
+        at: { x: 690, y: 300 },
+        facing: 1,
+        rules: [
+          { verb: 'look', then: [vojta('Konec mola. Odsud se nejlíp chytají ryby, slunce a ztracené věci.')] },
+          {
+            verb: 'use',
+            item: 'udice',
+            when: { flags: ['supina_poradila'], not: ['klic_nalezen'] },
+            then: [{ pose: 'reach', time: 1.4 }, vojta('Magnet dolů... chvilku počkat... cink!'), { give: 'klic' }, { set: 'klic_nalezen' }, vojta('Klíč od kabiny! A k tomu půl leknínu zdarma.')],
+          },
+          { verb: 'use', item: 'udice', when: { not: ['supina_poradila'] }, then: [vojta('Rybník je velký a já mám jen dva metry šňůry. Kdybych aspoň věděl, kde hledat.')] },
+          { verb: 'use', item: 'magnet', then: [vojta('Hodit tam samotný magnet? Pak bude ležet na dně vedle klíče. Potřebuju k němu provázek.')] },
+          { verb: 'use', then: [vojta('Molo vrže. Já taky, když se dlouho neprotáhnu.')] },
+        ],
+      },
+      {
+        id: 'lodky',
+        name: 'Loďky',
+        rect: { x: 658, y: 308, w: 296, h: 125 },
+        at: { x: 600, y: 340 },
+        facing: 1,
+        rules: [
+          { verb: 'look', then: [vojta('Půjčovna loděk. Cedule: Hodina 50 Kč. Pod tím: Plavky nutné.')] },
+          { verb: 'use', then: [vojta('Na loďku nemám. A pan Cvak už dokázal, že veslování je nebezpečný sport.')] },
+        ],
+      },
+      {
+        id: 'kulna',
+        name: 'Loděnice',
+        rect: { x: 80, y: 55, w: 230, h: 130 },
+        at: { x: 260, y: 560 },
+        facing: -1,
+        rules: [{ verb: 'look', then: [vojta('Loděnice na druhém břehu. Tam se chodí pro vesla a na schovávanou.')] }],
+      },
+      {
+        id: 'rybnik',
+        name: 'Rybník',
+        rect: { x: 760, y: 180, w: 520, h: 120 },
+        at: { x: 640, y: 680 },
+        facing: 1,
+        rules: [
+          { verb: 'look', then: [vojta('Rybník Žabák. Kapři, lekníny a někde na dně klíč pana Cvaka.')] },
+          { verb: 'use', item: 'udice', then: [vojta('Tady je to moc daleko od místa, kde klíč spadl. Musím blíž.')] },
+          { verb: 'use', then: [vojta('Koupat se tu nebudu. Tady pijou kachny.')] },
+        ],
+      },
+    ],
+  },
+};
+
+const once = true;
+
+export const DIALOGS: Record<DialogId, Dialog> = {
+  klara: {
+    id: 'klara',
+    greeting: [line('klara', 'Ahoj, Vojto. Zase stínuješ?')],
+    options: [
+      {
+        id: 'kino',
+        text: 'Půjdeš se mnou v sobotu do letního kina?',
+        when: { not: ['cil_kino'] },
+        then: [
+          vojta('Půjdeš se mnou v sobotu do letního kina?'),
+          line('klara', 'Ráda. Jenže prý se nebude hrát. Pan Cvak něco ztratil.'),
+          vojta('Tak to zařídím. Hned.'),
+          line('klara', 'Hned? Ty? Tak to jsem zvědavá.'),
+          { set: 'cil_kino' },
+        ],
+      },
+      { id: 'kniha', text: 'Co čteš?', once, then: [vojta('Co čteš?'), line('klara', 'Román o klukovi, co pořád něco slibuje.'), vojta('A dodrží to?'), line('klara', 'Ještě jsem nedočetla.')] },
+      {
+        id: 'zprava',
+        text: 'Už vím, co se v kině stalo.',
+        when: { flags: ['cvak_mluvil'], not: ['film_predan'] },
+        then: [vojta('Straka ukradla film a klíč od kabiny je v rybníce.'), line('klara', 'To zní jako film samo o sobě.')],
+      },
+    ],
+  },
+  vlasta: {
+    id: 'vlasta',
+    greeting: [line('vlasta', 'Co to bude? Rychle, roztaje mi i pult.')],
+    options: [
+      {
+        id: 'nanuk',
+        text: 'Jeden nanuk, prosím.',
+        when: { has: ['mince'] },
+        then: [vojta('Jeden nanuk, prosím. Tady je deset.'), line('vlasta', 'Mokrá desetikoruna? Odkud... vlastně to vědět nechci.'), { take: 'mince' }, { give: 'nanuk' }, { set: 'nanuk_koupen' }, line('vlasta', 'Dvě koruny ti dlužím. Do konce prázdnin.')],
+      },
+      {
+        id: 'zdarma',
+        text: 'Nedala byste mi nanuk zadarmo?',
+        when: { lacks: ['mince'], not: ['nanuk_koupen'] },
+        then: [vojta('Nedala byste mi nanuk zadarmo? Jsem tu přece brigádník.'), line('vlasta', 'Brigádník dostane zadarmo radu: nanuk je za osm.')],
+      },
+      {
+        id: 'leskle',
+        text: 'Neviděla jste tu něco lesklého?',
+        once,
+        then: [vojta('Neviděla jste tu něco lesklého?'), line('vlasta', 'Lesklý je tu akorát alobal od langoše, co si odnesl Ríša. A jeho čelo.')],
+      },
+    ],
+  },
+  bomba: {
+    id: 'bomba',
+    greeting: [line('bomba', 'Viděls tu poslední? Ta byla za deset!')],
+    options: [
+      {
+        id: 'bryle',
+        text: 'Půjčíš mi potápěčské brýle?',
+        when: { not: ['bomba_hodnoceni'] },
+        then: [vojta('Půjčíš mi potápěčské brýle?'), line('bomba', 'Jen když mi pořádně ohodnotíš bombu. Jako v televizi.')],
+      },
+      { id: 'sedm', text: 'Tvoje bomba? Tak sedm.', when: { not: ['bomba_hodnoceni'] }, once, then: [vojta('Tvoje bomba? Tak sedm.'), line('bomba', 'Sedm?! Sedm dávají babičkám, co skočí po nohách!')] },
+      {
+        id: 'deset',
+        text: 'Za deset. Hasiči volali, jestli neprotekla hráz.',
+        when: { not: ['bomba_hodnoceni'] },
+        then: [
+          vojta('Za deset. Hasiči volali, jestli neprotekla hráz.'),
+          line('bomba', 'Konečně odborník! Na, půjč si brýle. Vrátíš je, až budeš slavnej.'),
+          { give: 'bryle' },
+          { set: 'bomba_hodnoceni' },
+        ],
+      },
+      { id: 'dik', text: 'Díky za brýle.', when: { flags: ['bomba_hodnoceni'] }, then: [vojta('Díky za brýle.'), line('bomba', 'V pohodě. Teď se dívej, tohle bude za jedenáct!')] },
+    ],
+  },
+  risa: {
+    id: 'risa',
+    greeting: [line('risa', 'Čau, brigádníku. Stínuješ mi.')],
+    options: [
+      { id: 'co', text: 'Co to máš?', once, then: [vojta('Co to máš?'), line('risa', 'Langoš. Tobě nedám. Tobě nedám ani alobal.')] },
+      { id: 'klara', text: 'Klára se na tebe dívá.', once, then: [vojta('Klára se na tebe dívá.'), line('risa', 'Já vím. Všichni se dívají. Je to únavný.')] },
+      {
+        id: 'plavcik',
+        text: 'Plavčík říkal, že se na dece nesmí jíst.',
+        then: [
+          vojta('Plavčík říkal, že se na dece nesmí jíst. Prý už jde i s píšťalkou.'),
+          line('risa', 'Cože? Tak to jdu sníst do kabinky. Tam mi nikdo nic nezakáže.'),
+          { set: 'risa_odesel' },
+          { endDialog: true },
+          vojta('A alobal nechal na trávě. Nepořádník.'),
+        ],
+      },
+    ],
+  },
+  plavcik: {
+    id: 'plavcik',
+    greeting: [line('plavcik', 'Neběhat!')],
+    options: [
+      { id: 'stojim', text: 'Vždyť stojím.', once, then: [vojta('Vždyť stojím.'), line('plavcik', 'Preventivně.')] },
+      { id: 'jmeno', text: 'Jak se vlastně jmenujete?', once, then: [vojta('Jak se vlastně jmenujete?'), line('plavcik', 'Plavčík. Jméno jsem si nechal doma, ať se nenamočí.')] },
+      { id: 'jist', text: 'Smí se jíst na dece?', once, then: [vojta('Smí se jíst na dece?'), line('plavcik', 'Na dece smí všechno. Kromě běhání. Nikdo nesmí běhat.')] },
+    ],
+  },
+  deda: {
+    id: 'deda',
+    greeting: [line('deda', 'Mladej, nevlnit. Mám tu rozdělanou siestu.')],
+    options: [
+      { id: 'dno', text: 'Neviděl jste na dně něco zajímavého?', once, then: [vojta('Neviděl jste na dně něco zajímavého?'), line('deda', 'Desetikorunu. Leží tam od úterka. Bez brýlí ji ale nenajdeš, voda láme světlo i nervy.')] },
+      { id: 'kruh', text: 'Jak dlouho už tu plujete?', once, then: [vojta('Jak dlouho už tu plujete?'), line('deda', 'Od června. Babička myslí, že jsem na rybách.')] },
+    ],
+  },
+  lojza: {
+    id: 'lojza',
+    greeting: [line('lojza', 'Kemp Borůvka, správce Lojza. Ticho po desáté, oheň jen v ohništi a stany se nekrmí.')],
+    options: [
+      { id: 'horko', text: 'Je vám horko?', when: { not: ['magnet_dostal'] }, then: [vojta('Je vám horko?'), line('lojza', 'Horko? Peču se tu jak buchta na plechu. Dal bych cokoliv za něco studenýho.')] },
+      {
+        id: 'nanuk',
+        text: 'Dejte si nanuk.',
+        when: { has: ['nanuk'] },
+        then: [
+          vojta('Dejte si nanuk. Malinový.'),
+          { take: 'nanuk' },
+          line('lojza', 'Zachránils mi život. Co za to? Na, magnet z lednice. Drží na něm jen účtenky a ty vidět nechci.'),
+          { give: 'magnet' },
+          { set: 'magnet_dostal' },
+        ],
+      },
+      { id: 'straka', text: 'Co je to za straku na bříze?', once, then: [vojta('Co je to za straku na bříze?'), line('lojza', 'Zlodějka. Krade všechno, co se blýská. Lžičky, klíčky, dokonce i lesklé papírky od svačin.')] },
+      { id: 'kino', text: 'Nevíte, kdo ukradl film z kina?', once, then: [vojta('Nevíte, kdo ukradl film z kina?'), line('lojza', 'Ta straka. Viděl jsem ji letět s něčím kulatým. Myslel jsem, že je to pizza.')] },
+    ],
+  },
+  supina: {
+    id: 'supina',
+    greeting: [line('supina', 'Ššš! Plašíš mi kapry.')],
+    options: [
+      {
+        id: 'klic',
+        text: 'Neviděla jste, kam panu Cvakovi spadl klíč?',
+        then: [vojta('Neviděla jste, kam panu Cvakovi spadl klíč?'), line('supina', 'Ten popleta? Pustil ho z loďky u konce mola. Cinklo to a kapři se smáli.'), { set: 'supina_poradila' }],
+      },
+      { id: 'berou', text: 'Berou?', once, then: [vojta('Berou?'), line('supina', 'Berou. Hlavně nervy a svačinu.')] },
+      { id: 'prut', text: 'Nepůjčila byste mi prut?', once, then: [vojta('Nepůjčila byste mi prut?'), line('supina', 'Prut ti nepůjčím ani za zlatý. Ale magnet na provázku dělal můj nebožtík taky. Na šroubky.')] },
+    ],
+  },
+  cvak: {
+    id: 'cvak',
+    greeting: [line('cvak', 'Dneska se nehraje, mladej. Katastrofa! Tragédie! Drama!')],
+    options: [
+      {
+        id: 'stalo',
+        text: 'Co se stalo?',
+        when: { not: ['cvak_mluvil'] },
+        then: [
+          vojta('Co se stalo?'),
+          line('cvak', 'Straka mi z okna kabiny ukradla cívku s filmem! Odletěla ke kempu.'),
+          line('cvak', 'Honil jsem ji přes rybník na loďce a spadl mi do vody klíč od kabiny.'),
+          vojta('Takže potřebujete film a klíč.'),
+          line('cvak', 'A nervy. Ale ty si seženu sám.'),
+          { set: 'cvak_mluvil' },
+        ],
+      },
+      {
+        id: 'klic',
+        text: 'Mám váš klíč!',
+        when: { has: ['klic'] },
+        then: [vojta('Mám váš klíč!'), { take: 'klic' }, line('cvak', 'Ty jsi poklad! Hned odemknu.'), { set: 'kabina_odemcena' }],
+      },
+      {
+        id: 'civka',
+        text: 'Mám vaši cívku s filmem!',
+        when: { has: ['civka'] },
+        then: [vojta('Mám vaši cívku s filmem!'), { take: 'civka' }, line('cvak', 'Můj film! Ani škrábnutí! Ta straka má aspoň vkus.'), { set: 'film_predan' }],
+      },
+      {
+        id: 'hraje',
+        text: 'Takže se dneska hraje?',
+        when: { flags: ['film_predan', 'kabina_odemcena'] },
+        then: [
+          vojta('Takže se dneska hraje?'),
+          line('cvak', 'Hraje! V osm. A ty máš dva lístky zdarma, zachránce.'),
+          vojta('Dva? To se šikne.'),
+          { pose: 'cheer', time: 1.2 },
+          { set: 'konec' },
+          { endDialog: true },
+          { end: true },
+        ],
+      },
+      { id: 'hledam', text: 'Zatím hledám.', when: { flags: ['cvak_mluvil'], lacks: ['civka', 'klic'] }, then: [vojta('Zatím hledám.'), line('cvak', 'Straka u kempu, klíč v rybníce. Pospěš, slunce zapadá!')] },
+    ],
+  },
+};
+
+export const OPENING: Command[] = [vojta('Sobota. Letní kino. Klára. Dneska se to musí povést.')];
+
+export const ENDING_TEXT = [
+  'V osm se rozsvítilo plátno a pan Cvak promítal jako nikdy předtím.',
+  'Klára seděla ve druhé řadě zleva, na kraji. Vedle Vojty.',
+  'Straka na bříze v kempu si leštila alobal a byla taky spokojená.',
+];

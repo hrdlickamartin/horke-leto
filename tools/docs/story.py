@@ -1,27 +1,36 @@
 import sys
-from brand import Doc, DOCS, summer_cover, flow, accent, CHAPTER_ORDER, LOCATION_ACCENTS, INK, SAND, SUN, SEA, DEEP, BERRY, GRASS, WATER, HEAT
+from reportlab.platypus import Paragraph, Spacer
+from brand import Doc, Drawing, h2, DOCS, summer_cover, flow, accent, LOCATION_ACCENTS, INK, SAND, SUN, SEA, DEEP, BERRY, GRASS, WATER, HAZE
 
-VERSION = "v0.1"
+VERSION = "v0.2"
 
 d = Doc()
 H1, H2, P, S, Q, UL, T = d.H1, d.H2, d.P, d.S, d.Q, d.UL, d.T
 
+SEASON = [
+    ("koupaliste", "Kino v ohrožení", "M1 hotovo"),
+    ("kemp", "Noc v kempu", "návrh M3"),
+    ("tabor", "Tábor", "návrh M4"),
+    ("pout", "Pouť na návsi", "návrh M5"),
+    ("rybnik", "Rybářské závody", "návrh M5"),
+    ("letniKino", "Poslední sobota", "návrh M6"),
+]
+
 
 def cover(c, doc):
-    summer_cover(c, "Story Bible", "Příběh, postavy, kapitoly a hlášky jednoho léta v Kapří Lhotě.",
-                 "„V sobotu je letní kino. Jen tak říkám.“", f"Verze {VERSION[1:]} · koncept · 28. 11. 2026")
+    summer_cover(c, "Story Bible", "Příběh, postavy, scény a repliky jednoho léta v Kapří Lhotě.",
+                 "„Lesklé za lesklé?“", f"Verze {VERSION[1:]} · kapitola 1 · 28. 11. 2026")
 
 
 def summer_line(c, w, h):
-    n = len(CHAPTER_ORDER)
+    n = len(SEASON)
     step = w / n
-    y = h - 22
+    y = h - 18
     c.setStrokeColor(WATER)
     c.setLineWidth(5)
     c.setLineCap(1)
     c.line(step / 2, y, w - step / 2, y)
-    hooks = ["promítačka se rozbila", "Klára jede na tábor", "výlet k rybníku", "žárovka dorazila", "lístky v tombole", "první bouřka"]
-    for i, key in enumerate(CHAPTER_ORDER):
+    for i, (key, name, note) in enumerate(SEASON):
         x = step / 2 + i * step
         c.setFillColor(accent(key, 0))
         c.setStrokeColor(INK)
@@ -31,147 +40,141 @@ def summer_line(c, w, h):
         c.setFont("Display", 13)
         c.drawCentredString(x, y - 4.6, str(i + 1))
         c.setFillColor(INK)
-        c.setFont("Sans-Bold", 7)
-        c.drawCentredString(x, y - 27, LOCATION_ACCENTS[key][0])
+        c.setFont("Sans-Bold", 7.4)
+        c.drawCentredString(x, y - 26, name)
         c.setFillColor(SEA)
         c.setFont("Body-Italic", 7)
-        c.drawCentredString(x, y - 38, hooks[i])
+        c.drawCentredString(x, y - 37, note)
 
 
 H1("1. Vize a tón")
-Q("Hráč roznáší kvůli spropitnému, ale vrací se kvůli jedné holce s knížkou, dvěma lístkům do kina a otázce, "
-  "jestli se ta sobota vůbec někdy povede.")
-P("Horké léto je česká letní komedie o první brigádě a první lásce. Šestnáctiletý <b>Vojta Kadlec</b> chce vydělat "
-  "na dva lístky do letního kina a pozvat <b>Kláru</b>. Lístky má za jedno odpoledne. Zbytek léta se snaží dostat do "
-  "kina: mezi lístkem v kapse a sobotou stojí rozbitá promítačka, kemp, tábor, rybník, pouť a hlavně vedro.")
-P("Tento dokument je výtah. Úplný scénář, všechny scény a celá banka hlášek jsou v <i>docs/story-bible.md</i>; "
-  "pravidla hry popisuje GDD.")
+Q("Sobota. Letní kino. Klára. Dneska se to musí povést.")
+P("Horké léto je point-and-click adventura ve stylu českých adventur konce 90. let. Brigádník <b>Vojta</b> chce vzít "
+  "<b>Kláru</b> do letního kina, ale promítači panu Cvakovi ukradla straka film a do rybníka mu spadl klíč od kabiny. "
+  "Během jednoho horkého odpoledne Vojta obejde koupaliště, kemp a rybník a večer sedí ve druhé řadě zleva, na kraji.")
+P("Výtah z <i>docs/story-bible.md</i>; zdrojem pravdy je <i>src/game/story.ts</i>. Kapitola 1 je hratelná na "
+  "<b>https://hrdlickamartin.github.io/horke-leto/</b>")
 UL([
-    "<b>Komedie ze situací.</b> Vtip je v tom, co se stalo: uklouznutí s plným tácem, písknutí uprostřed sprintu, nanuk, který to vzdal metr před dekou.",
-    "<b>Terčem jsou role a archetypy.</b> Plavčík, kioskářka, správce kempu, hlavní vedoucí. Nikdy skuteční lidé, místa ani značky.",
-    "<b>Laskavost.</b> Hra se směje s postavami. Ani rival Ríša není padouch.",
-    "<b>První láska je nevinná.</b> Pohledy, limonáda, knížka, letní kino, trapasy. Největší gesto hry je sednout si vedle sebe.",
-    "<b>Rodinný obsah.</b> Žádný alkohol, vulgarita, násilí ani dvojsmysly. Prohra je trapas, nikdy tragédie.",
-    "<b>Původnost.</b> Postavy, scény i dialogy jsou vlastní. Nic se nepřebírá z existujících filmů, seriálů ani knih.",
+    "<b>Komedie ze situací.</b> Mokrá desetikoruna, straka, která obchoduje jako na burze, klíč s kusem leknínu.",
+    "<b>Suchý komentář hrdiny.</b> Všechny popisy jsou Vojtovy repliky: krátce, s pointou na konci, často sebeironicky.",
+    "<b>Laskavost.</b> Každá postava je v něčem směšná a v něčem užitečná. Ríša frajeří, ale není padouch.",
+    "<b>Rodinný obsah.</b> Žádný alkohol, vulgarita, násilí ani dvojsmysly. První láska je nevinná: pozvání do kina a místo vedle sebe.",
+    "<b>Původnost.</b> Postavy, scény, hádanky i repliky jsou vlastní; nic se nepřebírá z existujících her, filmů ani knih.",
 ])
-H2("Tři věty, které shrnují hru")
-UL([
-    "„Je vedro, mám tác a dva nanuky. Jeden z nich to nestihne.“",
-    "„Čím víc ti je horko, tím rychleji běžíš. A tím rychleji to taje.“",
-    "„V sobotu je letní kino. Jen tak říkám.“",
-])
+d.DRAW(60, summer_line)
+S("Kapitoly 2–6 jsou návrh pro rozšíření; podrobnosti ve story bible a v GDD.")
 H2("Svět: Kapří Lhota")
-P("Smyšlené městečko u říčky <b>Šplouchavky</b>. Koupaliště U Tří vrb, kemp Borůvka v borovém lese, tábor Stříbrná "
-  "šipka, rybník Žabák, náves s kašnou a letní kino na louce za školou. Kiosk <b>Vlastovka</b> paní Vlasty je na "
-  "kolečkách a stěhuje se s příběhem. Každé ráno hlásí místní rozhlas. V kině se celé léto chystá jediný, smyšlený "
-  "film „Poslední prázdniny na Marsu“.")
+P("Smyšlené městečko s koupalištěm U Tří vrb, kempem Borůvka v borovém lese, rybníkem Žabák a letním kinem. "
+  "Mapa ve hře ukazuje jen odemčená místa. Kapitola 1 se odehrává v sobotu odpoledne, než zapadne slunce. "
+  "Žádné letopočty, skutečné značky ani skutečná místa: léto je prostě „tohle léto“.")
+H2("Hrdina: Vojta")
+P("Brigádník z koupaliště („Jsem tu přece brigádník.“). Chce vzít Kláru do kina a slíbí: „Tak to zařídím. Hned.“ "
+  "Celá kapitola je splácení toho slibu. Mluví krátce a suše, komentuje svět místo hráče a nikdy se nevysmívá "
+  "druhým, spíš sám sobě. Klára čte „román o klukovi, co pořád něco slibuje“; na konci Vojta slib dodrží.")
 
 H1("2. Postavy")
-T(["Postava", "Kdo to je", "Jak mluví", "Typická hláška"], [
-    ["Vojta Kadlec (16)", "Brigádník. Bere práci vážněji, než je nutné, a pak uklouzne.", "Suše, krátce, o sobě.", "„Jsem rychlej, protože hořím.“"],
-    ["Klára (16)", "Holka s knížkou, neteř tety Květy. Pohotovější než Vojta. Má vlastní léto.", "Jedna věta a dovětek.", "„V sobotu je letní kino. Jen tak říkám.“"],
-    ["Ríša (17)", "Frajer se zrcadlovkami. Poloviční dýško, rady zdarma. Nakonec vrátí lístky.", "Radí a komentuje.", "„Dýško? Rada zní: zrychli.“"],
-    ["Pan Píšťala", "Plavčík a správce. Řád je jeho kompas. Když je zle, pomůže první.", "Rozkazem, s vykřičníkem.", "„Neběhat kolem bazénu!“"],
-    ["Paní Vlasta", "Kioskářka a Vojtova šéfová. Nic neodpustí, protože ho má ráda.", "Věcně, s jednou pointou.", "„Kečup je za příplatek. Úsměv taky.“"],
-    ["Teta Květa", "Slamák, křížovky, nejlepší dýška. Nenápadně dohazuje.", "Zdrobnělinami.", "„Díky, zlatíčko!“"],
-    ["Pan Opálený", "Tatínek, který si lehl na deset minut. Táta Bomby.", "Úlevně.", "„No konečně něco studenýho.“"],
-    ["Děda Kruh", "Plave v kruhu od otevření do zavření. Nikam nespěchá.", "Přirovnáním.", "„To je servis jak u moře.“"],
-    ["Bomba (9)", "Skáče bomby. Jeho cáknutí chladí, jeho louže kloužou.", "Jedním slovem.", "„Bombááá!“"],
-    ["Paní Hlásná", "Hlas místního rozhlasu. Není vidět. Uvádí každou směnu.", "Úředně o neúředním.", "„Bude vedro. Opakuji: vedro.“"],
-    ["Šimon", "Vojtův kamarád u moře. Adresát pohlednic.", "Až po titulcích.", "„Tak co tady? Nuda, ne?“"],
-], [0.17, 0.39, 0.18, 0.26])
-H2("Postavy dalších kapitol")
-T(["Postava", "Kapitola", "Kdo to je", "Typická hláška"], [
-    ["Pan Kolík", "2 · Kemp", "Správce kempu. Hlídá polední klid, stížnosti píše do sešitu.", "„Polední klid! Platí i pro nohy!“"],
-    ["Toník Tříakord", "2 · Kemp", "Kytarista u ohně. Tři akordy, všechny písničky.", "„Tuhle znáte. Je jako ta minulá.“"],
-    ["Manželé Plachtovi", "2 · Kemp", "Staví stan celé léto. Jejich šňůry jsou všude.", "„Podle návodu to má stát samo.“"],
-    ["Hlavní vedoucí Bobr", "3 · Tábor", "Megafon, nástupy, bodování.", "„Nástup! I ty s tím čajem!“"],
-    ["Paní Vařečková", "3 · Tábor", "Kuchařka. Várnice čaje je její svátost.", "„Čaj se doprovází, ne nosí.“"],
-    ["Sršni a Rosničky", "3 · Tábor", "Oddíly. Sršni spěchají, Rosničky zpívají.", "„My jsme byli první!“"],
-    ["Kapitán Bidlo", "4 · Rybník", "Půjčovna šlapadel. Mluví jako na moři.", "„Na palubě se nešplíchá!“"],
-    ["Pan Splávek", "4 · Rybník", "Rybář. Chce ticho a klidnou hladinu.", "„Pšššt. Bere.“"],
-    ["Labuť Generál", "4 · Rybník", "Hlídá zátoku. Nesyčí, jen se dívá.", "(dívá se)"],
-    ["Pan Cukrkandl", "5 · Pouť", "Principál. Všechno je největší na světě.", "„Největší kolotoč v okrese! Skoro!“"],
-    ["Pan Cívka", "6 · Kino", "Promítač. Jeden kotouč vždycky hledá.", "„Druhý kotouč. Kde je druhý kotouč.“"],
-    ["Paní Baterková", "6 · Kino", "Uvaděčka. Svítí na každého, kdo ruší.", "„Pšššt! Vidím vás!“"],
-], [0.19, 0.12, 0.38, 0.31])
+T(["Postava", "Kdo to je", "Hlas", "Typická replika"], [
+    ["Vojta", "Brigádník z koupaliště. Slibuje víc, než umí, a pak to splní.", "Suše, krátce, sebeironicky.", "„Desetikoruna! Dno bazénu je nejlepší banka v okrese.“"],
+    ["Klára", "Holka s knížkou. Zadá cíl a shrne úkol.", "Ironicky, laskavě.", "„Hned? Ty? Tak to jsem zvědavá.“"],
+    ["Paní Vlasta", "Kioskářka. Prodá nanuk, napoví alobal.", "Věcně, ve spěchu, s pointou.", "„Brigádník dostane zadarmo radu: nanuk je za osm.“"],
+    ["Bomba", "Osmiletý skokan. Půjčí brýle za hodnocení.", "Nadšeně, jako komentátor.", "„Sedm?! Sedm dávají babičkám, co skočí po nohách!“"],
+    ["Ríša", "Frajer se zrcadlovkami a langošem. Naletí na lest.", "Znuděně nadřazeně.", "„Já vím. Všichni se dívají. Je to únavný.“"],
+    ["Plavčík", "Plavčík s píšťalkou, bez jména. Komická autorita.", "Rozkazem, preventivně.", "„Jméno jsem si nechal doma, ať se nenamočí.“"],
+    ["Děda Kruh", "Děda v kruhu uprostřed bazénu. Ví o minci.", "Rozvážně, s historkou.", "„Od června. Babička myslí, že jsem na rybách.“"],
+    ["Správce Lojza", "Správce kempu. Magnet za nanuk.", "Úředně, pak lidsky.", "„Horko? Peču se tu jak buchta na plechu.“"],
+    ["Paní Šupinová", "Rybářka. Ví, kde spadl klíč.", "Šeptem, stručně.", "„Berou. Hlavně nervy a svačinu.“"],
+    ["Pan Cvak", "Promítač. Zadá úkol, převezme film a klíč.", "Ve třech vykřičnících.", "„Katastrofa! Tragédie! Drama!“"],
+    ["Straka", "Zlodějka lesklých věcí. Alobal za cívku.", "Jedním slovem.", "„Krrrák!“"],
+], [0.15, 0.33, 0.19, 0.33])
+S("Na koupališti jsou navíc dvě němé kulisy: teta na lehátku a tatínek pod slunečníkem.")
 
-H1("3. Šest kapitol jednoho léta")
-d.DRAW(66, summer_line)
-T(["Kapitola", "Téma", "Zvrat mechaniky", "Scény s Klárou", "Háček"], [
-    ["1 · Koupaliště U Tří vrb", "První brigáda, první pohled.", "Bazén jako zkratka, plavčík hlídá dlaždice, Bomba dělá louže.", "Novej · Knížka · Sobota", "Vojta má lístky. Promítačce praskla žárovka."],
-    ["2 · Kemp Borůvka", "Trpělivost. Ne všechno se dá oběhnout.", "Polední klid, stanové šňůry, opékání špekáčků u ohně.", "Stan · Špekáček · Hvězda", "Klára odjíždí dělat praktikantku na tábor."],
-    ["3 · Tábor Stříbrná šipka", "Zodpovědnost. Vojta je poprvé ten starší.", "Oddíly se hýbou, na „Nástup!“ všichni stojí, čaj šplíchá.", "Uzel · Vlajka · Šátek", "Výlet k rybníku. Kapitán Bidlo hledá posádku."],
-    ["4 · Rybník Žabák", "Být spolu a nemít co roznášet.", "Šlapadlo: setrvačnost, vlny, rybáři chtějí klid, kachny kradou.", "Molo · Řetěz · Západ", "Žárovka dorazila. Promítá se po pouti."],
-    ["5 · Pouť na návsi", "Ztratit a dostat zpátky. Rival není nepřítel.", "Dav, kolotoč jako časové okno, cukrová vata ulétá, Ríša roznáší taky.", "Kolotoč · Střelnice · Zástěra", "Lístky skončí v tombole. Vyhraje je Ríša a vrátí je."],
-    ["6 · Letní kino", "Dodělat práci a pak si sednout.", "Tma a ticho, kužel projektoru, přestávky mezi kotouči, dusno.", "Řada · Kotouč · Padla", "Poslední sobota prázdnin."],
-], [0.17, 0.18, 0.28, 0.16, 0.21])
-P("Každá kapitola má pět směn se stejnými rolemi: Seznámení, Přitvrzení, Zvláštní den, Zkouška a Tropický den. "
-  "Scény s Klárou se odemykají za 3, 8 a 13 srdíček získaných v dané lokaci, mají nejvýš šest replik a dají se přeskočit.")
-H2("Finále: Poslední sobota")
-P("Film běží na třech kotoučích, směna má tři části. Ve druhé se film přetrhne a hlediště chce všechno naráz. "
-  "Poslední objednávka je od Kláry: dvě limonády. „Jedna je tvoje. Sedni si.“ Když ji Vojta podá, spadne první "
-  "kapka a teploměr Horko poprvé za celou hru klesne na nulu. Diváci se schovají pod markýzu promítací kabiny "
-  "a film doběhne v dešti.")
-T(["Epilog", "Podmínka", "Co se stane"], [
-    ["Pohlednice", "0–8 scén s Klárou", "Klára odjíždí ráno. Za týden přijde pohlednice: „Příští léto mi dones ten nanuk rychlejc.“"],
-    ["Dva lístky", "9–15 scén", "Sedí spolu pod markýzou do konce filmu. Klára si nechá útržek lístku jako záložku."],
-    ["Příští léto", "16–18 scén", "Paní Vlasta vyvěsí ceduli „Příští léto přijmu dvoje nohy.“ Klára se podepíše první."],
-], [0.16, 0.22, 0.62])
+H1("3. Kapitola 1: Letní kino v ohrožení")
+T(["Scéna", "Odemčení", "Co je kde", "Kdo co ví (nápovědy)"], [
+    ["Koupaliště U Tří vrb", "od začátku",
+     "Klára (cíl), Bomba (brýle), Bazén (mince na dně), paní Vlasta (nanuk), Ríša (alobal), Převlékací kabinky (šňůra), Plavčík, Děda Kruh, Ceník",
+     "Děda: mince na dně, bez brýlí ji nenajdeš. Vlasta: nanuk je za osm, lesklý je Ríšův alobal. Bomba: „Ta byla za deset!“"],
+    ["Letní kino", "cil_kino",
+     "Pan Cvak, Promítací kabina (zamčená), Plátno, Lavičky, Pokladna",
+     "Cvak: straka odletěla ke kempu, klíč je v rybníce. „Zatím hledám.“ zopakuje úkol."],
+    ["Kemp Borůvka", "cvak_mluvil",
+     "Správce Lojza (magnet), Straka na hnízdě (cívka), Bříza, Karavan, Stany, Ohniště, Rozcestník",
+     "Lojza: dal by cokoliv za něco studenýho; straka krade lesklé věci a letěla s něčím kulatým."],
+    ["Rybník Žabák", "cvak_mluvil",
+     "Paní Šupinová, Konec mola (klíč), Loďky, Loděnice, Rybník",
+     "Šupinová: klíč spadl u konce mola; magnet na provázku. Molo bez rady: rybník je velký."],
+], [0.16, 0.12, 0.36, 0.36])
+d.KEEP(Paragraph("Dvě vlákna po bráně", h2), Drawing(54, flow([
+    ("Ríša", "lest s plavčíkem"), ("Alobal", "na trávě"), ("Straka", "lesklé za lesklé"),
+    ("Cívka", "pod břízou"), ("Pan Cvak", "film_predan"),
+], None, [HAZE, SUN, INK, SEA, accent("letniKino")])), Spacer(1, 6), Drawing(54, flow([
+    ("Bomba", "brýle"), ("Bazén", "desetikoruna"), ("Vlasta", "nanuk"), ("Lojza", "magnet"),
+    ("+ šňůra", "magnet na šňůře"), ("Molo", "klíč do kabiny"),
+], None, [WATER, SEA, SUN, GRASS, BERRY, DEEP])))
 
-d.BREAK()
-H1("4. Ukázky hlášek")
-P("Hlášky označené M1 jsou ve hře už teď (<i>src/game/constants.ts</i>). Ostatní jsou zásoba pro další milníky.")
+H1("4. Řešení kapitoly 1")
+T(["#", "Scéna", "Akce", "Výsledek"], [
+    ["1", "Koupaliště", "Klára: „Půjdeš se mnou v sobotu do letního kina?“", "odemkne Letní kino"],
+    ["2", "Letní kino", "Pan Cvak: „Co se stalo?“", "odemkne Kemp a Rybník"],
+    ["3", "Koupaliště", "Bomba: „Za deset. Hasiči volali, jestli neprotekla hráz.“", "potápěčské brýle"],
+    ["4", "Koupaliště", "Brýle na Bazén", "desetikoruna"],
+    ["5", "Koupaliště", "Desetikoruna na paní Vlastu: „Jeden nanuk, prosím.“", "nanuk"],
+    ["6", "Koupaliště", "Ríša: „Plavčík říkal, že se na dece nesmí jíst.“", "Ríša odejde"],
+    ["7", "Koupaliště", "Seber Alobal", "alobal"],
+    ["8", "Koupaliště", "Použij Převlékací kabinky", "šňůra na prádlo"],
+    ["9", "Kemp", "Nanuk na správce Lojzu: „Dejte si nanuk.“", "magnet"],
+    ["10", "kdekoli", "Zkombinuj magnet a šňůru", "magnet na šňůře"],
+    ["11", "Kemp", "Alobal na Straku na hnízdě", "straka shodí cívku"],
+    ["12", "Kemp", "Seber Cívku s filmem", "cívka s filmem"],
+    ["13", "Rybník", "Šupinová: „Neviděla jste, kam panu Cvakovi spadl klíč?“", "rada"],
+    ["14", "Rybník", "Magnet na šňůře na Konec mola", "klíč od kabiny"],
+    ["15", "Letní kino", "Klíč na Promítací kabinu (nebo Cvak: „Mám váš klíč!“)", "kabina odemčená"],
+    ["16", "Letní kino", "Cívka na pana Cvaka: „Mám vaši cívku s filmem!“", "film předán"],
+    ["17", "Letní kino", "„Takže se dneska hraje?“", "konec, dva lístky"],
+], [0.05, 0.13, 0.57, 0.25])
+S("Oficiální řešení je WALKTHROUGH v tests/helpers.ts. Vlákna film a klíč jdou prokládat; kroky 3–8 jdou i před rozhovorem s Klárou.")
+
+H2("Pravidla hádanek")
+UL([
+    "Každá hádanka má nápovědu v rozhovoru nebo popisu místa, lépe dvě z různých míst.",
+    "Žádné slepé uličky: předmět potřebný později se jinde nespotřebuje; test BFS v tests/story.test.ts musí projít.",
+    "Špatný pokus jen okomentuje a předmět zůstane v inventáři.",
+])
+Q("„Hraje! V osm. A ty máš dva lístky zdarma, zachránce.“")
+
+
+H1("5. Ukázky replik a formáty")
 T(["Formát", "Limit", "Ukázky"], [
-    ["Bublina Vojty", "44 znaků", "„Dlaždice pálí. Aspoň kmitám.“ (M1) · „Tác letěl dál než já.“ (M1) · „Dva nanuky. Jeden to nestihne.“ · „Tohle v inzerátu nebylo.“"],
-    ["Hláška kioskářky", "40 znaků", "„Langoš je hotovej, až je hotovej.“ (M1) · „Česnek dávám od oka. Mám velký oko.“ (M1) · „Stížnosti vyřizuju v zimě.“ · „No. Šlo to.“"],
-    ["Pískání plavčíka", "32 znaků", "„Ještě jednou a jdeš plít záhon!“ (M1) · „Dlaždice nejsou dráha!“ (M1) · „Tác není štafeta!“ · „Vidím tě i zády!“"],
-    ["Hosté", "44 znaků", "„Drobný si nech.“ (M1) · „Půjdu si stěžovat na obecní úřad.“ (M1) · „Objednával jsem v červnu.“ · „Ty jsi poklad. Mokrej, ale poklad.“"],
-    ["Klára", "44 znaků", "„Díky. Ty jsi tu novej?“ (M1) · „Zase ty? To je náhoda.“ (M1) · „Kapeš mi na knížku.“ · „Pozor, louže. Pozdě.“"],
-    ["Ríša", "44 znaků", "„Já bych to donesl rychlejc.“ (M1) · „Tak aspoň že to teče.“ (M1) · „Hezkej tác. Skoro rovně.“ · „Rádio nehraje. Hraje image.“"],
-    ["Výsledek: výhra", "60 znaků", "„Kasička cinká. Sobota je zachráněná.“ (M1) · „Pan Píšťala kývl. Jednou. Počítá se to.“"],
-    ["Výsledek: čas", "60 znaků", "„Na jeden lístek to je. Na dva ne.“ (M1) · „Zítra je taky den. A taky vedro.“ (M1)"],
-    ["Výsledek: úpal", "60 znaků", "„Probral ses pod slunečníkem s mokrým ručníkem na čele.“ (M1) · „Děda Kruh ti půjčil kruh. Na hlavu. Pomohlo to.“"],
-    ["Výsledek: padák", "60 znaků", "„Paní Vlasta ti sebrala tác. Dočasně.“ (M1) · „Zítra to zkus znovu. Tác na tebe počká.“"],
-    ["Hlášení rozhlasu", "80 znaků", "„Na rybníku Žabák jsou rybářské závody. Prosíme, nevlňte.“ · „Meteorologové slibují bouřku. Slibují ji od června.“"],
-    ["Vzkaz od Kláry", "64 znaků", "„Díky za limonádu. Byla studená. Tys nebyl.“ · „Ta růže je papírová. Vydrží dýl než nanuk.“"],
-    ["Pohlednice Šimonovi", "90 znaků", "„Ahoj. Máš moře, já mám rybník a labuť, co se na mě dívá. Vyhrávám.“"],
-], [0.18, 0.11, 0.71])
+    ["Úvod", "1 replika", "„Sobota. Letní kino. Klára. Dneska se to musí povést.“"],
+    ["Popis místa (Vojta)", "96 znaků", "„Nanuk osm, limonáda šest, langoš jedenáct. Úsměv paní Vlasty nemá cenu. Doslova.“ · „Bříza. Kmen hladký jak klouzačka. Nahoru se nedostanu.“"],
+    ["Popis předmětu", "96 znaků", "„Bombovy brýle. Voní chlórem a dětskou sebedůvěrou.“ · „Starý železný klíč. Je na něm kus leknínu.“"],
+    ["Akce s předmětem", "96 znaků", "„Plavky na plot, šňůra do kapsy. Půjčuju si ji. Na neurčito.“ · „Magnet dolů... chvilku počkat... cink!“"],
+    ["Lákavý omyl", "96 znaků", "„Desetikorunu jí nedám. Ta mi ještě bude chybět.“ · „Hodit tam samotný magnet? Pak bude ležet na dně vedle klíče. Potřebuju k němu provázek.“"],
+    ["Pozdrav postavy", "96 znaků", "„Ššš! Plašíš mi kapry.“ · „Mladej, nevlnit. Mám tu rozdělanou siestu.“ · „Neběhat!“"],
+    ["Volba rozhovoru", "50 znaků", "„Tvoje bomba? Tak sedm.“ · „Plavčík říkal, že se na dece nesmí jíst.“ · „Tak zatím.“ (přidává engine)"],
+    ["Popisek místa", "20 znaků", "„Převlékací kabinky“ · „Straka na hnízdě“ · „Konec mola“"],
+    ["Výchozí hláška", "engine", "„{Místo}. Nic zvláštního.“ · „Tohle nepůjde.“ · „Tyhle dvě věci k sobě nepatří.“"],
+    ["Závěr", "3 věty", "„Straka na bříze v kempu si leštila alobal a byla taky spokojená.“"],
+], [0.19, 0.11, 0.70])
 UL([
-    "Na obrazovce je vždy nejvýš jedna bublina. Zobrazuje se 2,6 s a po ní následuje 4 s pauza.",
-    "Bublina nikdy nezakrývá objednávku ani tác. Akce nevyžaduje čtení; hlášky jsou ozdoba.",
-    "Výsledková hláška popisuje, co se stalo potom, a nikdy hráči nevyčítá.",
+    "Replika je šedý pruh se strojopisem nad mluvčím; na řádek se vejde asi 48 znaků, limit jsou 2 řádky.",
+    "Délka zobrazení: max(1,8; 0,9 + 0,055 × znaky) s podle LINE_* v constants.ts. Ťuk nebo mezerník repliku přeskočí.",
+    "Volba rozhovoru se v první replice Vojty opakuje a může se rozvést; jednorázová témata po vyčerpání zmizí.",
 ])
 
-H1("5. Hranice a kontrolní seznam humoru")
-H2("Hranice")
-UL([
-    "Žádné skutečné značky, výrobky, podniky, obce, osoby ani celebrity.",
-    "Nic se nepřebírá z existujících filmů, seriálů a knih, ani jako pocta.",
-    "Terčem jsou situace a role. Ne tělo, věk, vzhled, původ, víra, pohlaví ani postižení.",
-    "Žádný alkohol ani cigarety, ani jako kulisa. Žádná vulgarita, žádné dvojsmysly.",
-    "První láska je nevinná: pohled, vzkaz, limonáda, místo vedle sebe.",
-    "Úpal a uklouznutí jsou kreslený vtip. Žádné zranění. Děti nejsou nikdy v nebezpečí.",
-    "Autority jsou komické v rámci role, ale mají pravdu. Ríša frajeří, nešikanuje.",
-    "Prohra nevyčítá. Následek je vždy drobný a vratný.",
-])
-H2("Kontrolní seznam pro každou hlášku, scénu i animaci")
-T(["", "Otázka"], [
-    ["1", "Vejde se do limitu svého formátu?"],
+H1("6. Kontrolní seznam humoru")
+T(["", "Otázka pro každou repliku, popis, volbu i pózu"], [
+    ["1", "Vejde se do limitu svého formátu (replika 96, volba 50, místo 20 znaků)?"],
     ["2", "Je vtipná situací, ne tím, kdo jak vypadá?"],
     ["3", "Zasmálo by se jí sedmileté dítě i jeho babička, každý něčemu jinému?"],
-    ["4", "Neobsahuje skutečnou značku, obec, osobu ani výrobek?"],
-    ["5", "Nepřipomíná konkrétní repliku, postavu nebo scénu z existujícího díla?"],
-    ["6", "Neobsahuje alkohol, vulgaritu ani dvojsmysl?"],
-    ["7", "Mluví postava svým hlasem?"],
-    ["8", "Je laskavá i k tomu, komu se směje?"],
-    ["9", "Kdyby ji někdo řekl mně na koupališti, zasmál bych se taky?"],
-    ["10", "Nevyčítá hráči prohru?"],
-    ["11", "Má při opakování aspoň 3 další varianty?"],
-    ["12", "Nezakrývá během akce bublinu s objednávkou ani tác?"],
-    ["13", "Funguje bez zvuku a bez znalosti předchozích kapitol?"],
+    ["4", "Mluví postava svým hlasem (Cvak ve vykřičnících, Šupinová šeptem, Ríša znuděně)?"],
+    ["5", "Má pointu na konci věty?"],
+    ["6", "Neobsahuje skutečnou značku, obec, osobu ani výrobek?"],
+    ["7", "Nepřipomíná konkrétní repliku, postavu nebo scénu z existujícího díla?"],
+    ["8", "Neobsahuje alkohol, cigarety, vulgaritu ani dvojsmysl?"],
+    ["9", "Je laskavá i k tomu, komu se směje?"],
+    ["10", "Je nápověda srozumitelná i bez pointy?"],
+    ["11", "Nevyčítá hráči špatný pokus?"],
+    ["12", "Opakuje se po třetím prohlédnutí pořád dobře?"],
 ], [0.07, 0.93])
-Q("„No. Šlo to.“ – paní Vlasta, nejvyšší pochvala v Kapří Lhotě")
-
 OUTPUT = sys.argv[1] if len(sys.argv) > 1 else str(DOCS / "Horke-leto-Story-Bible.pdf")
 d.build(OUTPUT, "Story Bible", "Story Bible", cover, VERSION)

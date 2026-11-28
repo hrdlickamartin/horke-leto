@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/bg_kemp.png"
+  ],
+  "usage": {
+    "input_tokens": 556,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 233
+    },
+    "output_tokens": 1986,
+    "output_tokens_details": {
+      "image_tokens": 1568,
+      "text_tokens": 418
+    },
+    "total_tokens": 2542
+  }
+}

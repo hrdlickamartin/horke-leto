@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/items_a.png"
+  ],
+  "usage": {
+    "input_tokens": 524,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 201
+    },
+    "output_tokens": 1978,
+    "output_tokens_details": {
+      "image_tokens": 1568,
+      "text_tokens": 410
+    },
+    "total_tokens": 2502
+  }
+}

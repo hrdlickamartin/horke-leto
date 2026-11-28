@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/bg_kino.png"
+  ],
+  "usage": {
+    "input_tokens": 557,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 234
+    },
+    "output_tokens": 1947,
+    "output_tokens_details": {
+      "image_tokens": 1568,
+      "text_tokens": 379
+    },
+    "total_tokens": 2504
+  }
+}

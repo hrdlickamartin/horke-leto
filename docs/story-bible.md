@@ -1,851 +1,688 @@
 # Horké léto – Story Bible
 
-Příběh • Postavy • Kapitoly • Hlášky • Formáty textů
+Příběh · Postavy · Kapitola 1 · Řešení · Formáty textů · Pravidla hádanek
 
-Navazuje na GDD (`tools/docs/gdd.py` → `docs/Horke-leto-GDD.pdf`). Čísla vyvážení a kanonické hlášky M1 žijí v `src/game/constants.ts`; kde se dokumenty rozcházejí s kódem, platí kód a tato bible se upraví. Krátká PDF verze: `tools/docs/story.py` → `docs/Horke-leto-Story-Bible.pdf`.
+Zdrojem pravdy je `src/game/story.ts` (scény, místa, pravidla, předměty, kombinace, rozhovory, úvod a závěr). Kde se tento dokument rozchází s kódem, platí kód a bible se upraví. Pravidla hry popisuje GDD (`tools/docs/gdd.py`, výstup `docs/Horke-leto-GDD.pdf`), krátký výtah této bible je `tools/docs/story.py`, výstup `docs/Horke-leto-Story-Bible.pdf`. Kapitola 1 je hratelná na webu: https://hrdlickamartin.github.io/horke-leto/
 
-> Základní princip: hráč roznáší kvůli spropitnému, ale vrací se kvůli jedné holce s knížkou, dvěma lístkům do kina a otázce, jestli se ta sobota vůbec někdy povede.
+Vše, co je v dokumentu označené jako **návrh**, ve hře zatím není.
+
+> Sobota. Letní kino. Klára. Dneska se to musí povést.
 
 ---
 
 ## 1. Vize a tón
 
-Horké léto je česká letní komedie o první brigádě a první lásce. Vojta má jednoduchý plán: vydělat na dva lístky do letního kina a pozvat Kláru. Plán je hotový za jedno odpoledne. Zbytek léta se ho pak snaží dotáhnout do konce, protože mezi lístkem v kapse a sobotou v kině stojí rozbitá promítačka, kemp, tábor, rybník, pouť a hlavně vedro.
+Horké léto je klasická point-and-click adventura ve stylu českých adventur konce 90. let: malovaná pozadí, karikaturní postavy, repliky v šedém pruhu psané strojopisem, inventář dole a hádanky, které se řeší rozhovorem, prohlížením a skládáním věcí z kapes. Postavy, příběh, scény i hádanky jsou vlastní.
 
-### Tři motivace hráče
-
-| Motivace | Co hráče žene | Jak ji hra živí |
-|---|---|---|
-| Osobní | Dostat Vojtu a Kláru do letního kina. | Srdíčka odemykají scény, každá kapitola končí háčkem k další sobotě. |
-| Praktická | Vydělat, nepřehřát se, nedostat padáka. | Spropitné, hvězdy, vybavení, nové lokace na mapě léta. |
-| Komická | Vidět, co se pokazí tentokrát. | Hlášky, výsledkové obrazovky, hlášení rozhlasu, pohlednice Šimonovi. |
+Vojta chce vzít Kláru do letního kina. Promítač přišel o film i o klíč od kabiny, a tak Vojta během jednoho horkého sobotního odpoledne obejde koupaliště, kemp a rybník, vymění, co se vyměnit dá, a večer sedí ve druhé řadě zleva, na kraji.
 
 ### Tón
 
-- **Letní komedie ze situací.** Vtip je v tom, co se stalo: uklouznutí s plným tácem, písknutí uprostřed sprintu, nanuk, který to vzdal metr před dekou.
-- **Terčem jsou role a archetypy.** Plavčík, kioskářka, správce kempu, hlavní vedoucí, principál. Nikdy skuteční lidé, místa, značky ani skupiny lidí.
-- **Laskavost.** Hra se směje s postavami. Každá postava je v něčem směšná a v něčem dobrá. Ani Ríša není padouch.
-- **První láska je nevinná.** Pohledy, limonáda, knížka, letní kino, trapasy. Největší gesto celé hry je sednout si vedle sebe.
-- **Rodinný obsah.** Žádný alkohol, vulgarita, násilí ani dvojsmysly. Prohra je trapas, nikdy tragédie.
-- **Nostalgie bez data.** Léto je „tohle léto“. Žádné letopočty, značky ani dobové reálie, které by hru přivázaly ke konkrétnímu roku.
-- **Původnost.** Postavy, scény a dialogy jsou vlastní. Nic se nepřebírá z existujících filmů, seriálů ani knih, a to ani jako pocta.
+- **Letní komedie ze situací.** Vtip je v tom, co se stalo a jak to Vojta okomentuje: mokrá desetikoruna, straka, která obchoduje jako na burze, klíč s kusem leknínu.
+- **Suchý komentář hrdiny.** Vojta mluví krátce, s nadhledem a trochu sám k sobě. Nikdy se nevysmívá druhým, spíš sám sobě.
+- **Laskavost.** Každá postava je v něčem směšná a v něčem užitečná. Ríša frajeří, ale není padouch. Plavčík je přísný, ale nikomu neubližuje.
+- **První láska je nevinná.** Pozvání do kina, místo vedle sebe, dva lístky. Víc není potřeba.
+- **Rodinný obsah.** Žádný alkohol, cigarety, vulgarita, násilí ani dvojsmysly. Hra je pro děti od 7 let a jejich rodiče.
+- **Nostalgie bez data.** Koupaliště s kioskem, letní kino, kemp s karavanem. Žádné letopočty, skutečné značky ani skutečná místa.
+- **Původnost.** Nic se nepřebírá z existujících her, filmů, seriálů ani knih, a to ani jako pocta.
 
 ### Tři věty, které shrnují hru
 
-1. „Je vedro, mám tác a dva nanuky. Jeden z nich to nestihne.“
-2. „Čím víc ti je horko, tím rychleji běžíš. A tím rychleji to taje.“
-3. „V sobotu je letní kino. Jen tak říkám.“
+1. „Půjdeš se mnou v sobotu do letního kina?“
+2. „Lesklé za lesklé?“
+3. „Dva? To se šikne.“
 
 ---
 
-## 2. Svět – Kapří Lhota
+## 2. Svět: Kapří Lhota
 
-Smyšlené městečko u říčky Šplouchavky. Náves s kašnou, koupaliště, kemp v borovém lese, rybník za hrází a letní kino na louce za školou. Všechna jména jsou vymyšlená a mají tak znít. Žádné skutečné obce, podniky ani výrobky.
+Smyšlené městečko s koupalištěm, kempem v borovém lese, rybníkem a letním kinem. Mapa ve hře se jmenuje **Kapří Lhota** a ukazuje jen odemčená místa. V kapitole 1 je sobota, horké odpoledne, a slunce pomalu zapadá.
 
-| Místo | Co to je | Kapitola |
-|---|---|---|
-| Koupaliště U Tří vrb | Bazén, dlaždice, trávník, kiosk Vlastovka. | 1 |
-| Kemp Borůvka | Borovice, stany, ohniště, sprchy na žeton. | 2 |
-| Tábor Stříbrná šipka | Louka v lese, stany s podsadou, vlajka, polní kuchyně. | 3 |
-| Rybník Žabák | Hráz, molo, půjčovna šlapadel, rákosí, rybáři. | 4 |
-| Náves | Kašna, lípa, jednou za léto pouť. | 5 |
-| Letní kino | Louka za školou, plátno, lavice, promítací kabina. | 6 |
+| Scéna | Id | Jak se odemkne | Nálada | Kdo tam je |
+|---|---|---|---|---|
+| Koupaliště U Tří vrb | `koupaliste` | od začátku | Polední vedro, chlór, kiosk, bazén | Paní Vlasta, Klára, Bomba, Ríša, Plavčík, Děda Kruh |
+| Letní kino | `kino` | příznak `cil_kino` (Klára) | Podvečer, plátno, lavičky, zamčená kabina | Pan Cvak |
+| Kemp Borůvka | `kemp` | příznak `cvak_mluvil` (Cvak) | Borovice, stany, karavan, bříza se strakou | Správce Lojza, Straka |
+| Rybník Žabák | `rybnik` | příznak `cvak_mluvil` (Cvak) | Molo, loďky, lekníny, loděnice | Paní Šupinová |
 
-**Říčka Šplouchavka** teče od tábora přes kemp kolem koupaliště do rybníka. Na mapě léta je to modrá linka, která spojuje lokace.
-
-**Kiosk Vlastovka** paní Vlasty je na kolečkách. Na koupališti stojí pod markýzou, do kempu, na pouť i do kina ho paní Vlasta přitáhne za traktůrkem. Díky tomu je kioskářka ve všech kapitolách kromě tábora a rybníka.
-
-**Místní rozhlas** hlásí každé ráno. Hlasatelka paní Hlásná je vypravěčem zadání směn.
-
-**Smyšlené zboží:** nanuk „Rampouch“, limonáda „Šplouchanda“ (žlutá a růžová), langoš „Vlastin“, malinovka „Borůvka, která není borůvka“, čaj „táborový, sladký, vlažný“. Žádný skutečný výrobek ani jeho zkomolenina.
-
-**Film v letním kině:** celé léto se chystá jediný film, dobrodružná komedie „Poslední prázdniny na Marsu“. Je smyšlený, hráč z něj vidí jen světlo na plátně a slyší reakce hlediště.
-
-### Mapa léta
-
-Lokace se odemykají hvězdami (GDD kap. 8). Pořadí je pevné: koupaliště → kemp → tábor → rybník → pouť → letní kino. Mezi kapitolami se čas posouvá zhruba o týden a půl; celá hra je červenec a srpen.
+Na koupališti jsou navíc dvě kulisy bez replik: teta na lehátku a tatínek pod slunečníkem. Nejsou klikací a slouží jen k oživení scény.
 
 ---
 
-## 3. Vojta Kadlec
+## 3. Hrdina: Vojta
 
-### Kdo to je
+**Kdo to je.** Dospívající brigádník z koupaliště („Jsem tu přece brigádník.“). Věk ve hře nezazní; v art directionu je to hubený kluk kolem šestnácti s kšiltovkou dozadu, pihami a velkým nosem.
 
-Šestnáct let, první brigáda. Hubený, snaživý, trochu moc přemýšlí. Nosí tričko, kraťasy a zástěru po předchozím brigádníkovi, která je mu velká. Nemá kšiltovku, protože si myslel, že to nebude potřeba.
+**Co chce.** Vzít Kláru v sobotu do letního kina. Jakmile se dozví, že se nebude hrát, slíbí: „Tak to zařídím. Hned.“ Celá kapitola je splácení tohoto slibu.
 
-### Motivace
+**Jak mluví.** Krátké věty, suchá pointa na konci, často sebeironie. Komentuje svět místo hráče: všechny popisy míst a předmětů jsou Vojtovy repliky.
 
-Chce vydělat na dva lístky do letního kina. Jeden lístek stojí 45 Kč, dva tedy 90 Kč, což je cíl první směny. Druhý lístek je pro Kláru, které to zatím neřekl.
+- „Desetikoruna! Dno bazénu je nejlepší banka v okrese.“
+- „Plavky na plot, šňůra do kapsy. Půjčuju si ji. Na neurčito.“
+- „Magnet na šňůře. Inženýr by se smál, ale já mám prázdniny.“
+- „Na stromy jsem lezl naposledy ve školce. Skončilo to sádrou.“
 
-### Povaha
-
-- Bere brigádu vážněji, než je nutné. Počítá kroky, plánuje trasy, a pak uklouzne.
-- Komentuje vlastní trapasy suše a krátce. Nikdy nenadává, nikdy si nestěžuje na hosty nahlas.
-- Před Klárou mluví o polovinu méně a o polovinu hůř.
-- Je poctivý. Když sní cizí nanuk, říká tomu „kontrola kvality“, ale ví, že to tak není.
-
-### Oblouk
-
-| Kapitola | Kde je Vojta |
-|---|---|
-| 1 | Chce lístky. Dostane je. Zjistí, že lístky nestačí. |
-| 2 | Naučí se, že nejde všechno oběhnout. Někdy se musí jít pomalu. |
-| 3 | Poprvé něco vede: děti ho berou jako dospělého, což ho děsí. |
-| 4 | Poprvé je s Klárou sám. Pokazí se řetěz, ne rozhovor. |
-| 5 | Ztratí lístky a zjistí, že Ríša není nepřítel. |
-| 6 | Obslouží celé kino a teprve pak si sedne. Paní Vlasta mu dá padla. |
-
-### Hlášky (výběr)
-
-1. „Jsem rychlej, protože hořím.“
-2. „Kontrola kvality. Prošlo.“
-3. „Tác letěl dál než já.“
-4. „Do vody. Hned. Prosím.“
-5. „Nanuk to vzdal dřív než já.“
-6. „Kdo má stín, má všechno.“
+**Oblouk.** Na začátku slibuje víc, než umí (Klára čte „román o klukovi, co pořád něco slibuje“). Na konci slib dodrží a dostane dva lístky zdarma. Klára to komentovat nemusí; stačí, že sedí vedle něj.
 
 ---
 
 ## 4. Postavy
 
-### Klára
+Všechny mluvící postavy jsou v `SPEAKER_NAMES` ve `story.ts`. Jméno v pruhu repliky je žlutě nad textem; u Vojty se jméno nepíše.
 
-Šestnáct let, z města, na léto u tety Květy. Sedí na dece s knížkou a čte ji celé léto, protože ji pořád někdo ruší. Je pohotovější než Vojta a ví to. Nemluví moc, ale každá její věta něco znamená. Není cena za výhru: má vlastní léto, vlastní názor na Ríšu a v kapitole 3 vlastní oddíl.
+### Klára (`klara`)
+- **Kdo to je.** Holka s knížkou na koupališti. Pohotovější než Vojta a ví to.
+- **Hlas.** Krátce, ironicky, s laskavým podtónem. Ptá se otázkou, která je zároveň vtip. „Ahoj, Vojto. Zase stínuješ?“
+- **Funkce.** Zadává cíl kapitoly (volba o kině nastaví `cil_kino` a odemkne Letní kino). Po rozhovoru s Cvakem slouží jako shrnutí úkolu („Už vím, co se v kině stalo.“).
+- **Ukázky.** „Hned? Ty? Tak to jsem zvědavá.“ · „To zní jako film samo o sobě.“
 
-- Srdíčka dává za perfektní donášky (čerstvé a včas), nejvýš 3 za směnu.
-- Tři repliky M1 jdou za sebou podle počtu srdíček: „Díky. Ty jsi tu novej?“ → „Zase ty? To je náhoda.“ → „V sobotu je letní kino. Jen tak říkám.“
-- Píše krátké vzkazy na účtenky a záložky (kap. 10).
+### Paní Vlasta (`vlasta`)
+- **Kdo to je.** Kioskářka, vládne okénku kiosku na koupališti.
+- **Hlas.** Věcně, spěchá, jedna suchá pointa. „Co to bude? Rychle, roztaje mi i pult.“
+- **Funkce.** Prodá nanuk za desetikorunu. Napoví, kde hledat lesklou věc (Ríšův alobal). Na žádost o nanuk zadarmo připomene cenu.
+- **Ukázky.** „Brigádník dostane zadarmo radu: nanuk je za osm.“ · „Dvě koruny ti dlužím. Do konce prázdnin.“
 
-### Ríša
+### Bomba (`bomba`)
+- **Kdo to je.** Osmiletý kluk, expert na skoky do vody. Loutka z dílů.
+- **Hlas.** Nadšeně, sebevědomě, jako sportovní komentátor sám sobě. „Viděls tu poslední? Ta byla za deset!“
+- **Funkce.** Půjčí potápěčské brýle, když Vojta pořádně ohodnotí jeho bombu. Pozdrav sám napovídá správnou známku.
+- **Ukázky.** „Sedm?! Sedm dávají babičkám, co skočí po nohách!“ · „Konečně odborník! Na, půjč si brýle. Vrátíš je, až budeš slavnej.“
 
-Sedmnáct, zrcadlovky, nafukovací lehátko, přenosné rádio, které nehraje. Dává poloviční dýško a rady zdarma. Není zlý, jen se bojí, že kdyby sundal brýle, nebylo by za nimi dost. V kapitole 5 vyhraje v tombole Vojtovy lístky a vrátí je.
+### Ríša (`risa`)
+- **Kdo to je.** Frajer se zrcadlovkami a langošem na dece. Rival, ne padouch.
+- **Hlas.** Znuděně nadřazeně, krátké věty. „Čau, brigádníku. Stínuješ mi.“
+- **Funkce.** Hlídá alobal od langoše. Když mu Vojta řekne, že plavčík zakázal jíst na dece, odejde do kabinky a alobal nechá na trávě.
+- **Ukázky.** „Langoš. Tobě nedám. Tobě nedám ani alobal.“ · „Já vím. Všichni se dívají. Je to únavný.“
 
-- Typická hláška: „Dýško? Rada zní: zrychli.“
-- Nikdy neponižuje. Frajeří, radí, komentuje. Když prohraje, mlčí a upraví si brýle.
+### Plavčík (`plavcik`)
+- **Kdo to je.** Plavčík s píšťalkou, nemá jméno („Jméno jsem si nechal doma, ať se nenamočí.“). Loutka z dílů.
+- **Hlas.** Rozkazem, s vykřičníkem, preventivně. „Neběhat!“
+- **Funkce.** Komická autorita. Jeho pravidla jsou munice pro Vojtovu lest na Ríšu; když Vojta skáče do bazénu, zavolá „Před koupáním sprcha!“.
+- **Ukázky.** „Preventivně.“ · „Na dece smí všechno. Kromě běhání. Nikdo nesmí běhat.“
 
-### Pan Píšťala
+### Děda Kruh (`deda`)
+- **Kdo to je.** Děda v nafukovacím kruhu uprostřed bazénu. Pluje tam od června.
+- **Hlas.** Rozvážně, s rodinnou historkou na konci. „Mladej, nevlnit. Mám tu rozdělanou siestu.“
+- **Funkce.** Nápověda: na dně bazénu leží desetikoruna a bez brýlí ji Vojta nenajde.
+- **Ukázky.** „Od června. Babička myslí, že jsem na rybách.“
 
-Plavčík a správce koupaliště. Píšťalka na krku, sešit s řádem, opálené předloktí. Koupaliště je jeho loď a řád je jeho kompas. Píská za běh po dlaždicích, ale když je Vojtovi opravdu zle, je první, kdo ho odnese do stínu.
+### Správce Lojza (`lojza`)
+- **Kdo to je.** Správce kempu Borůvka. Rudý vous, ponožky do půl lýtek, karavan jako kancelář, ložnice i kuchyň.
+- **Hlas.** Úředně a pak lidsky, přirovnání z kuchyně. „Kemp Borůvka, správce Lojza. Ticho po desáté, oheň jen v ohništi a stany se nekrmí.“
+- **Funkce.** Za nanuk dá magnet z lednice. Napoví, že straka krade lesklé věci a že odletěla s filmem.
+- **Ukázky.** „Horko? Peču se tu jak buchta na plechu.“ · „Myslel jsem, že je to pizza.“
 
-- Typická hláška: „Neběhat kolem bazénu!“
-- Mluví v rozkazech. Nejdelší věta, kterou kdy řekl, má šest slov.
+### Paní Šupinová (`supina`)
+- **Kdo to je.** Rybářka u rybníka Žabák. Rybaří tu „od doby, kdy byl rybník ještě louže“.
+- **Hlas.** Šeptem a stručně, aby neplašila kapry. „Ššš! Plašíš mi kapry.“
+- **Funkce.** Prozradí, že klíč spadl u konce mola (příznak `supina_poradila`), a napoví magnet na provázku.
+- **Ukázky.** „Berou. Hlavně nervy a svačinu.“ · „Prut ti nepůjčím ani za zlatý.“
 
-### Paní Vlasta
+### Pan Cvak (`cvak`)
+- **Kdo to je.** Promítač letního kina. Nervózní, dramatický, film je jeho život.
+- **Hlas.** Ve třech vykřičnících. „Dneska se nehraje, mladej. Katastrofa! Tragédie! Drama!“
+- **Funkce.** Vysvětlí problém (příznak `cvak_mluvil` odemkne kemp a rybník), přijme film i klíč a na konci rozdá dva lístky. Volba „Zatím hledám.“ zopakuje, kde hledat.
+- **Ukázky.** „A nervy. Ale ty si seženu sám.“ · „Můj film! Ani škrábnutí! Ta straka má aspoň vkus.“
 
-Kioskářka, majitelka kiosku Vlastovka a Vojtova šéfová. Suchý humor, velké naběračky, žádné sentimenty. Vojtu má ráda a dává to najevo tím, že mu nic neodpustí. Vede tutoriál a je hlasem praktické nápovědy.
+### Straka (`straka`)
+- **Kdo to je.** Straka na hnízdě v koruně břízy v kempu. Zlodějka všeho lesklého.
+- **Hlas.** „Krrrák!“
+- **Funkce.** Výměna: alobal za cívku s filmem. Desetikorunu Vojta odmítne obětovat.
 
-- Typická hláška: „Kečup je za příplatek. Úsměv taky.“
-- Nikdy nechválí přímo. Nejvyšší pochvala: „No. Šlo to.“
+---
 
-### Teta Květa
+## 5. Kapitola 1: Letní kino v ohrožení
 
-Klářina teta. Slamák, křížovky, nejlepší dýška na koupališti. Všechno vidí, všechno komentuje a nenápadně dohazuje. Je netrpělivá, protože „v jejím věku se na limonádu nečeká“.
+**Premisa.** Sobota odpoledne. Vojta chce pozvat Kláru do letního kina. Pan Cvak ale nemůže promítat: straka mu z okna kabiny ukradla cívku s filmem a při honičce na loďce mu do rybníka spadl klíč od kabiny.
 
-- Typická hláška: „Díky, zlatíčko!“
+**Cíl hráče.** Vrátit panu Cvakovi film, odemknout kabinu a zeptat se, jestli se dneska hraje.
 
-### Pan Opálený
+**Dvě vlákna.** Po rozhovoru s Cvakem běží dvě nezávislá vlákna: *film* (Ríša, alobal, straka) a *klíč* (Bomba, brýle, desetikoruna, nanuk, magnet, šňůra, Šupinová, molo). Hráč je může prokládat libovolně.
 
-Tatínek, který si přišel na deset minut lehnout a probudil se o tři hodiny později. Je červený po jedné straně a tvrdí, že to tak chtěl. Táta Bomby. Vtip je v tom, že usnul, ne v tom, jak vypadá.
+### Scéna 1: Koupaliště U Tří vrb
 
-- Typická hláška: „No konečně něco studenýho.“
+Startovní scéna. Vojta stojí vlevo u kiosku a řekne úvodní repliku.
 
-### Děda Kruh
+| Místo | Co tu je | Kdo co ví / nápověda |
+|---|---|---|
+| Paní Vlasta (kiosk) | Prodej nanuku za desetikorunu | Nanuk je za osm. Lesklý je tu alobal od Ríšova langoše. |
+| Ceník | Jen popis | Nanuk osm, limonáda šest, langoš jedenáct. |
+| Klára | Zadání cíle | Pan Cvak něco ztratil, nebude se hrát. |
+| Bomba | Potápěčské brýle | Pozdrav „Ta byla za deset!“ napovídá správnou známku. |
+| Bazén | Desetikoruna na dně | Popis: na dně se něco blýská, bez brýlí to Vojta neuvidí. |
+| Děda Kruh | Nápověda k bazénu | Desetikoruna leží na dně od úterka, bez brýlí ji nenajdeš. |
+| Ríša | Alobal od langoše | „Tobě nedám ani alobal.“ Na plavčíkův zákaz zareaguje odchodem. |
+| Alobal (na trávě) | Objeví se po Ríšově odchodu | Vojta sám řekne: „A alobal nechal na trávě.“ |
+| Plavčík | Komická autorita | Pravidla koupaliště. Jeho jméno je Vojtova lest na Ríšu. |
+| Převlékací kabinky | Šňůra na prádlo | Popis: mezi kabinkami je natažená šňůra s cizími plavkami. |
 
-Plave v nafukovacím kruhu uprostřed bazénu od otevření do zavření. Nikam nespěchá, všechno už viděl a ke všemu má přirovnání z doby, kdy „tady ještě bazén nebyl a koupali jsme se taky“.
+### Scéna 2: Letní kino
 
-- Typická hláška: „To je servis jak u moře.“
+Odemkne se rozhovorem s Klárou. Pan Cvak stojí u laviček.
 
-### Bomba
+| Místo | Co tu je | Kdo co ví / nápověda |
+|---|---|---|
+| Pan Cvak | Zadání obou vláken, převzetí filmu a klíče, závěr | Straka odletěla ke kempu, klíč je v rybníce. |
+| Promítací kabina | Zamčené dveře | Klíč má pan Cvak. „Teda měl.“ |
+| Plátno, Lavičky, Pokladna | Jen popisy a vtipy | Lavičky: „Druhá řada zleva, kraj.“ (pointa závěru) |
 
-Devět let, syn pana Opáleného. Skáče bomby. Nic jiného na koupališti nedělá a nic jiného dělat nechce. Jeho cáknutí chladí a jeho louže kloužou. V kapitole 3 je táborník v oddíle Sršňů.
+### Scéna 3: Kemp Borůvka
 
-- Typická hláška: „Bombááá!“
+Odemkne se rozhovorem s Cvakem.
 
-### Paní Hlásná
+| Místo | Co tu je | Kdo co ví / nápověda |
+|---|---|---|
+| Správce Lojza | Magnet za nanuk | „Dal bych cokoliv za něco studenýho.“ Straka krade lesklé věci. |
+| Straka na hnízdě | Cívka v hnízdě | Popis: v hnízdě se leskne cívka. Je moc vysoko. |
+| Cívka s filmem | Objeví se po výměně | Leží v trávě pod břízou. |
+| Bříza, Karavan, Stany, Ohniště, Rozcestník | Popisy a vtipy | Bříza: nahoru se nedostanu (vede k výměně místo lezení). |
 
-Hlas místního rozhlasu. Nikdy ji není vidět. Hlásí počasí, ztráty a nálezy a mimochodem i to, co se Vojtovi včera nepovedlo.
+### Scéna 4: Rybník Žabák
 
-- Typická hláška: „Hlášení místního rozhlasu. Bude vedro. Opakuji: vedro.“
+Odemkne se rozhovorem s Cvakem.
 
-### Šimon
+| Místo | Co tu je | Kdo co ví / nápověda |
+|---|---|---|
+| Paní Šupinová | Rada, kde klíč spadl | Klíč spadl z loďky u konce mola. Magnet na provázku. |
+| Konec mola | Klíč na dně | Bez rady: rybník je velký. Se samotným magnetem: potřebuju provázek. |
+| Rybník | Jen popis | S udicí: moc daleko od místa, kde klíč spadl. |
+| Loďky, Loděnice | Popisy a vtipy | Loďka stojí 50 Kč, na to Vojta nemá. |
 
-Vojtův kamarád, který je celé léto s rodiči u moře. Není ho vidět do epilogu. Vojta mu píše pohlednice, ve kterých tvrdí, že se nic neděje.
+### Závěr
 
-### Postavy dalších kapitol
+Když má pan Cvak film a kabina je odemčená, nabídne Vojtovi volbu „Takže se dneska hraje?“. Cvak dá dva lístky zdarma, Vojta zajásá a hra ukáže závěrečný obrázek s textem. Tlačítko „Hrát znovu“ začne novou hru.
 
-| Postava | Kapitola | Kdo to je | Typická hláška |
+---
+
+## 6. Kompletní řešení kapitoly 1
+
+Oficiální řešení je `WALKTHROUGH` v `tests/helpers.ts`. Test ho přehraje logikou i ťukáním. Volba „Tak zatím.“ za každým rozhovorem je v tabulce vynechaná.
+
+| # | Scéna | Akce | Výsledek |
 |---|---|---|---|
-| Pan Kolík | 2 – Kemp | Správce kempu. Hlídá polední klid a rovné řady stanů, stížnosti zapisuje do sešitu. | „Polední klid! Platí i pro nohy!“ |
-| Toník Tříakord | 2 – Kemp | Kytarista u ohně. Umí tři akordy a všechny písničky na ně. | „Tuhle znáte. Je jako ta minulá.“ |
-| Manželé Plachtovi | 2 – Kemp | Staví stan celé léto. Jejich šňůry jsou všude. | „Podle návodu to má stát samo.“ |
-| Hlavní vedoucí Bobr | 3 – Tábor | Megafon, nástupy, bodování. Všechno je u něj bojovka. | „Nástup! I ty s tím čajem!“ |
-| Paní Vařečková | 3 – Tábor | Táborová kuchařka. Várnice čaje je její svátost. | „Čaj se doprovází, ne nosí.“ |
-| Oddíly Sršni a Rosničky | 3 – Tábor | Děti. Sršni spěchají, Rosničky zpívají. | „My jsme byli první!“ |
-| Kapitán Bidlo | 4 – Rybník | Majitel půjčovny šlapadel. Mluví jako na moři, vyplul nejdál k hrázi. | „Na palubě se nešplíchá!“ |
-| Pan Splávek | 4 – Rybník | Rybář. Chce ticho a klidnou hladinu. | „Pšššt. Bere.“ |
-| Labuť Generál | 4 – Rybník | Hlídá zátoku. Nesyčí, jen se dívá. | (dívá se) |
-| Pan Cukrkandl | 5 – Pouť | Principál pouti. Všechno je u něj největší na světě. | „Největší kolotoč v okrese! Skoro!“ |
-| Pan Cívka | 6 – Kino | Promítač. Film má na třech kotoučích a jeden vždycky hledá. | „Druhý kotouč. Kde je druhý kotouč.“ |
-| Paní Baterková | 6 – Kino | Uvaděčka s baterkou. Svítí na každého, kdo ruší. | „Pšššt! Vidím vás!“ |
+| 1 | Koupaliště | Mluv s Klárou: „Půjdeš se mnou v sobotu do letního kina?“ | `cil_kino`, odemkne Letní kino |
+| 2 | Letní kino | Mapa, Letní kino. Mluv s panem Cvakem: „Co se stalo?“ | `cvak_mluvil`, odemkne Kemp a Rybník |
+| 3 | Koupaliště | Mluv s Bombou: „Za deset. Hasiči volali, jestli neprotekla hráz.“ | potápěčské brýle |
+| 4 | Koupaliště | Použij brýle na Bazén | desetikoruna |
+| 5 | Koupaliště | Použij desetikorunu na paní Vlastu: „Jeden nanuk, prosím.“ | nanuk |
+| 6 | Koupaliště | Mluv s Ríšou: „Plavčík říkal, že se na dece nesmí jíst.“ | Ríša odejde, na trávě zůstane alobal |
+| 7 | Koupaliště | Seber Alobal | alobal |
+| 8 | Koupaliště | Použij Převlékací kabinky | šňůra na prádlo |
+| 9 | Kemp | Použij nanuk na správce Lojzu: „Dejte si nanuk.“ | magnet |
+| 10 | kdekoli | Zkombinuj magnet se šňůrou | magnet na šňůře |
+| 11 | Kemp | Použij alobal na Straku na hnízdě | straka shodí cívku |
+| 12 | Kemp | Seber Cívku s filmem | cívka s filmem |
+| 13 | Rybník | Mluv s paní Šupinovou: „Neviděla jste, kam panu Cvakovi spadl klíč?“ | `supina_poradila` |
+| 14 | Rybník | Použij magnet na šňůře na Konec mola | klíč od kabiny |
+| 15 | Letní kino | Použij klíč na Promítací kabinu | `kabina_odemcena` |
+| 16 | Letní kino | Použij cívku na pana Cvaka: „Mám vaši cívku s filmem!“ | `film_predan` |
+| 17 | Letní kino | „Takže se dneska hraje?“ | `konec`, závěrečný obrázek |
+
+**Alternativy.** Krok 15 jde nahradit volbou „Mám váš klíč!“ v rozhovoru s Cvakem (Cvak odemkne sám). Kroky 3–8 jdou udělat ještě před rozhovorem s Klárou; brána je jen cesta do kina a z kina dál. Vlákna film a klíč jdou prokládat v libovolném pořadí.
+
+### Závislosti hádanek
+
+```
+Klára (kino) ── cil_kino ──> Letní kino ── Cvak (Co se stalo?) ── cvak_mluvil ──> Kemp, Rybník
+
+Vlákno FILM:
+  Ríša + lest s plavčíkem ──> alobal ──> Straka (lesklé za lesklé) ──> cívka ──> Cvak: film_predan
+
+Vlákno KLÍČ:
+  Bomba (za deset) ──> brýle ──> Bazén ──> desetikoruna ──> Vlasta ──> nanuk ──> Lojza ──> magnet
+  Kabinky ──> šňůra ─┐
+  magnet ────────────┴─> magnet na šňůře ─┐
+  Šupinová ──> supina_poradila ───────────┴─> Konec mola ──> klíč ──> Kabina (nebo Cvak): kabina_odemcena
+
+FINÁLE:  film_predan + kabina_odemcena ──> Cvak: „Takže se dneska hraje?“ ──> konec
+```
+
+| Předmět / příznak | Kde se získá | Předpoklad | K čemu je | Nápověda | Spotřebuje se |
+|---|---|---|---|---|---|
+| `cil_kino` | Klára, volba o kině | – | Odemkne Letní kino | Úvodní replika Vojty | – |
+| `cvak_mluvil` | Cvak, „Co se stalo?“ | Letní kino | Odemkne Kemp a Rybník | Klára: Cvak něco ztratil | – |
+| potápěčské brýle | Bomba, „Za deset…“ | – | Bazén | Bazén, Děda, pozdrav Bomby | ne |
+| desetikoruna | Bazén s brýlemi | brýle | Nanuk u Vlasty | Děda, ceník | ano |
+| nanuk | Vlasta, „Jeden nanuk“ | desetikoruna | Magnet od Lojzy | Lojza: „něco studenýho“ | ano |
+| magnet | Lojza, „Dejte si nanuk.“ | nanuk, Kemp | Kombinace se šňůrou | Šupinová, molo | ano |
+| šňůra na prádlo | Převlékací kabinky | – | Kombinace s magnetem | Popis kabinek, molo | ano |
+| magnet na šňůře | Kombinace | magnet, šňůra | Konec mola | Šupinová, popis předmětu | ne |
+| `risa_odesel` | Ríša, lest s plavčíkem | – | Ukáže alobal | Vlasta, Ríša | – |
+| alobal | Tráva po Ríšovi | `risa_odesel` | Výměna se strakou | Lojza, Vlasta | ano |
+| cívka s filmem | Pod břízou | výměna se strakou | Cvak | Cvak, Lojza | ano |
+| `supina_poradila` | Šupinová | Rybník | Povolí lovení u mola | Molo bez rady | – |
+| klíč od kabiny | Konec mola | udice, rada | Kabina nebo Cvak | Cvak, Šupinová | ano |
+| `kabina_odemcena` | Kabina s klíčem / Cvak | klíč | Finále | Popis kabiny | – |
+| `film_predan` | Cvak, „Mám vaši cívku…“ | cívka | Finále | Cvak „Zatím hledám.“ | – |
+
+Na konci hry zůstanou v inventáři potápěčské brýle a magnet na šňůře. Bomba je půjčil s podmínkou „Vrátíš je, až budeš slavnej.“; v další kapitole je lze využít (návrh).
 
 ---
 
-## 5. Prolog – první den prázdnin
-
-### Scéna 1: Plakát
-
-Koupaliště U Tří vrb, první den prázdnin. Vojta stojí u vývěsky. Plakát: „LETNÍ KINO – každou sobotu. Vstupné 45 Kč.“ V kapse má 12 Kč a žeton od nákupního vozíku.
-
-> **Vojta:** „Čtyřicet pět. Krát dva. To je… hodně nanuků.“
-
-### Scéna 2: Deka
-
-Na dece u bazénu sedí Klára a čte. Vojta se dívá o vteřinu déle, než je slušné. Bomba mu skočí za zády do bazénu a celého ho zcáká.
-
-> **Bomba:** „Bombááá!“
-> **Klára** (aniž zvedne oči od knížky): „Aspoň ti není horko.“
-
-### Scéna 3: Cedule
-
-Na kiosku Vlastovka visí cedule: „Přijmu nohy. Hlava výhodou.“
-
-> **Paní Vlasta:** „Umíš nosit?“
-> **Vojta:** „Asi jo.“
-> **Paní Vlasta:** „Umíš neběhat?“
-> **Vojta:** „Proč bych neměl běhat?“
-> **Pan Píšťala** (z dálky, píšťalka): „Neběhat kolem bazénu!“
-> **Paní Vlasta:** „Proto.“
-
-### Scéna 4: Zástěra
-
-Paní Vlasta podá Vojtovi tác a zástěru. Hodiny v HUD ukážou 13:00. Směna začíná.
-
-### Úkoly tutoriálu (GDD kap. 7, plán M2)
-
-| Krok | Hláška paní Vlasty | Učí hráče |
-|---|---|---|
-| 1 | „Vidíš tu bublinu? Někdo má žízeň.“ | Objednávka, bublina, trpělivost |
-| 2 | „Je to na pultě. Ber.“ | AKCE u kiosku, tác |
-| 3 | „Nes to, než to roztaje!“ | Čerstvost, tání |
-| 4 | „Je ti horko? Bazén. Stín. Vyber si.“ | Horko, chlazení |
-| 5 | „Po dlaždicích se chodí. Jinak píská.“ | Běh, písknutí |
-| 6 | „Louže obcházej. Nebo choď.“ | Uklouznutí |
-| 7 | „Hoříš? Sněz to. Udělám nový.“ | SNĚZ: ochlazení za cenu zdržení zakázky |
-| 8 | „Devadesát korun do šesti. Jdi.“ | Cíl směny, hodiny |
-
----
-
-## 6. Šest kapitol
-
-Každá kapitola = jedna lokace = pět směn. Pravidelný rytmus: **hlášení rozhlasu → příchod a první hláška strážce pravidel → směny → scény s Klárou za srdíčka → finální směna Tropický den → háček k další sobotě.**
-
-Směny mají v každé lokaci stejné role: 1 Seznámení, 2 Přitvrzení, 3 Zvláštní den, 4 Zkouška, 5 Tropický den.
-
-### Kapitola 1 – Koupaliště U Tří vrb
-
-**Téma:** první brigáda, první pohled.
-**Zvrat mechaniky:** bazén jako zkratka. Voda chladí a zkracuje cestu, dlaždice hlídá plavčík, Bomba dělá louže.
-**Strážce pravidel:** pan Píšťala.
-**Zboží:** nanuk, limonáda, langoš.
-
-| Směna | Název | Co se děje |
-|---|---|---|
-| 1 | První den | Tutoriál paní Vlasty. Odpovídá směně M1. |
-| 2 | Vlna veder | Slunce hřeje víc, přibude jeden slunečník. |
-| 3 | Dětský den | Dva skokani, dvojnásobek louží i cáknutí. |
-| 4 | Kontrola | Pan Píšťala má větší dohled a kratší pauzu mezi písknutími. |
-| 5 | Tropická sobota | Plné koupaliště, šest hostů, nejvyšší cíl. |
-
-| Scéna | Srdíčka | Obsah |
-|---|---|---|
-| Novej | 3 | Klára se poprvé zeptá, jak se jmenuje. Vojta řekne „Tác“. Opraví se. |
-| Knížka | 8 | Bomba zcáká Klářinu knížku. Vojta ji suší na slunečníku. Klára: „Stejně jsem byla na nudné straně.“ |
-| Sobota | 13 | Klára: „V sobotu je letní kino. Jen tak říkám.“ Vojta: „Já mám dva lístky. Jen tak mám.“ |
-
-> **Paní Vlasta** (po poslední směně): „No. Šlo to.“
-**Háček:** Vojta má lístky. V sobotu ráno hlásí rozhlas: „Promítání se odkládá. Panu Cívkovi praskla žárovka. Nová jede poštou.“ Teta Květa bere Kláru na týden do kempu. Kiosk Vlastovka jede taky.
-
-### Kapitola 2 – Kemp Borůvka
-
-**Téma:** trpělivost. Ne všechno se dá oběhnout.
-**Zvrat mechaniky:** polední klid a oheň. V zónách klidu spí kempaři a běh je budí (stížnost). Přes stanové šňůry se při běhu zakopává. Špekáčky si Vojta opéká sám u ohniště a musí trefit okno „akorát“; oheň přidává Horko.
-**Strážce pravidel:** pan Kolík.
-**Zboží:** špekáček, malinovka, meloun.
-**Chlazení:** sprcha na žeton (stojí 2 Kč), stín borovic.
-
-| Směna | Název | Co se děje |
-|---|---|---|
-| 1 | Příjezd | Kemp se plní, zóny klidu jsou malé. |
-| 2 | Polední klid | Zóny klidu pokrývají polovinu kempu. |
-| 3 | Táborák | Všichni chtějí špekáčky, ohniště je jen jedno. |
-| 4 | Kontrola parcel | Pan Kolík chodí s metrem; kde měří, tam se nesmí projít. |
-| 5 | Tropický den | Sprchy mají frontu, stín se s hodinami stěhuje. |
-
-| Scéna | Srdíčka | Obsah |
-|---|---|---|
-| Stan | 3 | Klára staví stan. Plachtovi radí. Vojta taky. Stan postaví teta Květa. |
-| Špekáček | 8 | Vojta spálí špekáček na uhel. Klára ho sní. „Křupe. To je plus.“ |
-| Hvězda | 13 | Leží na louce, padá hvězda. Vojta se nadechne. Megafon: „Noční klid!“ |
-
-> **Pan Kolík:** „Tady se neběhá, tady se rekreuje.“
-**Háček:** Klára odjíždí dělat praktikantku na tábor Stříbrná šipka. Paní Vařečková shání někoho, kdo unese várnici.
-
-### Kapitola 3 – Tábor Stříbrná šipka
-
-**Téma:** zodpovědnost. Poprvé je Vojta ten starší.
-**Zvrat mechaniky:** pohyblivé cíle a nástup. Oddíly se přesouvají mezi stanovišti, objednávka se hýbe s nimi. Na povel „Nástup!“ musí všichni 3 s stát; kdo se hne, ztrácí šňůru. Čaj při běhu šplíchá (čerstvost = plnost hrnku).
-**Strážce pravidel:** hlavní vedoucí Bobr.
-**Zboží:** čaj z várnice, chleba s máslem, meloun.
-**Chlazení:** umývárna, les.
-
-| Směna | Název | Co se děje |
-|---|---|---|
-| 1 | Příjezdový den | Oddíly stojí na místě, učí se nástup. |
-| 2 | Olympiáda | Oddíly rotují mezi čtyřmi stanovišti. |
-| 3 | Bojovka | Podvečer, dlouhé stíny, oddíly jdou po fáborcích lesem. |
-| 4 | Návštěvní den | Přijeli rodiče včetně pana Opáleného. Dvojnásobek hostů. |
-| 5 | Tropický den | Nástupy jsou častější, protože Bobr rozdává kšiltovky. |
-
-| Scéna | Srdíčka | Obsah |
-|---|---|---|
-| Uzel | 3 | Klára učí Rosničky uzly. Vojta se nabídne jako stožár. Rozvazují ho dvacet minut. |
-| Vlajka | 8 | Noční hlídka. Sršni ukradnou vlajku. Vojta s Klárou ji hledají s jednou baterkou. |
-| Šátek | 13 | Poslední táborák. Klára dá Vojtovi oddílový šátek Rosniček. „Zasloužil sis ho. Nosil jsi čaj.“ |
-
-> **Hlavní vedoucí Bobr:** „Kdo nese čaj, nese odpovědnost!“
-**Háček:** Tábor končí výletem k rybníku. Kapitán Bidlo hledá posádku, která umí nosit a nespadne do vody. Jedno z toho Vojta umí.
-
-### Kapitola 4 – Rybník Žabák
-
-**Téma:** být spolu a nemít co roznášet.
-**Zvrat mechaniky:** šlapadlo. Vojta rozváží po vodě: šlapadlo má setrvačnost, dělá vlny a v rákosí zpomaluje. Kolem rybářů se musí šlapat pomalu, jinak vlny plaší ryby (stížnost). Kachny kradou z tácu, když šlapadlo stojí. Na hladině není stín; ochladit se dá skokem do vody, ale šlapadlo mezitím odplouvá.
-**Strážce pravidel:** kapitán Bidlo.
-**Zboží:** limonáda, rybí bageta, nanuk.
-**Chlazení:** skok do vody, vrby na břehu.
-
-| Směna | Název | Co se děje |
-|---|---|---|
-| 1 | Vyplouváme | Tři šlapadla, klidná hladina. |
-| 2 | Rybářské závody | Polovina břehu je tichá zóna. |
-| 3 | Kachní den | Kachen je dvakrát víc a jsou dvakrát drzejší. |
-| 4 | Regata | Šlapadla závodí přes rybník, Ríša vede. Hosté se hýbou. |
-| 5 | Tropický den | Bezvětří, žádný stín, labuť Generál zavřela zátoku. |
-
-| Scéna | Srdíčka | Obsah |
-|---|---|---|
-| Molo | 3 | Klára čte na molu. Vojta přirazí moc rychle a zcáká knížku. Podruhé za léto. |
-| Řetěz | 8 | Plují spolu. Uprostřed rybníka spadne řetěz. Pádlují rukama, labuť Generál je doprovází. |
-| Západ | 13 | Sedí na molu. Klára: „Máš ještě ty lístky?“ Vojta je má. Jsou trochu mokré. |
-
-> **Kapitán Bidlo:** „Muž přes palubu! To je v pořádku, je horko.“
-**Háček:** Rozhlas: „Žárovka dorazila. Promítá se poslední sobotu prázdnin.“ Tedy hned po pouti.
-
-### Kapitola 5 – Pouť na návsi
-
-**Téma:** ztratit a dostat zpátky. Rival není nepřítel.
-**Zvrat mechaniky:** dav a kolotoč. Proudy lidí brzdí cestu a mění se s atrakcemi. Hosty na kolotoči a houpačkách lze obsloužit jen při zastávce. Cukrová vata se v horku scvrkává a při běhu ulétá. Ríša roznáší pro stánek pana Cukrkandla a bere objednávky, které Vojta nestihne.
-**Strážce pravidel:** pan Cukrkandl.
-**Zboží:** cukrová vata, jablko v karamelu, limonáda.
-**Chlazení:** kašna, stín kolotoče (točí se).
-
-| Směna | Název | Co se děje |
-|---|---|---|
-| 1 | Stavění | Atrakce se teprve staví, dav je řídký. |
-| 2 | Kolotočový den | Hosté jsou hlavně na atrakcích. |
-| 3 | Souboj stánků | Ríša roznáší naplno. Kdo dřív donese, bere dýško. |
-| 4 | Tombola | Dav stojí u pódia. Vojta potřebuje na losy. |
-| 5 | Tropický den | Kašna je jediné chlazení a všichni to vědí. |
-
-**Zápletka s lístky:** Vojta nosí lístky v kapse zástěry. Paní Vlasta daruje do tomboly cenu „zástěra kioskářky, málo nošená“. Je to ta zástěra. Vojta kupuje losy za spropitné. Zástěru vyhraje Ríša.
-
-| Scéna | Srdíčka | Obsah |
-|---|---|---|
-| Kolotoč | 3 | Klára letí na řetízkáči a pokaždé mává. Vojta pokaždé něco nese. |
-| Střelnice | 8 | Vojta netrefí nic. Klára trefí všechno a dá mu papírovou růži. |
-| Zástěra | 13 | Ríša najde v zástěře lístky. Sundá brýle. Vrátí je. |
-
-> **Ríša:** „Stejně bych nevěděl, s kým jít. Teda věděl. Ale nešla by.“
-> **Vojta:** „Díky.“
-> **Ríša** (nasadí brýle): „Dýško nechci. Rada zní: nezkaz to.“
-**Háček:** Poslední sobota prázdnin. Pan Cívka zkouší promítačku. Paní Vlasta: „Kino má dvě stě míst a jeden kiosk. Hádej, kdo roznáší.“
-
-### Kapitola 6 – Letní kino
-
-**Téma:** dodělat práci a pak si sednout.
-**Zvrat mechaniky:** tma a ticho. Běh mezi řadami dělá hluk (paní Baterková posvítí = stání). Kužel projektoru se nesmí křížit, stín na plátně je stížnost celého hlediště. Přestávka mezi kotouči je špička objednávek. Je dusno před bouřkou: Horko roste všude stejně, chladí jen větrák u kabiny.
-**Strážce pravidel:** paní Baterková.
-**Zboží:** limonáda, pražená kukuřice, nanuk.
-**Chlazení:** větrák u promítací kabiny, ve finále první kapky.
-
-| Směna | Název | Co se děje |
-|---|---|---|
-| 1 | Zkouška | Poloprázdné hlediště, pan Cívka ladí ostrost. |
-| 2 | Premiéra | Plné řady, jedna přestávka. |
-| 3 | Dvojprogram | Dvě přestávky, delší směna. |
-| 4 | Plný dům | Přistavené lavice, užší uličky. |
-| 5 | Poslední sobota | Finále. Viz kap. 7. |
-
-| Scéna | Srdíčka | Obsah |
-|---|---|---|
-| Řada | 3 | Klára drží Vojtovi místo. Vojta jde kolem pošesté a pořád stojí. |
-| Kotouč | 8 | Pan Cívka nemůže najít druhý kotouč. Klára na něm sedí. Hledají ho všichni tři. |
-| Padla | 13 | Paní Vlasta sundá Vojtovi zástěru. „Máš padla. Běž. Teda jdi.“ |
-
----
-
-## 7. Finále a epilog
-
-### Finále: Poslední sobota
-
-Poslední směna hry. Film „Poslední prázdniny na Marsu“ běží na třech kotoučích. Směna má tři části oddělené přestávkami.
-
-| Část | Co se děje | Hlášky |
-|---|---|---|
-| 1. kotouč | Běžná směna v kině. Na obzoru se blýská. | Paní Baterková: „Pšššt!“ |
-| 2. kotouč | Film se přetrhne. Hlediště chce všechno naráz. Horko roste rychleji. | Pan Cívka: „Vydržte! Lepím!“ |
-| 3. kotouč | Poslední objednávka je od Kláry: dvě limonády. | Klára: „Jedna je tvoje. Sedni si.“ |
-
-Když Vojta podá poslední limonádu, spadne první kapka. Teploměr Horko poprvé za celou hru klesne na nulu a zůstane tam. Diváci se nahrnou pod markýzu promítací kabiny, pan Cívka nevypne promítačku a film doběhne v dešti na mokrém plátně.
-
-> **Pan Píšťala** (pod markýzou, všichni běží): „Neběhat ko… Ale běžte.“
-> **Paní Vlasta:** „No. Šlo to.“
-> **Klára:** „Bylo to dobrý léto.“
-> **Vojta:** „Bylo horký.“
-
-### Varianty epilogu
-
-Varianta závisí na počtu odemčených scén s Klárou (nejvýš 18).
-
-| Varianta | Podmínka | Epilog |
-|---|---|---|
-| Pohlednice | 0–8 scén | Klára odjíždí hned ráno. Za týden přijde pohlednice: „Příští léto mi dones ten nanuk rychlejc.“ |
-| Dva lístky | 9–15 scén | Sedí spolu pod markýzou až do konce filmu. Klára si nechá útržek lístku jako záložku. |
-| Příští léto | 16–18 scén | Paní Vlasta vyvěsí ceduli: „Příští léto přijmu dvoje nohy.“ Klára se podepíše první. |
-
-### Po titulcích
-
-První zářijový den. Šimon se vrátil od moře.
-
-> **Šimon:** „Tak co tady? Nuda, ne?“
-> **Vojta:** „Jo. Úplná.“
-
-### Léto+
-
-Po dohrání se odemkne režim Tropy (GDD kap. 15): všechny směny znovu s vyšším Horkem, novými úkoly a druhou sadou pohlednic. Příběhové scény se neopakují; místo nich přibývají vzkazy od Kláry z města.
-
----
-
-## 8. Vedlejší úkoly
-
-Každá směna má jeden úkol. Za splnění je pohlednice. Úkol je vidět před směnou i v pauze a nikdy není podmínkou výhry.
-
-### Typy úkolů
-
-| Typ | Příklad | Co hráče učí |
-|---|---|---|
-| Čistota | „Směna bez jediného písknutí.“ | Číst strážce pravidel. |
-| Šňůra | „Osm donášek v řadě.“ | Plánovat trasy. |
-| Chlad | „Nepřekroč pásmo Rozehřátý.“ | Chladit se průběžně. |
-| Žár | „Vydělej 40 Kč v pásmu Rozpálený.“ | Využít rychlost Horka. |
-| Host | „Obsluž Dědu Kruha třikrát perfektně.“ | Naučit se jednoho hosta. |
-| Půst | „Nesněz za směnu nic.“ | Chladit se jinak než zbožím. |
-| Zkratka | „Proplav bazén pětkrát s plným tácem.“ | Používat lokaci. |
-
-### Pravidla úkolů
-
-- Jeden úkol na směnu, jedna věta, nejvýš 44 znaků.
-- Úkol nesmí odměňovat nečinnost ani úmyslnou prohru.
-- Úkol nikdy nejde proti laskavosti: žádné „nech hosta čekat“ ani „způsob stížnost“.
-- Skryté pohlednice (6, jedna na lokaci) jsou za nalezení momentu, ne za výkon. Například: zůstat stát vedle Dědy Kruha ve vodě 10 s a nechat ho domluvit.
-
-### Příběhové odměny
-
-| Počet pohlednic | Odměna |
+## 7. Formáty herních textů
+
+### Replika v pruhu
+- Šedý poloprůhledný pruh (`COLORS.panel`), strojopis Courier Prime Bold 17 px, řádkování 22 px. Nad textem žlutě jméno mluvčího; u Vojty se jméno nepíše.
+- Šířka pruhu je `znaky × 9,5 px`, nejméně 220 a nejvýš 520 px a nejvýš šířka obrazovky bez 24 px (`LineBox` v `src/ui/Hud.tsx`). Při plné šířce se na řádek vejde zhruba **48 znaků**. Počet znaků na řádek tedy neurčuje `constants.ts`, ale šířka pruhu a písmo.
+- **Limit:** nejvýš 2 řádky, tedy asi **96 znaků**. Nejdelší replika kapitoly 1 má 95 znaků. Delší myšlenku rozdělit do dvou replik.
+- **Délka zobrazení** podle `LINE_*` v `src/game/constants.ts`: `max(LINE_MIN, LINE_BASE + znaky × LINE_PER_CHAR)` = `max(1,8; 0,9 + 0,055 × znaky)` sekundy. Příklady: 15 znaků 1,8 s; 40 znaků 3,1 s; 70 znaků 4,75 s; 95 znaků 6,1 s.
+- Repliku jde přeskočit ťuknutím, kliknutím, mezerníkem nebo Enterem.
+- Pruh se kreslí nad hlavou mluvčího (u postavy v okénku nad okénkem).
+
+### Popisek místa
+- Jméno místa (`Hotspot.name`) se ukazuje u kurzoru, po stisku Místa / klávesy H u všech míst najednou (2,5 s).
+- S vybraným předmětem: „Použít {název předmětu} na {místo}“, v režimu Oko: „Prohlédnout {místo}“.
+- **Limit:** do 20 znaků, 1. pád, velké počáteční písmeno („Převlékací kabinky“, „Konec mola“).
+
+### Název a popis předmětu
+- Název (`ItemSpec.name`) malým písmenem, 1. pád, do 18 znaků. Popis (`look`) je Vojtova replika, do 96 znaků, s pointou.
+
+### Volby rozhovoru
+- Číslovaný seznam v dolním pruhu místo inventáře, strojopis 16 px, žlutě. Klávesy 1–9 zvolí volbu.
+- **Limit:** volba do 50 znaků, nejvýš 5 voleb najednou včetně „Tak zatím.“, kterou engine přidává sám na konec.
+- Konvence: první replika volby je Vojtova a opakuje text volby, případně ho rozvede („Jeden nanuk, prosím. Tady je deset.“).
+- Volba s `once: true` po vyčerpání zmizí. Volba s podmínkou se ukáže, jen když podmínka platí.
+
+### Výchozí hlášky (fallback v `src/game/logic.ts`)
+
+| Situace | Hláška |
 |---|---|
-| 5 | Šimon odepíše. První odpověď: „Tady taky vedro. Ale s vlnama.“ |
-| 15 | Album dostane druhou stranu: pohlednice od Kláry z města. |
-| 30 | Odznak „Brigádník léta“ na zástěru (kosmetický). Paní Vlasta: „Nenos to před hosty.“ |
-| 36 | Fotka všech postav před kioskem Vlastovka. Pan Píšťala se na ní usmívá. Jednou. |
+| Prohlédnout místo bez pravidla | „{Místo}. Nic zvláštního.“ |
+| Použít předmět na postavu bez pravidla | „Tohle {Postava} chtít nebude.“ |
+| Použít předmět na věc bez pravidla | „{Předmět} a {místo malým}? To nepůjde.“ |
+| Použít místo bez pravidla a bez rozhovoru | „Tohle nepůjde.“ |
+| Kombinace bez receptu | „Tyhle dvě věci k sobě nepatří.“ |
+| Rozloučení (každý rozhovor) | „Tak zatím.“ |
+| Prázdný inventář (`Hud.tsx`) | „Kapsy prázdné. Zatím.“ |
+
+Fallbacky skládají názvy jen v 1. pádě, proto jsou formulované tak, aby skloňování nepotřebovaly („Tohle Klára chtít nebude.“). Pro vtipnější reakce na omyly piš u důležitých dvojic vlastní pravidla.
 
 ---
 
-## 9. Banka hlášek
+## 8. Pravidla psaní nových hádanek
 
-Kanonické hlášky M1 jsou převzaté doslova z `src/game/constants.ts` (`LINES`, `RESULT_LINES`) a jsou označené **M1**. Ostatní jsou zásoba pro další milníky. Všechny splňují limity z kap. 10.
-
-### Bubliny Vojty
-
-1. „Začíná to hřát.“ **M1**
-2. „Dlaždice pálí. Aspoň kmitám.“ **M1**
-3. „Jsem rychlej, protože hořím.“ **M1**
-4. „Kdo má stín, má všechno.“ **M1**
-5. „Točí se mi koupaliště.“ **M1**
-6. „Do vody. Hned. Prosím.“ **M1**
-7. „Ááách.“ **M1**
-8. „Nejlepší část směny.“ **M1**
-9. „Bomba! Díky, mladej.“ **M1**
-10. „Sprcha zdarma.“ **M1**
-11. „Au. Mokrá dlažba, jedna nula.“ **M1**
-12. „To jsem chtěl. Úplně.“ **M1**
-13. „Tác letěl dál než já.“ **M1**
-14. „Nanuk to vzdal dřív než já.“ **M1**
-15. „Teď je z toho polévka.“ **M1**
-16. „Tohle už nikomu nedám.“ **M1**
-17. „Kontrola kvality. Prošlo.“ **M1**
-18. „Jeden pro podnik.“ **M1**
-19. „Tohle jsem potřeboval víc než oni.“ **M1**
-20. „Dva nanuky. Jeden to nestihne.“
-21. „Langoš aspoň neteče.“
-22. „Stín. Můj nejlepší kamarád.“
-23. „Píšťala je na druhé straně. Asi.“
-24. „Louže. Vidím tě.“
-25. „Šňůra drží. Nedýchat.“
-26. „Mozek mi měkne jako asfalt.“
-27. „Ještě jeden a jdu do vody.“
-28. „Tohle v inzerátu nebylo.“
-
-### Hlášky kioskářky
-
-1. „Langoš je hotovej, až je hotovej.“ **M1**
-2. „Kečup je za příplatek. Úsměv taky.“ **M1**
-3. „Nes to, než to roztaje!“ **M1**
-4. „Česnek dávám od oka. Mám velký oko.“ **M1**
-5. „Je to na pultě. Ber.“
-6. „Tác má dvě místa. Ty máš dvě ruce.“
-7. „Nanuk se nenosí. Nanuk se doručuje.“
-8. „Na pultě to netaje. U tebe jo.“
-9. „Stížnosti vyřizuju v zimě.“
-10. „Limonáda je studená. Zatím.“
-11. „Jsi červenej. Jdi do stínu.“
-12. „No. Šlo to.“
-13. „Snědl jsi to? Píšu si to.“
-14. „Ubrousek je zdarma. Jeden.“
-
-### Pískání plavčíka
-
-1. „Neběhat kolem bazénu!“ **M1**
-2. „Pomalu, mladej! Tady se chodí!“ **M1**
-3. „Ještě jednou a jdeš plít záhon!“ **M1**
-4. „Dlaždice nejsou dráha!“ **M1**
-5. „Stůj! Dýchej! Jdi!“
-6. „Řád! Bod tři! Neběhat!“
-7. „Tác není štafeta!“
-8. „Vidím tě i zády!“
-9. „Chůze! Znáš to slovo?“
-10. „Kam ten spěch? Voda neuteče!“
-
-### Hlášky hostů – poděkování
-
-1. „Díky, zlatíčko!“ **M1**
-2. „No konečně něco studenýho.“ **M1**
-3. „Drobný si nech.“ **M1**
-4. „To je servis jak u moře.“ **M1**
-5. „Ty jsi poklad. Mokrej, ale poklad.“
-6. „Za nás se takhle nenosilo. Škoda.“
-7. „Ještě to ani neteče. Zázrak.“
-8. „Tomu říkám donáška do kruhu.“
-9. „Šikula. Řeknu to paní Vlastě.“
-
-### Hlášky hostů – stížnost
-
-1. „Tak to už nechci.“ **M1**
-2. „Půjdu si stěžovat na obecní úřad.“ **M1**
-3. „Za nás se obsluhovalo rychlejc.“ **M1**
-4. „Mezitím jsem uschl.“
-5. „Objednával jsem v červnu.“
-6. „Já počkám. Ne, nepočkám.“
-7. „To už si radši skočím sám.“
-
-### Hlášky Kláry
-
-1. „Díky. Ty jsi tu novej?“ **M1**
-2. „Zase ty? To je náhoda.“ **M1**
-3. „V sobotu je letní kino. Jen tak říkám.“ **M1**
-4. „Kapeš mi na knížku.“
-5. „Tahle stránka je stejně nudná.“
-6. „Jsi rychlej. Nebo jsem se začetla.“
-7. „Díky. Ještě je studená.“
-8. „Ty se nikdy nezastavíš?“
-9. „Pozor, louže. Pozdě.“
-
-### Hlášky Ríši
-
-1. „Dýško? Rada zní: zrychli.“ **M1**
-2. „Já bych to donesl rychlejc.“ **M1**
-3. „Tak aspoň že to teče.“ **M1**
-4. „Stíníš mi. Počkej, stůj. To je dobrý.“
-5. „Hezkej tác. Skoro rovně.“
-6. „Vidím se v brýlích. Sluší mi to.“
-7. „Rada zdarma: neuklouzni.“
-8. „Rádio nehraje. Hraje image.“
-
-### Hlášky dalších kapitol
-
-1. Pan Kolík: „Polední klid! Platí i pro nohy!“
-2. Pan Kolík: „Tady se neběhá, tady se rekreuje.“
-3. Pan Kolík: „Píšu si to. Mám na to sešit.“
-4. Toník Tříakord: „Tuhle znáte. Je jako ta minulá.“
-5. Plachtovi: „Podle návodu to má stát samo.“
-6. Bobr: „Nástup! I ty s tím čajem!“
-7. Bobr: „Kdo nese čaj, nese odpovědnost!“
-8. Bobr: „Tohle není chůze, to je bojovka!“
-9. Paní Vařečková: „Čaj se doprovází, ne nosí.“
-10. Sršni: „My jsme byli první!“
-11. Rosničky: „My zpíváme. Počkej na refrén.“
-12. Kapitán Bidlo: „Na palubě se nešplíchá!“
-13. Kapitán Bidlo: „Muž přes palubu! To nevadí.“
-14. Pan Splávek: „Pšššt. Bere.“
-15. Pan Cukrkandl: „Největší kolotoč v okrese! Skoro!“
-16. Pan Cukrkandl: „Vata je vzduch. Drahej vzduch.“
-17. Pan Cívka: „Druhý kotouč. Kde je druhý kotouč.“
-18. Pan Cívka: „Vydržte! Lepím!“
-19. Paní Baterková: „Pšššt! Vidím vás!“
-20. Paní Baterková: „Stín na plátně! Dolů!“
-
-### Výsledkové obrazovky – výhra
-
-1. „Dva lístky do letního kina jsou doma.“ **M1**
-2. „Kasička cinká. Sobota je zachráněná.“ **M1**
-3. „Paní Vlasta tě pochválila. Skoro.“ **M1**
-4. „Nikdo neuschl. Dobrá směna.“
-5. „Pan Píšťala kývl. Jednou. Počítá se to.“
-6. „Zástěra je mokrá, kasička plná.“
-
-### Výsledkové obrazovky – čas
-
-1. „Směna skončila dřív než kasička.“ **M1**
-2. „Na jeden lístek to je. Na dva ne.“ **M1**
-3. „Zítra je taky den. A taky vedro.“ **M1**
-4. „Chybělo pár korun a jeden nanuk.“
-5. „Šest hodin. Kasička říká: skoro.“
-
-### Výsledkové obrazovky – úpal
-
-1. „Probral ses pod slunečníkem s mokrým ručníkem na čele.“ **M1**
-2. „Plavčík tě vytáhl ze záhonu. Hlásil to rozhlasem.“ **M1**
-3. „Slunce vyhrálo. Vezmi si příště kšiltovku naostro.“ **M1**
-4. „Děda Kruh ti půjčil kruh. Na hlavu. Pomohlo to.“
-5. „Paní Vlasta tě polila limonádou. Růžovou.“
-
-### Výsledkové obrazovky – padák
-
-1. „Tři stížnosti a jdeš sbírat papírky.“ **M1**
-2. „Paní Vlasta ti sebrala tác. Dočasně.“ **M1**
-3. „Kniha přání a stížností má novou kapitolu.“ **M1**
-4. „Tři stížnosti. Ríša jich stihl podat půlku.“
-5. „Zítra to zkus znovu. Tác na tebe počká.“
-
-### Hlášení místního rozhlasu
-
-1. „Hlášení místního rozhlasu. Bude vedro. Opakuji: vedro.“
-2. „Koupaliště otevírá ve třináct hodin. Brigádník už se potí.“
-3. „Na koupališti je dětský den. Rodiče, držte si ručníky.“
-4. „Promítání se odkládá. Panu Cívkovi praskla žárovka. Nová jede poštou.“
-5. „V kempu Borůvka platí polední klid. Platí i pro brigádníky.“
-6. „Tábor Stříbrná šipka hledá várnici. Naposledy viděna plná.“
-7. „Na rybníku Žabák jsou rybářské závody. Prosíme, nevlňte.“
-8. „Na návsi je pouť. Kašna není koupaliště. Zatím.“
-9. „Žárovka dorazila. Promítá se poslední sobotu prázdnin.“
-10. „Meteorologové slibují bouřku. Slibují ji od června.“
-11. „Našla se zástěra. Majitel ať se přihlásí u tomboly.“
-12. „Dnes tropický den. Kdo může, ať je ve stínu. Kdo nemůže, je Vojta.“
-
-### Vzkazy od Kláry
-
-1. „Díky za limonádu. Byla studená. Tys nebyl.“
-2. „Na straně 112 je mokrá skvrna. Vím od koho.“
-3. „Teta říká, že jsi šikovný. Teta říká hodně věcí.“
-4. „V kempu spálíš i čaj. Stejně díky.“
-5. „Rosničky ti vzkazují, že uzel pořád drží.“
-6. „Šlapadlo číslo 7. V pět. Vezmi pádlo, pro jistotu.“
-7. „Ta růže je papírová. Vydrží dýl než nanuk.“
-8. „Držím ti místo. Řada 4. Tentokrát si sedni.“
-
-### Pohlednice Šimonovi
-
-1. „Ahoj Šimone. Tady nic. Mám brigádu. Nosím nanuky. Jeden jsem snědl. Vojta“
-2. „Ahoj. Dneska jsem uklouzl třikrát. Plavčík říká, že je to rekord. Jinak nuda.“
-3. „Ahoj. Je tu jedna holka. Čte knížku. Nic dalšího nevím. Zjišťuju.“
-4. „Ahoj. Jsem v kempu. Spálil jsem špekáček. Někdo ho snědl. Dobrovolně.“
-5. „Ahoj. Na táboře mě přivázali ke stožáru. Byla to výuka. Prý.“
-6. „Ahoj. Máš moře, já mám rybník a labuť, co se na mě dívá. Vyhrávám.“
-7. „Ahoj. Ztratil jsem lístky a vrátil mi je kluk se zrcadlovkami. Nechápu léto.“
-8. „Ahoj. Zítra je kino. Jestli se to zase odloží, jdu k moři pěšky.“
+1. **Cíl je vždy vyslovený.** Hráč ví, co chce (kino), a postava mu řekne, co brání (film, klíč).
+2. **Každá hádanka má aspoň jednu nápovědu v dialogu nebo v popisu**, lépe dvě z různých míst (bazén: popis místa + Děda Kruh).
+3. **Řešení je logické v rámci světa** a vtipné: lesklé za lesklé, magnet na šňůře, nanuk pro upečeného správce.
+4. **Žádné slepé uličky.** Předmět, který je potřeba později, se nesmí spotřebovat jinde. Jedinečný předmět nesmí jít ztratit. Když jde něco promarnit, musí jít získat znovu.
+5. **Špatný pokus jen okomentuje.** Předmět zůstává v inventáři, nic se nezmění. U lákavých omylů (desetikoruna na straku, samotný magnet na molo) napsat vlastní vtipnou hlášku, která zároveň napoví.
+6. **Brány jsou příznaky, ne náhoda.** Scény se odemykají příznakem z rozhovoru; místa se objevují a mizí podmínkou `when`.
+7. **Nejvýš dvě až tři souběžná vlákna** po úvodní bráně. Kapitola má 12–20 kroků řešení.
+8. **Rekapitulace.** Každá kapitola má postavu, která na požádání zopakuje, co zbývá (Cvak: „Zatím hledám.“, Klára: „Už vím, co se v kině stalo.“).
+9. **Každý předmět jde získat a každý je k něčemu.** Hlídá to test.
+10. **Test BFS musí projít.** `tests/story.test.ts` projde všechny dosažitelné stavy (scéna, inventář, příznaky, otevřený rozhovor) a ověří, že konec je dosažitelný z každého z nich. Nová hádanka se nesmí dostat do hry, dokud `npm test` neprojde.
+11. **Oficiální řešení** se po každé změně upraví ve `WALKTHROUGH` v `tests/helpers.ts`.
 
 ---
 
-## 10. Formáty textů
+## 9. Kontrolní seznam humoru
 
-### Pravidla délky (mobil, na šířku)
+Pro každou repliku, popis, volbu a pózu:
 
-Texty se čtou na telefonu na šířku, během akce a jedním okem. Limit znaků se počítá včetně mezer a interpunkce, bez uvozovek.
-
-| Formát | Max. délka | Kde a kdy | Doba zobrazení |
-|---|---|---|---|
-| Bublina nad postavou | 8 slov / 44 znaků, 1–2 řádky | Nad hlavou, nejvýš 1 naráz | 2,6 s, pak 4 s pauza |
-| Hláška kioskářky | 1–2 věty / 40 znaků | Bublina nad kioskem, tutoriál | 2,6 s |
-| Pískání plavčíka | 1–2 krátké věty / 32 znaků, rozkaz | Bublina nad plavčíkem | 1,3 s stání + doznění |
-| Úkol směny | 1 věta / 44 znaků | Před směnou, v pauze | bez limitu |
-| Výsledková hláška | 1–2 věty / 60 znaků | Výsledková obrazovka | do klepnutí |
-| Hlášení rozhlasu | 2–3 věty / 80 znaků | Před směnou | do klepnutí |
-| Vzkaz od Kláry | 1–3 věty / 64 znaků | Účtenka nebo záložka, večer | do klepnutí |
-| Pohlednice Šimonovi | 2–5 vět / 90 znaků | Album | do klepnutí |
-| Replika ve scéně | 1–2 věty / 90 znaků, scéna nejvýš 6 replik | Scény s Klárou, prolog, háčky | krokuje hráč |
-
-### Bubliny
-
-- Jedna bublina naráz na celé obrazovce. Nová nahradí starou jen u důležité události (písknutí, uklouznutí, roztátí, úpal, stížnost, srdíčko).
-- Bublina nikdy nezakrývá bublinu s objednávkou ani tác.
-- Krátké věty, žádné souvětí. Tečka je pointa.
-- Vojta mluví v první osobě a hlavně o sobě. Hosty nehodnotí.
-
-### Hlášky kioskářky
-
-- Suché, věcné, s jednou pointou. Paní Vlasta nekřičí; vykřičník má jen „Nes to, než to roztaje!“.
-- V tutoriálu říká, co dělat, ne proč. Proč zjistí hráč sám.
-- Nikdy nechválí přímo.
-
-### Pískání plavčíka
-
-- Vždy rozkaz, nejvýš šest slov na větu. Končí vykřičníkem, výjimečně řečnickou otázkou.
-- Obsahuje pravidlo nebo hrozbu drobnou prací (plít záhon, sbírat papírky). Nikdy osobní urážku.
-- Čte se během 1,3 s stání, proto je nejkratším formátem.
-
-### Vzkazy a pohlednice
-
-- **Vzkaz od Kláry** je psaný rukou na účtence nebo záložce. Jedna věc, kterou si všimla, a jedna, kterou neřekla nahlas.
-- **Pohlednice Šimonovi** začíná „Ahoj“ a tvrdí, že se nic neděje. Vtip je v rozdílu mezi tím, co Vojta píše, a tím, co hráč právě odehrál.
-- Pohlednice má vpředu obrázek lokace, vzadu text a razítko „Kapří Lhota“.
-
-### Výsledkové obrazovky
-
-- Čtyři banky podle příčiny konce: výhra, čas, úpal, padák.
-- Hláška popisuje, co se stalo potom, ne co hráč udělal špatně. Nikdy nevyčítá.
-- U prohry je trest drobný a směšný (sbírání papírků, mokrý ručník). Nové hlášky mají pokud možno naznačit další pokus.
-- Druhý řádek obrazovky jsou čísla (Kč, hvězdy, donášky, šňůra); hláška je nesmí opakovat.
-
-### Hlášení rozhlasu
-
-- Začíná fakty, končí glosou. Úřední tón, neúřední obsah.
-- Prozrazuje modifikátor dne („dětský den“, „rybářské závody“), takže je zároveň zadáním směny.
+1. Vejde se do limitu svého formátu (replika 96, volba 50, místo 20 znaků)?
+2. Je vtipná situací, ne tím, kdo jak vypadá?
+3. Zasmálo by se jí sedmileté dítě i jeho babička, každý něčemu jinému?
+4. Mluví postava svým hlasem (Cvak ve vykřičnících, Šupinová šeptem, Ríša znuděně)?
+5. Má pointu na konci věty?
+6. Neobsahuje skutečnou značku, obec, osobu ani výrobek?
+7. Nepřipomíná konkrétní repliku, postavu nebo scénu z existujícího díla?
+8. Neobsahuje alkohol, cigarety, vulgaritu ani dvojsmysl?
+9. Je laskavá i k tomu, komu se směje?
+10. Když jde o nápovědu, je nápověda srozumitelná i bez pointy?
+11. Když jde o špatný pokus, nevyčítá hráči a nenutí ho cítit se hloupě?
+12. Opakuje se po třetím prohlédnutí pořád dobře?
 
 ---
 
-## 11. Glosář
+## 10. Návrh dalších kapitol léta (návrh)
 
-| Výraz | Význam | Ve hře |
+Kapitola 1 je hotová. Další kapitoly jsou **návrh** pro rozšíření; jména, pořadí a milníky jsou shodné s GDD.
+
+| Kapitola | Milník | Premisa | Nové scény | Nová mechanika |
+|---|---|---|---|---|
+| 1 · Letní kino v ohrožení | M1 hotovo | Film a klíč pana Cvaka | Koupaliště, Letní kino, Kemp, Rybník | Základ enginu |
+| 2 · Noc v kempu | M3 | Vojta s Klárou chtějí z vyhlídky vidět padat hvězdy, jenže v kempu platí noční klid a Lojza zamkl závoru. | Kemp v noci, Vyhlídka, Umývárna, Les | Tma: některá místa jsou vidět jen s baterkou (`when: { has: ['baterka'] }`) |
+| 3 · Tábor | M4 | Klára vypomáhá na dětském táboře a před nástupem zmizela oddílová vlajka. Bomba je táborník. | Tábořiště, Kuchyně, Potok, Les | Šifra v popisech míst, hádanka s pořadím |
+| 4 · Pouť na návsi | M5 | Vojta chce Kláře vystřelit růži, kolotoč stojí a Ríša má vlastní plán. | Náves, Střelnice, Kolotoč, Kašna | Řetěz směn mezi stánky |
+| 5 · Rybářské závody | M5 | Paní Šupinová závodí o pohár a někdo jí schoval návnadu. Kdo to byl? | Hráz, Ostrůvek, Loděnice, Molo | Detektivní výslech: volby odemykané předchozími odpověďmi |
+| 6 · Poslední prázdninová sobota | M6 | Poslední promítání léta ohrožuje bouřka. Pomůže každý, komu Vojta za léto pomohl. | Letní kino, Náves, Koupaliště v dešti | Finále se skládá z dílčích úkolů všech postav |
+
+Pro každou kapitolu platí: 3–5 scén, 12–20 kroků řešení, nejméně jedna kombinace předmětů, nejméně jedna lest v rozhovoru, nejméně jedna výměna a postava pro rekapitulaci.
+
+---
+
+## 11. Implementační návod: úpravy `story.ts`
+
+Engine je řízený daty. Nová obsahová věc je téměř vždy jen záznam ve `story.ts` a rozšíření typů v `types.ts`.
+
+### Přidat předmět
+1. Do `ItemId` v `src/game/types.ts` přidat id (bez diakritiky, malými písmeny).
+2. Do `ITEMS` ve `story.ts` přidat `{ id, name, look }`.
+3. Ikonu `item_<id>` dodat přes pipeline `tools/assets` (`generate.sh`, pak `sprites.py`, který zapíše `assets/sprites/item_<id>.png` a sám přegeneruje `spriteSources.ts` a `spriteSizes.ts`; ty se ručně neupravují). Test vykreslování hlídá, že každý předmět má obrázek.
+4. Předmět musí někde vzniknout příkazem `{ give: '<id>' }` a někde se uplatnit (pravidlo s `item`, kombinace nebo volba s `has`).
+
+### Přidat místo (hotspot)
+1. Do pole `hotspots` scény přidat objekt: `id` (jedinečné ve scéně), `name` (popisek), `rect` (klikací obdélník ve světě 1280 × 720, aspoň 21 × 21), `at` (kam Vojta dojde, musí ležet v pochozí ploše `walk`), `facing` (1 doprava, -1 doleva).
+2. Volitelně `when` (kdy je místo vidět), `speaker` (postava pro rozhovor), `actor` (obrázek nebo loutka postavy), `prop` (rekvizita na zemi).
+3. `rules`: seznam pravidel `{ verb: 'look' | 'use', item?, when?, then }`. Engine vezme **první** pravidlo, kde sedí sloveso, přesně sedí předmět (pravidlo bez `item` platí jen pro použití bez předmětu) a platí `when`. Proto pravidla s užší podmínkou píšeme dřív.
+4. Když místo nemá pravidlo `use` bez předmětu a má `speaker` s rozhovorem, ťuk na něj rozhovor otevře sám.
+
+### Příkazy v `then`
+`{ say: mluvčí, text }` replika · `{ give }` / `{ take }` předmět · `{ set }` příznak · `{ dialog }` otevři rozhovor · `{ endDialog: true }` zavři rozhovor · `{ go, at, facing }` přesun do scény · `{ pose, time }` póza Vojty (`pick`, `reach`, `dive`, `cheer`, `give`) · `{ end: true }` konec hry. Příkazy se provádějí ve frontě postupně; replika čeká na dočtení, póza na svůj čas.
+
+### Přidat příznak
+Do `FlagId` v `types.ts`. Název popisuje, co se stalo (`risa_odesel`, `klic_nalezen`). Příznaky `hovor:<rozhovor>.<volba>` vytváří engine sám pro volby `once`.
+
+### Přidat rozhovor
+1. Do `DialogId` a `SpeakerId` přidat id, do `SPEAKER_NAMES` jméno do pruhu.
+2. Do `DIALOGS` přidat `{ id, greeting, options }`. Volba: `{ id, text, when?, once?, then }`. Rozloučení „Tak zatím.“ nepsat, přidá se samo.
+3. Místu postavy nastavit `speaker: '<id>'`.
+
+### Přidat scénu
+1. Do `SceneId` přidat id, do `SCENES` záznam: `name`, `walk` (pochozí mnohoúhelníky; cesta se hledá A* po mřížce uvnitř nich), `depth` (zmenšení postavy podle y: `y1, s1, y2, s2`), `start`, `unlock` (podmínka zpřístupnění), `decor`, `hotspots`.
+2. Přidat id do `SCENE_ORDER` (pořadí na mapě).
+3. Pozadí 1280 × 720 do `assets/backgrounds/<id>.jpg` a záznam v `BACKGROUNDS` v `src/render/World.tsx`.
+
+### Ověřit
+1. Upravit `WALKTHROUGH` v `tests/helpers.ts`.
+2. `npm run check` (typy, lint, testy). Testy ověří: dohratelnost z každého stavu (BFS), průchod řešením logikou i ťukáním, že každý předmět jde získat a použít, že místa jsou dosažitelná a mají jedinečná id, a že každá postava a předmět má obrázek.
+3. `npm run docs` přegeneruje GDD a výtah této bible.
+
+---
+
+## 12. Příloha: všechny texty kapitoly 1
+
+Výpis je vygenerovaný ze `src/game/story.ts`. Hranaté závorky jsou příkazy enginu: [+ předmět] Vojta dostane, [- předmět] odevzdá, [`příznak`] nastaví příznak.
+
+### Úvod a závěr
+
+- Úvodní replika: Vojta: „Sobota. Letní kino. Klára. Dneska se to musí povést.“
+- Závěrečný text (pod obrázkem `konec`):
+  - „V osm se rozsvítilo plátno a pan Cvak promítal jako nikdy předtím.“
+  - „Klára seděla ve druhé řadě zleva, na kraji. Vedle Vojty.“
+  - „Straka na bříze v kempu si leštila alobal a byla taky spokojená.“
+
+### Předměty (popis při prohlédnutí)
+
+| Id | Název | Popis |
 |---|---|---|
-| Brigáda | Letní výdělek studenta | Celá hra |
-| Směna | Jedno odpoledne práce | 150 s hry, hodiny 13:00–18:00 |
-| Dýško | Spropitné | Kč za donášku |
-| Kasička | Kam jdou dýška | Ukazatel Kč proti cíli |
-| Šňůra | Donášky v řadě bez chyby | Bonus až +3 Kč |
-| Tác | Na čem se nosí | Nejvýš 2 kusy |
-| Nanuk | Zmrzlina na dřívku | Rychle taje, hodně chladí |
-| Langoš | Smažená placka | Dlouho se dělá, netaje |
-| Horko | Jak moc je Vojtovi teplo | Ukazatel 0–100 |
-| Svěží / Rozehřátý / Rozpálený / Úpal! | Pásma Horka | Rychlost a tání |
-| Úpal | Přehřátí | Konec směny po 4 s na stovce |
-| Padák | Vyhazov z brigády | Konec směny po 3 stížnostech |
-| Bomba | Skok do vody s pokrčenýma nohama; přezdívka kluka | Cáknutí a louže |
-| Markýza | Plátěná stříška | Stín u kiosku |
-| Polední klid | Doba, kdy má být ticho | Zóny klidu v kempu |
-| Nástup | Seřazení tábora na povel | Všichni stojí 3 s |
-| Bojovka | Táborová hra v terénu | Směna 3 na táboře |
-| Várnice | Velká nádoba na čaj | Zdroj zboží na táboře |
-| Šlapadlo | Plavidlo na šlapání | Vozidlo v kapitole 4 |
-| Řetízkáč | Řetízkový kolotoč | Atrakce na pouti |
-| Kotouč | Cívka s filmem | Části finální směny |
-| Padla | Konec pracovní doby | Poslední slovo paní Vlasty |
+| `bryle` | potápěčské brýle | „Bombovy brýle. Voní chlórem a dětskou sebedůvěrou.“ |
+| `mince` | desetikoruna | „Deset korun z bazénu. Mokré peníze jsou pořád peníze.“ |
+| `nanuk` | nanuk | „Malinový nanuk. Musím si pospíšit, než z něj bude polévka.“ |
+| `alobal` | alobal | „Mastný alobal od langoše. Leskne se jak Ríšovo ego.“ |
+| `snura` | šňůra na prádlo | „Dva metry šňůry. Pár plavek si teď bude muset schnout na plotě.“ |
+| `magnet` | magnet | „Červený podkovový magnet z lednice. Drží jak klíště.“ |
+| `udice` | magnet na šňůře | „Rybářský prut pro chudé. Kapra nechytím, ale železo ano.“ |
+| `civka` | cívka s filmem | „Cívka s filmem. Doufám, že je to romantika a ne dokument o hlemýždích.“ |
+| `klic` | klíč od kabiny | „Starý železný klíč. Je na něm kus leknínu.“ |
 
----
+### Kombinace
 
-## 12. Hranice humoru a kontrolní seznam
+- magnet + šňůra na prádlo: [- magnet] [- šňůra na prádlo] [+ magnet na šňůře] Vojta: „Magnet na šňůře. Inženýr by se smál, ale já mám prázdniny.“
 
-### Hranice (neporušitelné)
+### Místa: Koupaliště U Tří vrb (`koupaliste`)
 
-1. Žádné skutečné značky, výrobky, podniky, obce, osoby ani celebrity. Vše je vymyšlené a má to být zřejmé.
-2. Nic se nepřebírá z existujících filmů, seriálů a knih: žádné dialogy, postavy, jména, scény ani poznatelné parafráze.
-3. Terčem jsou situace a role. Ne tělo, váha, věk, vzhled, původ, národnost, víra, pohlaví, orientace ani postižení.
-4. Žádný alkohol, cigarety ani jiné látky, ani jako kulisa. Na pouti, v kempu ani v kině se neprodává nic, co by se nedalo podat dítěti.
-5. Žádná vulgarita a žádné dvojsmysly. Nejsilnější slovo ve hře je „au“.
-6. První láska je nevinná: pohled, vzkaz, limonáda, místo vedle sebe. Žádné líbání na obrazovce, žádné narážky, žádné komentáře k tělu.
-7. Nikdo se neztrapňuje kvůli vzhledu. Pan Opálený je vtipný tím, že usnul. Děda Kruh tím, že nikam nespěchá.
-8. Úpal, uklouznutí a pád jsou kreslený vtip: hvězdičky, kapky, mokrý ručník. Žádné zranění, žádná sanitka.
-9. Děti (Bomba, oddíly) nejsou nikdy v nebezpečí a nikdy nejsou terčem posměchu dospělých.
-10. Autority (plavčík, správce, vedoucí, uvaděčka) jsou komické v rámci role, ale mají pravdu. Hra neučí, že pravidla jsou hloupá.
-11. Ríša může frajeřit, ne šikanovat. Nikdo nikoho neponižuje.
-12. Prohra nikdy nevyčítá a nezesměšňuje hráče. Následek je vždy drobný a vratný.
+**Paní Vlasta** (`vlasta`)
 
-### KONTROLNÍ SEZNAM HUMORU
+- Prohlédnout: Vojta: „Paní Vlasta. Vládne kiosku, nanukům a celé jižní polovině koupaliště.“
+- Použít desetikoruna na místo: [rozhovor vlasta]
+- Použít (oslovit): otevře rozhovor `vlasta`
 
-Projít u každé nové hlášky, scény, názvu i animace.
+**Klára** (`klara`)
 
-- [ ] Vejde se do limitu svého formátu (kap. 10)?
-- [ ] Je vtipná situací, ne tím, kdo jak vypadá?
-- [ ] Zasmálo by se jí sedmileté dítě i jeho babička, každý něčemu jinému?
-- [ ] Neobsahuje skutečnou značku, obec, osobu ani výrobek?
-- [ ] Nepřipomíná konkrétní repliku, postavu nebo scénu z existujícího díla?
-- [ ] Neobsahuje alkohol, vulgaritu ani dvojsmysl?
-- [ ] Mluví postava svým hlasem? (Vojta suše o sobě, Vlasta věcně, Píšťala rozkazem, Klára krátce a pohotově, Ríša radou, Květa zdrobnělinou, Děda přirovnáním.)
-- [ ] Je laskavá i k tomu, komu se směje?
-- [ ] Kdyby ji někdo řekl mně na koupališti, zasmál bych se taky?
-- [ ] Nevyčítá hráči prohru?
-- [ ] Má při opakování aspoň 3 další varianty?
-- [ ] Nezakrývá během akce bublinu s objednávkou ani tác?
-- [ ] Funguje bez zvuku a bez znalosti předchozích kapitol?
+- Prohlédnout: Vojta: „Klára. Čte knížku a vypadá, že ví něco, co já ne. Asi všechno.“
+- Použít (oslovit): otevře rozhovor `klara`
 
-### Pravidla dialogu a tempa
+**Bomba** (`bomba`)
 
-- Krátké věty. Během směny jen bubliny, žádné rozhovory.
-- Každá hláška má pobavit, napovědět, nebo posunout příběh. Ideálně dvě z toho.
-- Scény mají nejvýš 6 replik a dají se přeskočit.
-- Postavy mají vlastní rytmus: paní Vlasta odpovídá jednou větou, pan Píšťala jedním rozkazem, Klára jednou větou a jedním dovětkem, Vojta začne větu dvakrát.
-- Po důležité replice Kláry nechat 2 s ticha. Vojta ho potřebuje taky.
-- Opakovaný vtip se smí vrátit nejvýš třikrát za hru a potřetí musí dopadnout jinak (knížka, „No. Šlo to.“, „Neběhat…“).
+- Prohlédnout: Vojta: „Bomba. Osmiletý expert na skoky do vody a na nervy plavčíka.“
+- Použít (oslovit): otevře rozhovor `bomba`
 
----
+**Ríša** (`risa`) – viditelné, když: bez `risa_odesel`
 
-## 13. Rytmus příběhu ve hře
+- Prohlédnout: Vojta: „Ríša. Zrcadlovky, langoš a sebevědomí na tři koupaliště.“
+- Použít (oslovit): otevře rozhovor `risa`
 
-Rytmus jedné směny a jedné kapitoly:
+**Alobal** (`alobal`) – viditelné, když: příznak `risa_odesel`; bez `alobal_vzat`
 
-| Krok | Kde | Formát | Délka |
-|---|---|---|---|
-| Háček | Konec předchozí kapitoly | Hlášení rozhlasu + 1 replika | 10 s |
-| Zadání | Před směnou | Hlášení rozhlasu, úkol směny | 5 s |
-| Příchod | Prvních 10 s směny | Hláška strážce pravidel nebo kioskářky | 1 bublina |
-| Směna | 150 s | Bubliny, nejvýš 1 naráz, pauza 4 s | průběžně |
-| Srdíčko | Perfektní donáška Kláře | Replika Kláry | 1 bublina |
-| Výsledek | Po směně | Výsledková hláška + čísla | do 10 s |
-| Večer | Po výsledku | Vzkaz od Kláry nebo pohlednice, nákup | volitelné |
-| Scéna | Po dosažení 3, 8, 13 srdíček v lokaci | Nejvýš 6 replik | do 30 s |
-| Finále lokace | Směna 5 | Háček k další kapitole | 15 s |
+- Prohlédnout: Vojta: „Ríša nechal na trávě alobal od langoše. Leskne se.“
+- Použít: [póza pick] [+ alobal] [`alobal_vzat`] Vojta: „Pořádek na koupališti. A lesklá věc do kapsy.“
 
-Rytmus celého léta:
+**Plavčík** (`plavcik`)
 
-| Kapitola | Nálada | Kde je sobota |
+- Prohlédnout: Vojta: „Plavčík. Píšťalku má i ve spánku. Možná se s ní narodil.“
+- Použít (oslovit): otevře rozhovor `plavcik`
+
+**Děda Kruh** (`deda`)
+
+- Prohlédnout: Vojta: „Děda v nafukovacím kruhu. Pluje tu od června, prý kvůli klidu.“
+- Použít (oslovit): otevře rozhovor `deda`
+
+**Bazén** (`bazen`)
+
+- Prohlédnout (bez `mince_nalezena`): Vojta: „Voda je průzračná. Na dně se něco blýská, ale bez brýlí to neuvidím.“
+- Prohlédnout: Vojta: „Bazén. Teď už jen voda, děda a obyčejné dno.“
+- Použít potápěčské brýle na místo (bez `mince_nalezena`): Plavčík: „Před koupáním sprcha!“ Vojta: „Jenom na skok!“ [póza dive] [+ desetikoruna] [`mince_nalezena`] Vojta: „Desetikoruna! Dno bazénu je nejlepší banka v okrese.“
+- Použít potápěčské brýle na místo: Vojta: „Dno už jsem vybral. Víc tam není, jen ztracená gumička.“
+- Použít: Vojta: „Teď ne. Mám důležitější věci než se koupat. Skoro.“
+
+**Převlékací kabinky** (`kabinky`)
+
+- Prohlédnout (bez `snura_vzata`): Vojta: „Kabinky. Mezi nimi je natažená šňůra na prádlo a na ní schnou cizí plavky.“
+- Prohlédnout: Vojta: „Kabinky. Plavky teď schnou na plotě. Nikdo nic neviděl.“
+- Použít (bez `snura_vzata`): [póza reach] [+ šňůra na prádlo] [`snura_vzata`] Vojta: „Plavky na plot, šňůra do kapsy. Půjčuju si ji. Na neurčito.“
+- Použít: Vojta: „Převlékat se nebudu. Jsem v pracovním.“
+
+**Ceník** (`kiosk`)
+
+- Prohlédnout: Vojta: „Nanuk osm, limonáda šest, langoš jedenáct. Úsměv paní Vlasty nemá cenu. Doslova.“
+
+
+### Místa: Letní kino (`kino`)
+
+**Pan Cvak** (`cvak`)
+
+- Prohlédnout: Vojta: „Pan Cvak, promítač. Vypadá jako člověk, kterému ukradli film. Protože jo.“
+- Použít cívka s filmem na místo: [rozhovor cvak]
+- Použít klíč od kabiny na místo: [rozhovor cvak]
+- Použít (oslovit): otevře rozhovor `cvak`
+
+**Promítací kabina** (`kabina`)
+
+- Prohlédnout (bez `kabina_odemcena`): Vojta: „Promítací kabina. Zamčená. Uvnitř spí promítačka a čeká na film.“
+- Prohlédnout: Vojta: „Kabina je odemčená. Voní tam prach, olej a trochu dobrodružství.“
+- Použít klíč od kabiny na místo (bez `kabina_odemcena`): [póza reach] [- klíč od kabiny] [`kabina_odemcena`] Vojta: „Cvak! Odemčeno. Klíč nechám v zámku, ať ho pan Cvak zase někam neutopí.“
+- Použít (bez `kabina_odemcena`): Vojta: „Zamčeno. Klíč má pan Cvak. Teda měl.“
+- Použít cívka s filmem na místo: Vojta: „Film zakládá promítač. Já bych pustil titulky pozpátku.“
+- Použít: Vojta: „Dovnitř nepolezu. Tohle je svatyně pana Cvaka.“
+
+**Plátno** (`platno`)
+
+- Prohlédnout: Vojta: „Plátno. Zatím ukazuje jen západ slunce. Hezký, ale bez děje.“
+- Použít: Vojta: „Na plátno se nesahá. To ví každý, kdo někdy dostal od promítače.“
+
+**Lavičky** (`lavicky`)
+
+- Prohlédnout: Vojta: „Lavičky. Druhá řada zleva, kraj. Tam si sedneme s Klárou. Pokud bude film.“
+- Použít: Vojta: „Sednout si můžu, až bude co sledovat.“
+
+**Pokladna** (`pokladna`)
+
+- Prohlédnout: Vojta: „Pokladna. Cedulka: Dnes promítáme. Pod ní tužkou: snad.“
+
+
+### Místa: Kemp Borůvka (`kemp`)
+
+**Správce Lojza** (`lojza`)
+
+- Prohlédnout: Vojta: „Správce Lojza. Rudý vous, ponožky do půl lýtek a kemp pevně v rukou.“
+- Použít nanuk na místo: [rozhovor lojza]
+- Použít (oslovit): otevře rozhovor `lojza`
+
+**Straka na hnízdě** (`straka`) – viditelné, když: bez `straka_vymenila`
+
+- Prohlédnout: Vojta: „Straka na hnízdě. A v hnízdě se leskne cívka s filmem!“
+- Použít alobal na místo: Vojta: „Hej, ty zlodějko! Lesklé za lesklé?“ [póza reach] [- alobal] Straka: „Krrrák!“ [`straka_vymenila`] Vojta: „Vzala si alobal a cívku shodila dolů. Obchod jako na burze.“
+- Použít desetikoruna na místo: Vojta: „Desetikorunu jí nedám. Ta mi ještě bude chybět.“
+- Použít: Vojta: „Je moc vysoko. A straky klovou. Hlavně do brigádníků.“
+
+**Cívka s filmem** (`civka`) – viditelné, když: příznak `straka_vymenila`; bez `civka_vzata`
+
+- Prohlédnout: Vojta: „Cívka s filmem. Spadla do trávy a nerozmotala se. Zázrak.“
+- Použít: [póza pick] [+ cívka s filmem] [`civka_vzata`] Vojta: „Mám film! Pan Cvak bude plakat štěstím.“
+
+**Bříza** (`briza`)
+
+- Prohlédnout: Vojta: „Bříza. Kmen hladký jak klouzačka. Nahoru se nedostanu.“
+- Použít: Vojta: „Na stromy jsem lezl naposledy ve školce. Skončilo to sádrou.“
+
+**Karavan** (`karavan`)
+
+- Prohlédnout: Vojta: „Karavan pana správce. Na dveřích visí cedule: Kancelář. Klepat. Neklepat.“
+- Použít: Vojta: „Dovnitř nemůžu, je to kancelář. A taky ložnice. A kuchyň.“
+
+**Stany** (`stany`)
+
+- Prohlédnout: Vojta: „Stany. Z oranžového je slyšet chrápání, z modrého kytara. Obojí falešně.“
+
+**Ohniště** (`ohniste`)
+
+- Prohlédnout: Vojta: „Vyhaslé ohniště. Večer se tu budou opékat buřty a zpívat písničky se třemi akordy.“
+
+**Rozcestník** (`rozcestnik`)
+
+- Prohlédnout: Vojta: „Rozcestník: Koupaliště, Rybník, Kino. Šipky ukazují všude a nikam.“
+
+
+### Místa: Rybník Žabák (`rybnik`)
+
+**Paní Šupinová** (`supina`)
+
+- Prohlédnout: Vojta: „Paní Šupinová. Rybaří tu prý od doby, kdy byl rybník ještě louže.“
+- Použít (oslovit): otevře rozhovor `supina`
+
+**Konec mola** (`molo`)
+
+- Prohlédnout: Vojta: „Konec mola. Odsud se nejlíp chytají ryby, slunce a ztracené věci.“
+- Použít magnet na šňůře na místo (příznak `supina_poradila`; bez `klic_nalezen`): [póza reach] Vojta: „Magnet dolů... chvilku počkat... cink!“ [+ klíč od kabiny] [`klic_nalezen`] Vojta: „Klíč od kabiny! A k tomu půl leknínu zdarma.“
+- Použít magnet na šňůře na místo (bez `supina_poradila`): Vojta: „Rybník je velký a já mám jen dva metry šňůry. Kdybych aspoň věděl, kde hledat.“
+- Použít magnet na místo: Vojta: „Hodit tam samotný magnet? Pak bude ležet na dně vedle klíče. Potřebuju k němu provázek.“
+- Použít: Vojta: „Molo vrže. Já taky, když se dlouho neprotáhnu.“
+
+**Loďky** (`lodky`)
+
+- Prohlédnout: Vojta: „Půjčovna loděk. Cedule: Hodina 50 Kč. Pod tím: Plavky nutné.“
+- Použít: Vojta: „Na loďku nemám. A pan Cvak už dokázal, že veslování je nebezpečný sport.“
+
+**Loděnice** (`kulna`)
+
+- Prohlédnout: Vojta: „Loděnice na druhém břehu. Tam se chodí pro vesla a na schovávanou.“
+
+**Rybník** (`rybnik`)
+
+- Prohlédnout: Vojta: „Rybník Žabák. Kapři, lekníny a někde na dně klíč pana Cvaka.“
+- Použít magnet na šňůře na místo: Vojta: „Tady je to moc daleko od místa, kde klíč spadl. Musím blíž.“
+- Použít: Vojta: „Koupat se tu nebudu. Tady pijou kachny.“
+
+
+### Rozhovor: Klára (`klara`)
+
+Pozdrav: Klára: „Ahoj, Vojto. Zase stínuješ?“
+
+| Volba | Podmínka | Průběh |
 |---|---|---|
-| 1 Koupaliště | Nadšení | Lístky koupeny, promítání odloženo. |
-| 2 Kemp | Zpomalení | Čeká se na žárovku. |
-| 3 Tábor | Shon | Na sobotu není čas. |
-| 4 Rybník | Klid | Žárovka dorazila, termín je daný. |
-| 5 Pouť | Zmatek | Lístky jsou pryč a zase zpátky. |
-| 6 Kino | Dusno, pak úleva | Sobota je tady. |
+| Půjdeš se mnou v sobotu do letního kina? | bez `cil_kino` | Vojta: „Půjdeš se mnou v sobotu do letního kina?“ Klára: „Ráda. Jenže prý se nebude hrát. Pan Cvak něco ztratil.“ Vojta: „Tak to zařídím. Hned.“ Klára: „Hned? Ty? Tak to jsem zvědavá.“ [`cil_kino`] |
+| Co čteš? | jen jednou | Vojta: „Co čteš?“ Klára: „Román o klukovi, co pořád něco slibuje.“ Vojta: „A dodrží to?“ Klára: „Ještě jsem nedočetla.“ |
+| Už vím, co se v kině stalo. | příznak `cvak_mluvil`; bez `film_predan` | Vojta: „Straka ukradla film a klíč od kabiny je v rybníce.“ Klára: „To zní jako film samo o sobě.“ |
+| Tak zatím. | vždy (přidává engine) | Vojta: „Tak zatím.“ [konec rozhovoru] |
 
----
+### Rozhovor: Paní Vlasta (`vlasta`)
 
-## 14. Implementační plán příběhu
+Pozdrav: Paní Vlasta: „Co to bude? Rychle, roztaje mi i pult.“
 
-Navazuje na milníky GDD (kap. 17).
+| Volba | Podmínka | Průběh |
+|---|---|---|
+| Jeden nanuk, prosím. | má: desetikoruna | Vojta: „Jeden nanuk, prosím. Tady je deset.“ Paní Vlasta: „Mokrá desetikoruna? Odkud... vlastně to vědět nechci.“ [- desetikoruna] [+ nanuk] [`nanuk_koupen`] Paní Vlasta: „Dvě koruny ti dlužím. Do konce prázdnin.“ |
+| Nedala byste mi nanuk zadarmo? | nemá: desetikoruna; bez `nanuk_koupen` | Vojta: „Nedala byste mi nanuk zadarmo? Jsem tu přece brigádník.“ Paní Vlasta: „Brigádník dostane zadarmo radu: nanuk je za osm.“ |
+| Neviděla jste tu něco lesklého? | jen jednou | Vojta: „Neviděla jste tu něco lesklého?“ Paní Vlasta: „Lesklý je tu akorát alobal od langoše, co si odnesl Ríša. A jeho čelo.“ |
+| Tak zatím. | vždy (přidává engine) | Vojta: „Tak zatím.“ [konec rozhovoru] |
 
-| Milník | Příběhový rozsah |
-|---|---|
-| M1 – Vertikální řez (hotovo) | Hlášky `LINES` a `RESULT_LINES` v `constants.ts`: Vojta, plavčík, kioskářka, hosté, tři repliky Kláry, Ríša, čtyři banky výsledků. |
-| M2 – Obsah koupaliště | Prolog, tutoriál paní Vlasty, pět směn kapitoly 1, hlášení rozhlasu, rozšíření bank na plný rozsah kap. 9, úkoly směn. |
-| M3 – Meta a mapa léta | Scény s Klárou kapitoly 1, vzkazy, pohlednice Šimonovi, album, háček ke kempu. |
-| M4 – Lokace 2–3 | Kapitoly 2 a 3: pan Kolík, Toník, Plachtovi, Bobr, paní Vařečková, oddíly; scény, hlášky, úkoly. |
-| M5 – Lokace 4–6 a finále | Kapitoly 4–6: kapitán Bidlo, pan Splávek, labuť Generál, pan Cukrkandl, pan Cívka, paní Baterková; zápletka se zástěrou, finále, tři epilogy, Léto+. |
-| M6 – Vydání | Revize všech textů podle kap. 12, kontrola limitů skriptem, varianty opakovaných hlášek, lokalizace. |
+### Rozhovor: Bomba (`bomba`)
 
-Texty mají být data, ne řetězce v komponentách. Návrh: banky hlášek zůstanou v modulu enginu (dnes `LINES` v `constants.ts`), postavy, scény, vzkazy a pohlednice dostanou vlastní datové soubory s klíčem lokace. Každý text má formát z kap. 10, aby šel limit délky kontrolovat testem.
+Pozdrav: Bomba: „Viděls tu poslední? Ta byla za deset!“
+
+| Volba | Podmínka | Průběh |
+|---|---|---|
+| Půjčíš mi potápěčské brýle? | bez `bomba_hodnoceni` | Vojta: „Půjčíš mi potápěčské brýle?“ Bomba: „Jen když mi pořádně ohodnotíš bombu. Jako v televizi.“ |
+| Tvoje bomba? Tak sedm. | bez `bomba_hodnoceni`; jen jednou | Vojta: „Tvoje bomba? Tak sedm.“ Bomba: „Sedm?! Sedm dávají babičkám, co skočí po nohách!“ |
+| Za deset. Hasiči volali, jestli neprotekla hráz. | bez `bomba_hodnoceni` | Vojta: „Za deset. Hasiči volali, jestli neprotekla hráz.“ Bomba: „Konečně odborník! Na, půjč si brýle. Vrátíš je, až budeš slavnej.“ [+ potápěčské brýle] [`bomba_hodnoceni`] |
+| Díky za brýle. | příznak `bomba_hodnoceni` | Vojta: „Díky za brýle.“ Bomba: „V pohodě. Teď se dívej, tohle bude za jedenáct!“ |
+| Tak zatím. | vždy (přidává engine) | Vojta: „Tak zatím.“ [konec rozhovoru] |
+
+### Rozhovor: Ríša (`risa`)
+
+Pozdrav: Ríša: „Čau, brigádníku. Stínuješ mi.“
+
+| Volba | Podmínka | Průběh |
+|---|---|---|
+| Co to máš? | jen jednou | Vojta: „Co to máš?“ Ríša: „Langoš. Tobě nedám. Tobě nedám ani alobal.“ |
+| Klára se na tebe dívá. | jen jednou | Vojta: „Klára se na tebe dívá.“ Ríša: „Já vím. Všichni se dívají. Je to únavný.“ |
+| Plavčík říkal, že se na dece nesmí jíst. | vždy | Vojta: „Plavčík říkal, že se na dece nesmí jíst. Prý už jde i s píšťalkou.“ Ríša: „Cože? Tak to jdu sníst do kabinky. Tam mi nikdo nic nezakáže.“ [`risa_odesel`] [konec rozhovoru] Vojta: „A alobal nechal na trávě. Nepořádník.“ |
+| Tak zatím. | vždy (přidává engine) | Vojta: „Tak zatím.“ [konec rozhovoru] |
+
+### Rozhovor: Plavčík (`plavcik`)
+
+Pozdrav: Plavčík: „Neběhat!“
+
+| Volba | Podmínka | Průběh |
+|---|---|---|
+| Vždyť stojím. | jen jednou | Vojta: „Vždyť stojím.“ Plavčík: „Preventivně.“ |
+| Jak se vlastně jmenujete? | jen jednou | Vojta: „Jak se vlastně jmenujete?“ Plavčík: „Plavčík. Jméno jsem si nechal doma, ať se nenamočí.“ |
+| Smí se jíst na dece? | jen jednou | Vojta: „Smí se jíst na dece?“ Plavčík: „Na dece smí všechno. Kromě běhání. Nikdo nesmí běhat.“ |
+| Tak zatím. | vždy (přidává engine) | Vojta: „Tak zatím.“ [konec rozhovoru] |
+
+### Rozhovor: Děda Kruh (`deda`)
+
+Pozdrav: Děda Kruh: „Mladej, nevlnit. Mám tu rozdělanou siestu.“
+
+| Volba | Podmínka | Průběh |
+|---|---|---|
+| Neviděl jste na dně něco zajímavého? | jen jednou | Vojta: „Neviděl jste na dně něco zajímavého?“ Děda Kruh: „Desetikorunu. Leží tam od úterka. Bez brýlí ji ale nenajdeš, voda láme světlo i nervy.“ |
+| Jak dlouho už tu plujete? | jen jednou | Vojta: „Jak dlouho už tu plujete?“ Děda Kruh: „Od června. Babička myslí, že jsem na rybách.“ |
+| Tak zatím. | vždy (přidává engine) | Vojta: „Tak zatím.“ [konec rozhovoru] |
+
+### Rozhovor: Správce Lojza (`lojza`)
+
+Pozdrav: Správce Lojza: „Kemp Borůvka, správce Lojza. Ticho po desáté, oheň jen v ohništi a stany se nekrmí.“
+
+| Volba | Podmínka | Průběh |
+|---|---|---|
+| Je vám horko? | bez `magnet_dostal` | Vojta: „Je vám horko?“ Správce Lojza: „Horko? Peču se tu jak buchta na plechu. Dal bych cokoliv za něco studenýho.“ |
+| Dejte si nanuk. | má: nanuk | Vojta: „Dejte si nanuk. Malinový.“ [- nanuk] Správce Lojza: „Zachránils mi život. Co za to? Na, magnet z lednice. Drží na něm jen účtenky a ty vidět nechci.“ [+ magnet] [`magnet_dostal`] |
+| Co je to za straku na bříze? | jen jednou | Vojta: „Co je to za straku na bříze?“ Správce Lojza: „Zlodějka. Krade všechno, co se blýská. Lžičky, klíčky, dokonce i lesklé papírky od svačin.“ |
+| Nevíte, kdo ukradl film z kina? | jen jednou | Vojta: „Nevíte, kdo ukradl film z kina?“ Správce Lojza: „Ta straka. Viděl jsem ji letět s něčím kulatým. Myslel jsem, že je to pizza.“ |
+| Tak zatím. | vždy (přidává engine) | Vojta: „Tak zatím.“ [konec rozhovoru] |
+
+### Rozhovor: Paní Šupinová (`supina`)
+
+Pozdrav: Paní Šupinová: „Ššš! Plašíš mi kapry.“
+
+| Volba | Podmínka | Průběh |
+|---|---|---|
+| Neviděla jste, kam panu Cvakovi spadl klíč? | vždy | Vojta: „Neviděla jste, kam panu Cvakovi spadl klíč?“ Paní Šupinová: „Ten popleta? Pustil ho z loďky u konce mola. Cinklo to a kapři se smáli.“ [`supina_poradila`] |
+| Berou? | jen jednou | Vojta: „Berou?“ Paní Šupinová: „Berou. Hlavně nervy a svačinu.“ |
+| Nepůjčila byste mi prut? | jen jednou | Vojta: „Nepůjčila byste mi prut?“ Paní Šupinová: „Prut ti nepůjčím ani za zlatý. Ale magnet na provázku dělal můj nebožtík taky. Na šroubky.“ |
+| Tak zatím. | vždy (přidává engine) | Vojta: „Tak zatím.“ [konec rozhovoru] |
+
+### Rozhovor: Pan Cvak (`cvak`)
+
+Pozdrav: Pan Cvak: „Dneska se nehraje, mladej. Katastrofa! Tragédie! Drama!“
+
+| Volba | Podmínka | Průběh |
+|---|---|---|
+| Co se stalo? | bez `cvak_mluvil` | Vojta: „Co se stalo?“ Pan Cvak: „Straka mi z okna kabiny ukradla cívku s filmem! Odletěla ke kempu.“ Pan Cvak: „Honil jsem ji přes rybník na loďce a spadl mi do vody klíč od kabiny.“ Vojta: „Takže potřebujete film a klíč.“ Pan Cvak: „A nervy. Ale ty si seženu sám.“ [`cvak_mluvil`] |
+| Mám váš klíč! | má: klíč od kabiny | Vojta: „Mám váš klíč!“ [- klíč od kabiny] Pan Cvak: „Ty jsi poklad! Hned odemknu.“ [`kabina_odemcena`] |
+| Mám vaši cívku s filmem! | má: cívka s filmem | Vojta: „Mám vaši cívku s filmem!“ [- cívka s filmem] Pan Cvak: „Můj film! Ani škrábnutí! Ta straka má aspoň vkus.“ [`film_predan`] |
+| Takže se dneska hraje? | příznak `film_predan` a `kabina_odemcena` | Vojta: „Takže se dneska hraje?“ Pan Cvak: „Hraje! V osm. A ty máš dva lístky zdarma, zachránce.“ Vojta: „Dva? To se šikne.“ [póza cheer] [`konec`] [konec rozhovoru] [závěr hry] |
+| Zatím hledám. | nemá: cívka s filmem ani klíč od kabiny; příznak `cvak_mluvil` | Vojta: „Zatím hledám.“ Pan Cvak: „Straka u kempu, klíč v rybníce. Pospěš, slunce zapadá!“ |
+| Tak zatím. | vždy (přidává engine) | Vojta: „Tak zatím.“ [konec rozhovoru] |

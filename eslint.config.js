@@ -7,7 +7,7 @@ module.exports = defineConfig([
     ignores: ['dist/*', '.playwright-mcp/*'],
   },
   {
-    files: ['src/GameScreen.tsx', 'src/hooks/**/*.ts', 'src/ui/Joystick.tsx', 'src/render3d/Stage3DView.web.tsx'],
+    files: ['src/GameScreen.tsx', 'src/hooks/**/*.ts', 'src/ui/TapLayer.web.tsx'],
     rules: {
       'react-hooks/refs': 'off',
       'react-hooks/immutability': 'off',
