@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/vlasta.png"
+  ],
+  "usage": {
+    "input_tokens": 499,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 176
+    },
+    "output_tokens": 1390,
+    "output_tokens_details": {
+      "image_tokens": 1056,
+      "text_tokens": 334
+    },
+    "total_tokens": 1889
+  }
+}

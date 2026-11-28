@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/klara.png"
+  ],
+  "usage": {
+    "input_tokens": 501,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 178
+    },
+    "output_tokens": 1930,
+    "output_tokens_details": {
+      "image_tokens": 1568,
+      "text_tokens": 362
+    },
+    "total_tokens": 2431
+  }
+}

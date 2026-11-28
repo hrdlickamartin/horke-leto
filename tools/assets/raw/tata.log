@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/tata.png"
+  ],
+  "usage": {
+    "input_tokens": 498,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 175
+    },
+    "output_tokens": 1916,
+    "output_tokens_details": {
+      "image_tokens": 1568,
+      "text_tokens": 348
+    },
+    "total_tokens": 2414
+  }
+}

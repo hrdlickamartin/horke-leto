@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/vojta_parts.png"
+  ],
+  "usage": {
+    "input_tokens": 608,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 285
+    },
+    "output_tokens": 1945,
+    "output_tokens_details": {
+      "image_tokens": 1568,
+      "text_tokens": 377
+    },
+    "total_tokens": 2553
+  }
+}

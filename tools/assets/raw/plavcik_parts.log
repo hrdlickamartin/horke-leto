@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/plavcik_parts.png"
+  ],
+  "usage": {
+    "input_tokens": 637,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 314
+    },
+    "output_tokens": 1977,
+    "output_tokens_details": {
+      "image_tokens": 1568,
+      "text_tokens": 409
+    },
+    "total_tokens": 2614
+  }
+}

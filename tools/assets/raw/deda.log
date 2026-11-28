@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/deda.png"
+  ],
+  "usage": {
+    "input_tokens": 490,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 167
+    },
+    "output_tokens": 1382,
+    "output_tokens_details": {
+      "image_tokens": 1056,
+      "text_tokens": 326
+    },
+    "total_tokens": 1872
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/plavcik_heads.png"
+  ],
+  "usage": {
+    "input_tokens": 577,
+    "input_tokens_details": {
+      "image_tokens": 323,
+      "text_tokens": 254
+    },
+    "output_tokens": 1976,
+    "output_tokens_details": {
+      "image_tokens": 1568,
+      "text_tokens": 408
+    },
+    "total_tokens": 2553
+  }
+}

@@ -1,0 +1,159 @@
+import json
+import os
+from collections import deque
+
+from PIL import Image
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+RAW = os.path.join(ROOT, 'tools', 'assets', 'raw')
+SPRITES = os.path.join(ROOT, 'assets', 'sprites')
+BACKGROUNDS = os.path.join(ROOT, 'assets', 'backgrounds')
+GRID = 4
+ALPHA = 40
+MIN_SHARE = 0.04
+MAX_SIDE = 420
+
+PUPPETS = {
+    'vojta': 0.6,
+    'plavcik': 0.66,
+    'kluk': 0.62,
+}
+HEADS = {
+    'vojta': ['head_neutral', 'head_happy', 'head_hot', 'head_shock'],
+    'plavcik': [None, 'head_whistle', 'head_angry', 'head_neutral'],
+    'kluk': ['head_neutral', 'head_yell', 'head_breath', 'head_laugh'],
+}
+SINGLES = ['klara', 'teta', 'tata', 'risa', 'deda', 'vlasta']
+SHEETS = {
+    'props': ['umbrella', 'tray', 'sign'],
+    'items': ['item_nanuk', 'item_limo', 'item_langos', 'item_melt'],
+}
+
+
+def components(im):
+    w, h = im.size
+    gw, gh = w // GRID, h // GRID
+    alpha = im.getchannel('A').resize((gw, gh), Image.BILINEAR)
+    px = alpha.load()
+    seen = [[False] * gw for _ in range(gh)]
+    found = []
+    for y in range(gh):
+        for x in range(gw):
+            if seen[y][x] or px[x, y] < ALPHA:
+                continue
+            queue = deque([(x, y)])
+            seen[y][x] = True
+            box = [x, y, x, y]
+            size = 0
+            while queue:
+                cx, cy = queue.popleft()
+                size += 1
+                box[0], box[1] = min(box[0], cx), min(box[1], cy)
+                box[2], box[3] = max(box[2], cx), max(box[3], cy)
+                for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1), (cx + 1, cy + 1), (cx - 1, cy - 1), (cx + 1, cy - 1), (cx - 1, cy + 1)):
+                    if 0 <= nx < gw and 0 <= ny < gh and not seen[ny][nx] and px[nx, ny] >= ALPHA:
+                        seen[ny][nx] = True
+                        queue.append((nx, ny))
+            found.append((size, [box[0] * GRID, box[1] * GRID, (box[2] + 1) * GRID, (box[3] + 1) * GRID]))
+    return found
+
+
+def overlap_x(a, b):
+    return min(a[2], b[2]) - max(a[0], b[0])
+
+
+def merge(target, box):
+    target[0], target[1] = min(target[0], box[0]), min(target[1], box[1])
+    target[2], target[3] = max(target[2], box[2]), max(target[3], box[3])
+
+
+def trimmed(im):
+    clean = im.copy()
+    alpha = clean.getchannel('A').point(lambda a: 0 if a < 24 else a)
+    clean.putalpha(alpha)
+    return clean.crop(clean.getbbox())
+
+
+SIZES = {}
+
+
+def save(part, name, max_side=MAX_SIDE):
+    scale = min(1, max_side / max(part.size))
+    if scale < 1:
+        part = part.resize((round(part.width * scale), round(part.height * scale)), Image.LANCZOS)
+    os.makedirs(SPRITES, exist_ok=True)
+    part.save(os.path.join(SPRITES, f'{name}.png'), optimize=True)
+    SIZES[name] = list(part.size)
+    print(f'{name}: {part.size}')
+
+
+def split(path, names, crop_bottom=0):
+    im = Image.open(path).convert('RGBA')
+    found = components(im)
+    biggest = max(size for size, _ in found)
+    main = [box for size, box in found if size >= biggest * MIN_SHARE]
+    small = [box for size, box in found if size < biggest * MIN_SHARE]
+    for box in small:
+        target = max(main, key=lambda m: overlap_x(m, box))
+        if overlap_x(target, box) > 0:
+            merge(target, box)
+    while len(main) > len(names):
+        area = lambda b: (b[2] - b[0]) * (b[3] - b[1])
+        extra = min(main, key=area)
+        main.remove(extra)
+        merge(max(main, key=lambda m: overlap_x(m, extra)), extra)
+    main.sort(key=lambda b: b[0])
+    if len(main) != len(names):
+        raise SystemExit(f'{os.path.basename(path)}: nalezeno {len(main)} dílů, čekáno {len(names)}')
+    parts = []
+    for box in main:
+        part = trimmed(im.crop(box))
+        if crop_bottom:
+            part = trimmed(part.crop((0, 0, part.width, int(part.height * crop_bottom))))
+        parts.append(part)
+    return parts
+
+
+def puppets():
+    for kind, neck in PUPPETS.items():
+        for name, part in zip(['torso', 'arm', 'leg'], split(os.path.join(RAW, f'{kind}_parts.png'), ['torso', 'arm', 'leg'])):
+            save(part, f'{kind}_{name}')
+        names = HEADS[kind]
+        for name, part in zip(names, split(os.path.join(RAW, f'{kind}_heads.png'), names, neck)):
+            if name:
+                save(part, f'{kind}_{name}')
+
+
+def singles():
+    for kind in SINGLES:
+        save(trimmed(Image.open(os.path.join(RAW, f'{kind}.png')).convert('RGBA')), kind, 520)
+    for sheet, names in SHEETS.items():
+        for name, part in zip(names, split(os.path.join(RAW, f'{sheet}.png'), names)):
+            save(part, name, 520 if name == 'umbrella' else 200)
+
+
+def background():
+    im = Image.open(os.path.join(RAW, 'bg_koupaliste.png')).convert('RGB')
+    top = im.height - round(720 * im.width / 1280)
+    world = im.crop((0, top, im.width, im.height)).resize((1280, 720), Image.LANCZOS)
+    os.makedirs(BACKGROUNDS, exist_ok=True)
+    world.save(os.path.join(BACKGROUNDS, 'koupaliste.jpg'), quality=88)
+    print('koupaliste.jpg', world.size)
+
+
+def write_sizes():
+    path = os.path.join(ROOT, 'src', 'render', 'spriteSizes.ts')
+    with open(path, 'w') as f:
+        f.write('export const SPRITE_SIZES = ' + json.dumps(dict(sorted(SIZES.items()))) + ';\n')
+    lines = ["import type { ImageSourcePropType } from 'react-native';", "import type { SpriteName } from './rig';", '', 'export const SPRITES: Record<SpriteName, ImageSourcePropType> = {']
+    lines += [f"  {name}: require('../../assets/sprites/{name}.png')," for name in sorted(SIZES)]
+    lines += ['};', '']
+    with open(os.path.join(ROOT, 'src', 'render', 'spriteSources.ts'), 'w') as f:
+        f.write('\n'.join(lines))
+
+
+if __name__ == '__main__':
+    puppets()
+    singles()
+    background()
+    write_sizes()
