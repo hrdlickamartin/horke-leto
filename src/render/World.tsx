@@ -5,8 +5,7 @@ import { holds } from '../game/logic';
 import { SCENES } from '../game/story';
 import type { ActorArt, GameState, Hotspot, Prop, SceneId } from '../game/types';
 import type { CastMember } from './cast';
-import { Puppet } from './Puppet';
-import type { SpriteName } from './rig';
+import type { SpriteName } from './frames';
 import { SPRITE_SIZES } from './spriteSizes';
 import { SPRITES } from './spriteSources';
 
@@ -81,8 +80,10 @@ export function World({ state, members }: { state: GameState; members: CastMembe
       y: m.y,
       node: (
         <View key={m.key} style={StyleSheet.absoluteFill}>
-          <Shadow x={m.x} y={m.y} width={m.height * 0.42} />
-          <Puppet rigged={m.rigged} x={m.x} y={m.y} facing={m.facing} />
+          <Shadow x={m.x} y={m.y} width={m.height * 0.42 * (1 - Math.min(0.5, m.lift / m.height))} />
+          <View style={[styles.anchor, { left: m.x, top: m.y - m.lift, transform: [{ scaleX: m.facing }] }]}>
+            <Image source={SPRITES[m.frame.sprite]} style={[styles.abs, { left: m.frame.left, top: m.frame.top, width: m.frame.width, height: m.frame.height }]} />
+          </View>
         </View>
       ),
     });
@@ -100,5 +101,6 @@ const styles = StyleSheet.create({
   stage: { width: WORLD_W, height: WORLD_H, overflow: 'hidden', backgroundColor: '#000' },
   background: { position: 'absolute', left: 0, top: 0, width: WORLD_W, height: WORLD_H },
   abs: { position: 'absolute' },
+  anchor: { position: 'absolute', width: 0, height: 0 },
   shadow: { borderRadius: 40, backgroundColor: 'rgba(20, 30, 10, 0.3)' },
 });

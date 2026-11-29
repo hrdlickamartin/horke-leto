@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/vojta_walk.png"
+  ],
+  "usage": {
+    "input_tokens": 910,
+    "input_tokens_details": {
+      "image_tokens": 646,
+      "text_tokens": 264
+    },
+    "output_tokens": 6666,
+    "output_tokens_details": {
+      "image_tokens": 6208,
+      "text_tokens": 458
+    },
+    "total_tokens": 7576
+  }
+}

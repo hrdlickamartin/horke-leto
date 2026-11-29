@@ -1,0 +1,3 @@
+export const FRAME_HEIGHT = 300;
+
+export const FRAME_ANCHORS: Record<string, [number, number]> = {"kluk_laugh": [52.2, 301], "kluk_stand": [49.1, 300], "kluk_yell": [81.6, 300], "plavcik_stand": [57.5, 300], "plavcik_talk": [55.1, 300], "plavcik_whistle": [35.0, 299], "vojta_cheer": [53.2, 333], "vojta_dive": [111.1, 243], "vojta_pick": [53.0, 189], "vojta_reach": [47.8, 306], "vojta_stand": [47.1, 300], "vojta_talk": [40.6, 296], "vojta_walk1": [56.3, 300], "vojta_walk2": [60.9, 298], "vojta_walk3": [54.9, 300], "vojta_walk4": [53.1, 299], "vojta_walk5": [55.0, 300], "vojta_walk6": [55.9, 300]};

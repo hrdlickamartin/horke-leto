@@ -157,7 +157,7 @@ def screen_mock(c, w, h):
 def layers(c, w, h):
     items = [("4 · UI v souřadnicích obrazovky", "repliky, popisky, tlačítka, inventář, volby, mapa", DEEP),
              ("3 · Rekvizity a předměty na zemi", "alobal, cívka, slunečníky, řazené podle hloubky", SEA),
-             ("2 · Postavy", "loutky z dílů a celé obrázky, okénko a hladina", HEAT),
+             ("2 · Postavy", "malované snímky postav, okénko a hladina", HEAT),
              ("1 · Malované pozadí", "jeden obraz 1280 × 720 na scénu", GRASS)]
     bh = (h - 6 * (len(items) - 1)) / len(items)
     for i, (title, sub, fill) in enumerate(items):
@@ -246,7 +246,7 @@ T(["Pilíř", "Co znamená", "Jak ho poznáme ve hře"], [
     ["Nápověda je v příběhu", "Každá hádanka má nápovědu v rozhovoru nebo popisu místa.",
      "Děda Kruh ví o desetikoruně na dně, Šupinová ví, kde spadl klíč, Cvak umí shrnout úkol."],
     ["Malované léto", "Jeden malovaný obraz na scénu, karikaturní postavy, teplé barvy.",
-     "Pozadí 1280 × 720, loutky z dílů, šedý pruh replik se strojopisem."],
+     "Pozadí 1280 × 720, malované snímky postav, šedý pruh replik se strojopisem."],
     ["Laskavý tón", "Hra se směje s postavami. Chyba je trapas, ne trest.",
      "Ríša odejde, ne prohraje. Plavčík jen píská. Žádná smrt ani prohra."],
 ], [0.22, 0.38, 0.40])
@@ -562,18 +562,18 @@ UL([
 ])
 H2("Postavy")
 UL([
-    "<b>2D loutky z dílů:</b> Vojta, plavčík a Bomba se skládají z trupu, ruky, nohy a hlavy. Vojta má čtyři hlavy (neutrální, radost, horko, úlek), plavčík tři, Bomba čtyři. Kotvy kloubů jsou v src/render/rigs.ts.",
+    "<b>Malované snímky:</b> Vojta, plavčík a Bomba jsou celé postavy namalované v několika fázích. Vojta má šest snímků chůze a pózy stání, mluvení, sebrání, natažení, radost a skok; plavčík stání, mluvení a píšťalku; Bomba stání, křik a smích. Snímky jsou zarovnané na chodidla (src/render/frameAnchors.ts).",
     "<b>Celé obrázky:</b> Klára, paní Vlasta, Ríša, Děda Kruh, Lojza, Šupinová, pan Cvak, straka a kulisy (teta, tatínek, slunečník). Paní Vlasta je ořezaná okénkem kiosku, Děda hladinou bazénu.",
     "<b>Předměty</b> mají ikonu item_&lt;id&gt; pro inventář; alobal a cívka leží i ve scéně jako rekvizity.",
     "<b>Řazení:</b> postavy a rekvizity se kreslí podle hloubky (y), postava v okénku vždy vzadu.",
     "<b>Karikatura bez posměchu:</b> nosy, uši a protáhlé končetiny přehání styl u všech stejně; vtip nestojí na vzhledu.",
 ])
-H2("Animace loutek")
-P("Póza je čistá funkce stavu: ze stavu Vojty (stav, čas ve stavu, fáze kroku, mluví / nemluví) se každý snímek "
-  "spočítá cílová póza a plynule se k ní dotahuje. Nejsou klipy ani přechodové stromy.")
+H2("Animace postav")
+P("Snímek je čistá funkce stavu: ze stavu Vojty (stav, čas ve stavu, fáze kroku, mluví / nemluví) se vybere "
+  "malovaný snímek (src/render/frames.ts). Postava se nikdy neskládá z dílů, takže se nemůže rozpadnout.")
 T(["Stav", "Póza", "Kdy"], [
-    ["Stání a mluvení", "Klidné dýchání; při replice gesto rukou a kývání hlavou", "Když loutka mluví"],
-    ["Chůze", "Fáze kroku řídí nohy a protipohyb rukou", "Cesta k místu"],
+    ["Stání a mluvení", "Stojící snímek; při replice se střídá se snímkem s gestem a otevřenou pusou", "Když postava mluví"],
+    ["Chůze", "Šest malovaných fází kroku podle ušlé fáze", "Cesta k místu"],
     ["pick", "Předklon a sebrání ze země", "Alobal, cívka"],
     ["reach", "Natažení ruky", "Šňůra, straka, kabina, molo"],
     ["dive", "Skok do bazénu", "Brýle na bazén"],
@@ -582,10 +582,9 @@ T(["Stav", "Póza", "Kdy"], [
 ], [0.18, 0.44, 0.38])
 H2("Pipeline obrázků")
 T(["Krok", "Nástroj", "Výstup"], [
-    ["Generování", "tools/assets/generate.sh (sady test, cast, kluk, adventure)", "Surové sady dílů, postav, předmětů a pozadí v tools/assets/raw; stylová předloha docs/images"],
-    ["Rozstříhání", "tools/assets/sprites.py", "Díly a hlavy ořezané u krku, výřezy pozadí 1280 × 720, spriteSizes.ts a spriteSources.ts"],
-    ["Kontrola loutek", "tools/assets/rig_preview.py", "Náhled složených loutek v pózách bez prohlížeče"],
-    ["Kontrola ve hře", "tests/render.test.ts", "Každý předmět, postava a rekvizita má obrázek, loutka má hlavy a výšku"],
+    ["Generování", "tools/assets/generate.sh (sady test, cast, kluk, adventure)", "Surové listy snímků postav, postavy, předměty a pozadí v tools/assets/raw; stylová předloha docs/images"],
+    ["Rozstříhání", "tools/assets/sprites.py", "Snímky ve společném měřítku s kotvou na chodidlech, výřezy pozadí 1280 × 720, spriteSizes.ts, spriteSources.ts a frameAnchors.ts"],
+    ["Kontrola ve hře", "tests/render.test.ts", "Každý předmět, postava a rekvizita má obrázek, každý stav postavy má snímek s kotvou"],
 ], [0.18, 0.40, 0.42])
 H2("Paleta")
 d.DRAW(164, swatches(PALETTE, list(PALETTE.keys()), 5))
@@ -651,7 +650,7 @@ UL([
 
 chapter(17)
 T(["Milník", "Obsah", "Hotovo, když"], [
-    ["M1 · Kapitola 1 (hotovo)", "Čtyři scény, 11 postav, 9 předmětů, rozhovory, mapa, autosave, loutky, dotyk, myš a klávesnice, testy včetně BFS. Hratelné na webu.", "Kapitolu jde dohrát na webu i v testu a BFS nenajde slepou uličku."],
+    ["M1 · Kapitola 1 (hotovo)", "Čtyři scény, 11 postav, 9 předmětů, rozhovory, mapa, autosave, animované postavy, dotyk, myš a klávesnice, testy včetně BFS. Hratelné na webu.", "Kapitolu jde dohrát na webu i v testu a BFS nenajde slepou uličku."],
     ["M2 · Zvuk a hudba", "Hudba scén, atmosféra, efekty, nastavení hlasitosti; rozhodnutí o dabingu; volba „replika čeká na ťuk“; mobilní buildy.", "Kapitola 1 zní kompletně a dá se hrát na iOS a Androidu."],
     ["M3 · Kapitola 2 (návrh)", "Noc v kempu: noční varianta scén, baterka a tma, výběr kapitol.", "Kapitola 2 projde BFS a navazuje na kapitolu 1."],
     ["M4 · Kapitola 3 (návrh)", "Tábor: nové scény, šifra, Bomba jako táborník.", "Hráči ji dohrají bez návodu."],
@@ -675,7 +674,7 @@ T(["Riziko", "Dopad", "Opatření"], [
     ["Styl obrázků mezi scénami ujíždí.", "Střední", "Jedna stylová předloha, ruční kontrola, náhledy loutek, společná paleta."],
     ["Podobnost s existujícími díly.", "Střední", "Vlastní postavy, jména, scény a hádanky; žádné reálné značky, osoby ani obce; revize před vydáním."],
     ["Dlouhý stisk na dotyku je neobjevitelný.", "Střední", "Tlačítko Oko, nápověda na úvodní obrazovce."],
-    ["Výkon na slabších telefonech.", "Střední", "Jedno pozadí na scénu, málo dílů na loutku; měření v M2."],
+    ["Výkon na slabších telefonech.", "Střední", "Jedno pozadí na scénu, jeden obrázek na postavu; měření v M2."],
     ["Výchozí hlášky působí obecně.", "Nízký", "Formulace bez skloňování, vlastní pravidla pro lákavé omyly."],
     ["Uložená hra po změně obsahu.", "Nízký", "Verzovaný klíč uložení, ověření uložené scény při načtení."],
     ["Rozsah šesti kapitol.", "Střední", "Kapitoly jako data nad stejným enginem; vydat lze i s méně kapitolami."],

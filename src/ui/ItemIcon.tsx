@@ -1,6 +1,6 @@
 import { Image } from 'react-native';
 import type { ItemId } from '../game/types';
-import type { SpriteName } from '../render/rig';
+import type { SpriteName } from '../render/frames';
 import { SPRITE_SIZES } from '../render/spriteSizes';
 import { SPRITES } from '../render/spriteSources';
 

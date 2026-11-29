@@ -83,7 +83,7 @@ Všechny mluvící postavy jsou v `SPEAKER_NAMES` ve `story.ts`. Jméno v pruhu 
 - **Ukázky.** „Brigádník dostane zadarmo radu: nanuk je za osm.“ · „Dvě koruny ti dlužím. Do konce prázdnin.“
 
 ### Bomba (`bomba`)
-- **Kdo to je.** Osmiletý kluk, expert na skoky do vody. Loutka z dílů.
+- **Kdo to je.** Osmiletý kluk, expert na skoky do vody. Malované snímky stání, křiku a smíchu.
 - **Hlas.** Nadšeně, sebevědomě, jako sportovní komentátor sám sobě. „Viděls tu poslední? Ta byla za deset!“
 - **Funkce.** Půjčí potápěčské brýle, když Vojta pořádně ohodnotí jeho bombu. Pozdrav sám napovídá správnou známku.
 - **Ukázky.** „Sedm?! Sedm dávají babičkám, co skočí po nohách!“ · „Konečně odborník! Na, půjč si brýle. Vrátíš je, až budeš slavnej.“
@@ -95,7 +95,7 @@ Všechny mluvící postavy jsou v `SPEAKER_NAMES` ve `story.ts`. Jméno v pruhu 
 - **Ukázky.** „Langoš. Tobě nedám. Tobě nedám ani alobal.“ · „Já vím. Všichni se dívají. Je to únavný.“
 
 ### Plavčík (`plavcik`)
-- **Kdo to je.** Plavčík s píšťalkou, nemá jméno („Jméno jsem si nechal doma, ať se nenamočí.“). Loutka z dílů.
+- **Kdo to je.** Plavčík s píšťalkou, nemá jméno („Jméno jsem si nechal doma, ať se nenamočí.“). Malované snímky stání, mluvení a píšťalky.
 - **Hlas.** Rozkazem, s vykřičníkem, preventivně. „Neběhat!“
 - **Funkce.** Komická autorita. Jeho pravidla jsou munice pro Vojtovu lest na Ríšu; když Vojta skáče do bazénu, zavolá „Před koupáním sprcha!“.
 - **Ukázky.** „Preventivně.“ · „Na dece smí všechno. Kromě běhání. Nikdo nesmí běhat.“
@@ -363,7 +363,7 @@ Engine je řízený daty. Nová obsahová věc je téměř vždy jen záznam ve 
 
 ### Přidat místo (hotspot)
 1. Do pole `hotspots` scény přidat objekt: `id` (jedinečné ve scéně), `name` (popisek), `rect` (klikací obdélník ve světě 1280 × 720, aspoň 21 × 21), `at` (kam Vojta dojde, musí ležet v pochozí ploše `walk`), `facing` (1 doprava, -1 doleva).
-2. Volitelně `when` (kdy je místo vidět), `speaker` (postava pro rozhovor), `actor` (obrázek nebo loutka postavy), `prop` (rekvizita na zemi).
+2. Volitelně `when` (kdy je místo vidět), `speaker` (postava pro rozhovor), `actor` (obrázek postavy nebo animovaná postava `puppet`), `prop` (rekvizita na zemi).
 3. `rules`: seznam pravidel `{ verb: 'look' | 'use', item?, when?, then }`. Engine vezme **první** pravidlo, kde sedí sloveso, přesně sedí předmět (pravidlo bez `item` platí jen pro použití bez předmětu) a platí `when`. Proto pravidla s užší podmínkou píšeme dřív.
 4. Když místo nemá pravidlo `use` bez předmětu a má `speaker` s rozhovorem, ťuk na něj rozhovor otevře sám.
 

@@ -1,38 +1,36 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blendPose, neutralPose, targetPose } from '../src/render/pose.ts';
-import { headFor, rigPuppet } from '../src/render/rig.ts';
+import { frameName, layout, lift, WALK_FRAMES, type FigureKind } from '../src/render/frames.ts';
+import { FRAME_ANCHORS } from '../src/render/frameAnchors.ts';
 import { SPRITE_SIZES } from '../src/render/spriteSizes.ts';
 import { ITEMS, SCENES } from '../src/game/story.ts';
 
 const STATES = ['idle', 'walk', 'pick', 'reach', 'give', 'dive', 'cheer'];
 
-test('póza je konečná pro každý stav a mluvení', () => {
-  for (const state of STATES) {
-    for (const talking of [false, true]) {
-      const pose = targetPose({ state, stateTime: 0.3, walk: 1.2, stride: 1 }, 2, talking);
-      const values = [pose.hipsY, pose.lean, pose.headPitch, ...Object.values(pose.lead), ...Object.values(pose.rear)];
-      assert.ok(values.every(Number.isFinite), state);
+test('každý stav postavy má snímek s kotvou', () => {
+  for (const kind of ['vojta', 'plavcik', 'kluk'] as FigureKind[]) {
+    for (const state of STATES) {
+      for (const talking of [false, true]) {
+        for (const time of [0, 0.13, 0.4, 1.7, 8.6]) {
+          const motion = { state, stateTime: time, walk: time * 9, stride: 1 };
+          const name = frameName(kind, motion, talking, time);
+          assert.ok(name in SPRITE_SIZES && name in FRAME_ANCHORS, name);
+          assert.ok(Number.isFinite(lift(motion, time)));
+        }
+      }
     }
   }
 });
 
-test('loutka má zadanou výšku a hlavy existují', () => {
-  for (const kind of ['vojta', 'plavcik', 'kluk'] as const) {
-    for (const talking of [false, true]) {
-      const head = headFor(kind, 'idle', talking, 0.1);
-      assert.ok(`${kind}_${head}` in SPRITE_SIZES, `${kind}_${head}`);
-      const rigged = rigPuppet(kind, neutralPose(), head, 150);
-      assert.ok(Math.abs(rigged.top + 150) < 30, `${kind}: ${rigged.top}`);
-    }
+test('chůze projde všechny snímky a stojící postava má zadanou výšku', () => {
+  const seen = new Set<string>();
+  for (let walk = 0; walk < Math.PI * 2; walk += 0.1) seen.add(frameName('vojta', { state: 'walk', stateTime: 0, walk, stride: 1 }, false, 0));
+  assert.deepEqual([...seen].sort(), [...WALK_FRAMES].sort());
+  for (const sprite of ['vojta_stand', 'plavcik_stand', 'kluk_stand'] as const) {
+    const frame = layout(sprite, 150);
+    assert.ok(Math.abs(frame.top + 150) < 1, sprite);
+    assert.ok(frame.left < 0 && frame.left + frame.width > 0, sprite);
   }
-});
-
-test('blendPose se blíží cíli', () => {
-  const current = neutralPose();
-  const target = targetPose({ state: 'cheer', stateTime: 0, walk: 0, stride: 0 }, 1, false);
-  for (let i = 0; i < 120; i++) blendPose(current, target, 1 / 60);
-  assert.ok(Math.abs(current.lead.sh - target.lead.sh) < 0.01);
 });
 
 test('každý předmět, postava a rekvizita má obrázek', () => {

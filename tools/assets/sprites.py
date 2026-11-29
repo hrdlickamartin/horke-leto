@@ -13,15 +13,12 @@ ALPHA = 40
 MIN_SHARE = 0.04
 MAX_SIDE = 420
 
-PUPPETS = {
-    'vojta': 0.6,
-    'plavcik': 0.66,
-    'kluk': 0.62,
-}
-HEADS = {
-    'vojta': ['head_neutral', 'head_happy', 'head_hot', 'head_shock'],
-    'plavcik': [None, 'head_whistle', 'head_angry', 'head_neutral'],
-    'kluk': ['head_neutral', 'head_yell', 'head_breath', 'head_laugh'],
+FRAME_HEIGHT = 300
+FRAMES = {
+    'vojta_walk': [f'vojta_walk{i}' for i in range(1, 7)],
+    'vojta_poses': ['vojta_stand', 'vojta_talk', 'vojta_pick', 'vojta_reach', 'vojta_cheer', 'vojta_dive'],
+    'plavcik_poses': ['plavcik_stand', 'plavcik_talk', 'plavcik_whistle'],
+    'kluk_poses': ['kluk_stand', 'kluk_yell', 'kluk_laugh'],
 }
 SINGLES = ['klara', 'teta', 'tata', 'risa', 'deda', 'vlasta', 'lojza', 'supina', 'cvak', 'straka']
 SHEETS = {
@@ -96,9 +93,9 @@ def save(part, name, max_side=MAX_SIDE):
     print(f'{name}: {part.size}')
 
 
-def split(path, names, crop_bottom=0):
+def split(path, names, crop_bottom=0, trim=True):
     im = Image.open(path).convert('RGBA')
-    found = components(im)
+    found = [(size, box) for size, box in components(im) if trim or box[0] > 0]
     biggest = max(size for size, _ in found)
     main = [box for size, box in found if size >= biggest * MIN_SHARE]
     small = [box for size, box in found if size < biggest * MIN_SHARE]
@@ -116,21 +113,51 @@ def split(path, names, crop_bottom=0):
         raise SystemExit(f'{os.path.basename(path)}: nalezeno {len(main)} dílů, čekáno {len(names)}')
     parts = []
     for box in main:
-        part = trimmed(im.crop(box))
+        part = im.crop(box)
+        if trim:
+            part = trimmed(part)
         if crop_bottom:
             part = trimmed(part.crop((0, 0, part.width, int(part.height * crop_bottom))))
         parts.append(part)
     return parts
 
 
-def puppets():
-    for kind, neck in PUPPETS.items():
-        for name, part in zip(['torso', 'arm', 'leg'], split(os.path.join(RAW, f'{kind}_parts.png'), ['torso', 'arm', 'leg'])):
-            save(part, f'{kind}_{name}')
-        names = HEADS[kind]
-        for name, part in zip(names, split(os.path.join(RAW, f'{kind}_heads.png'), names, neck)):
-            if name:
-                save(part, f'{kind}_{name}')
+def body_center(part):
+    alpha = part.getchannel('A')
+    band = alpha.crop((0, int(part.height * 0.25), part.width, int(part.height * 0.6))).load()
+    w, h = part.width, int(part.height * 0.6) - int(part.height * 0.25)
+    total = weighted = 0
+    for x in range(w):
+        column = sum(1 for y in range(h) if band[x, y] > 128)
+        total += column
+        weighted += column * x
+    return weighted / total if total else w / 2
+
+
+ANCHORS = {}
+
+
+def isolated(part):
+    found = components(part)
+    biggest = max(size for size, _ in found)
+    clean = part.copy()
+    for size, box in found:
+        if size < biggest * 0.3 and (box[0] <= GRID or box[2] >= part.width - GRID):
+            clean.paste((0, 0, 0, 0), tuple(box))
+    return clean
+
+
+def frames():
+    for sheet, names in FRAMES.items():
+        parts = [trimmed(isolated(p)) for p in split(os.path.join(RAW, f'{sheet}.png'), names, trim=False)]
+        heights = sorted(p.height for p in parts)
+        unit = heights[len(heights) // 2] if sheet.endswith('_walk') else parts[0].height
+        scale = FRAME_HEIGHT / unit
+        for name, part in zip(names, parts):
+            center = body_center(part)
+            part = part.resize((round(part.width * scale), round(part.height * scale)), Image.LANCZOS)
+            save(part, name, 10 ** 6)
+            ANCHORS[name] = [round(center * scale, 1), part.height]
 
 
 def singles():
@@ -157,15 +184,17 @@ def write_sizes():
     path = os.path.join(ROOT, 'src', 'render', 'spriteSizes.ts')
     with open(path, 'w') as f:
         f.write('export const SPRITE_SIZES = ' + json.dumps(dict(sorted(SIZES.items()))) + ';\n')
-    lines = ["import type { ImageSourcePropType } from 'react-native';", "import type { SpriteName } from './rig';", '', 'export const SPRITES: Record<SpriteName, ImageSourcePropType> = {']
+    lines = ["import type { ImageSourcePropType } from 'react-native';", "import type { SpriteName } from './frames';", '', 'export const SPRITES: Record<SpriteName, ImageSourcePropType> = {']
     lines += [f"  {name}: require('../../assets/sprites/{name}.png')," for name in sorted(SIZES)]
     lines += ['};', '']
     with open(os.path.join(ROOT, 'src', 'render', 'spriteSources.ts'), 'w') as f:
         f.write('\n'.join(lines))
+    with open(os.path.join(ROOT, 'src', 'render', 'frameAnchors.ts'), 'w') as f:
+        f.write(f'export const FRAME_HEIGHT = {FRAME_HEIGHT};\n\nexport const FRAME_ANCHORS: Record<string, [number, number]> = ' + json.dumps(dict(sorted(ANCHORS.items()))) + ';\n')
 
 
 if __name__ == '__main__':
-    puppets()
+    frames()
     singles()
     background()
     write_sizes()

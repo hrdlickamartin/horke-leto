@@ -1,0 +1,18 @@
+{
+  "files": [
+    "/Users/martin.hrdlicka/www/horke-leto/tools/assets/raw/vojta_poses.png"
+  ],
+  "usage": {
+    "input_tokens": 971,
+    "input_tokens_details": {
+      "image_tokens": 646,
+      "text_tokens": 325
+    },
+    "output_tokens": 6637,
+    "output_tokens_details": {
+      "image_tokens": 6208,
+      "text_tokens": 429
+    },
+    "total_tokens": 7608
+  }
+}

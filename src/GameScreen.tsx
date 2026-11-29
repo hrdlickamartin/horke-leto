@@ -9,7 +9,7 @@ import type { GameState, ItemId, Logic, SpeakerId, Tap } from './game/types';
 import { Live, nextFrame } from './hooks/useFrame';
 import { useGameLoop } from './hooks/useGameLoop';
 import { useKeys } from './hooks/useKeys';
-import { Cast, type CastMember } from './render/cast';
+import { castMembers, type CastMember } from './render/cast';
 import { BACKGROUNDS, World } from './render/World';
 import { clearSave, loadSave, writeSave } from './save';
 import { GameButton } from './ui/Button';
@@ -35,7 +35,6 @@ function speakerHead(state: GameState, speaker: SpeakerId) {
 export function GameScreen() {
   const { width, height } = useWindowDimensions();
   const gameRef = useRef<GameState>(createGame());
-  const [cast] = useState(() => new Cast());
   const members = useRef<CastMember[]>([]);
   const taps = useRef<Tap[]>([]);
   const accumulator = useRef(0);
@@ -56,7 +55,6 @@ export function GameScreen() {
   const begin = (logic: Logic | null) => {
     if (!logic) clearSave();
     gameRef.current = logic ? createGame(logic, false) : createGame();
-    cast.reset();
     taps.current = [];
     accumulator.current = 0;
     savedKey.current = stateKey(gameRef.current.logic);
@@ -106,7 +104,7 @@ export function GameScreen() {
         writeSave(game.logic);
       }
     }
-    members.current = cast.update(game, Math.min(dt, 0.05));
+    members.current = castMembers(game);
     nextFrame();
   }, screen !== 'menu');
 
