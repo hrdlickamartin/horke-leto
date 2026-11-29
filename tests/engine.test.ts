@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DT } from '../src/game/constants.ts';
 import { createGame, drainEvents, hotspotAt, options, step } from '../src/game/engine.ts';
+import { obstacles } from '../src/game/logic.ts';
 import { walkable } from '../src/game/path.ts';
 import { SCENES } from '../src/game/story.ts';
 import { WALKTHROUGH, fresh, play, settle, tap, use } from './helpers.ts';
@@ -38,6 +39,32 @@ test('cesta vede kolem bazénu, ne přes něj', () => {
     assert.ok(walkable(SCENES.koupaliste, state.player) || Math.hypot(state.player.x - 300, state.player.y - 300) < 2, `vkročil do vody u ${Math.round(state.player.x)},${Math.round(state.player.y)}`);
   }
   assert.ok(Math.hypot(state.player.x - 1100, state.player.y - 650) < 8);
+});
+
+test('ležící postavy na dekách se obcházejí', () => {
+  for (const [from, to, sprite] of [
+    [{ x: 410, y: 262 }, { x: 640, y: 262 }, 'klara'],
+    [{ x: 500, y: 600 }, { x: 830, y: 600 }, 'risa'],
+    [{ x: 1180, y: 380 }, { x: 1180, y: 500 }, 'tata'],
+  ] as const) {
+    const state = fresh();
+    const blocks = obstacles(state.logic);
+    const block = blocks.find((b) => [...SCENES.koupaliste.decor, ...SCENES.koupaliste.hotspots.map((h) => h.actor)].some((a) => a && 'sprite' in a && a.sprite === sprite && a.block === b))!;
+    assert.ok(block, sprite);
+    state.player.x = from.x;
+    state.player.y = from.y;
+    step(state, { taps: [{ kind: 'point', x: to.x, y: to.y, look: false }] }, DT);
+    for (let i = 0; i < 1200 && state.path.length; i++) {
+      step(state, { taps: [] }, DT);
+      const c = Math.cos(block.tilt ?? 0);
+      const s = Math.sin(block.tilt ?? 0);
+      const dx = state.player.x - block.x;
+      const dy = state.player.y - block.y;
+      const inside = ((dx * c + dy * s) / block.rx) ** 2 + ((-dx * s + dy * c) / block.ry) ** 2 < 1;
+      assert.ok(!inside, `${sprite}: šel přes deku u ${Math.round(state.player.x)},${Math.round(state.player.y)}`);
+    }
+    assert.ok(Math.hypot(state.player.x - to.x, state.player.y - to.y) < 8, sprite);
+  }
 });
 
 test('prohlížení nepohne postavou a řekne popis', () => {

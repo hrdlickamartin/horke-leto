@@ -363,7 +363,7 @@ Engine je řízený daty. Nová obsahová věc je téměř vždy jen záznam ve 
 
 ### Přidat místo (hotspot)
 1. Do pole `hotspots` scény přidat objekt: `id` (jedinečné ve scéně), `name` (popisek), `rect` (klikací obdélník ve světě 1280 × 720, aspoň 21 × 21), `at` (kam Vojta dojde, musí ležet v pochozí ploše `walk`), `facing` (1 doprava, -1 doleva).
-2. Volitelně `when` (kdy je místo vidět), `speaker` (postava pro rozhovor), `actor` (obrázek postavy nebo animovaná postava `puppet`), `prop` (rekvizita na zemi).
+2. Volitelně `when` (kdy je místo vidět), `speaker` (postava pro rozhovor), `actor` (obrázek postavy nebo animovaná postava `puppet`, případně překážka `block`, kterou Vojta obchází), `prop` (rekvizita na zemi).
 3. `rules`: seznam pravidel `{ verb: 'look' | 'use', item?, when?, then }`. Engine vezme **první** pravidlo, kde sedí sloveso, přesně sedí předmět (pravidlo bez `item` platí jen pro použití bez předmětu) a platí `when`. Proto pravidla s užší podmínkou píšeme dřív.
 4. Když místo nemá pravidlo `use` bez předmětu a má `speaker` s rozhovorem, ťuk na něj rozhovor otevře sám.
 

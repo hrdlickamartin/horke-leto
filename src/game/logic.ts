@@ -1,5 +1,5 @@
 import { COMBOS, DIALOGS, ITEMS, SCENE_ORDER, SCENES } from './story.ts';
-import type { Action, Command, Condition, DialogOption, FlagId, Hotspot, ItemId, Logic, SceneId } from './types.ts';
+import type { Action, Command, Condition, DialogOption, Ellipse, FlagId, Hotspot, ItemId, Logic, SceneId } from './types.ts';
 
 export const START_LOGIC: Logic = { scene: 'koupaliste', inventory: [], flags: [], dialog: null };
 
@@ -13,6 +13,17 @@ export function holds(logic: Logic, cond?: Condition) {
 }
 
 export const visibleHotspots = (logic: Logic) => SCENES[logic.scene].hotspots.filter((h) => holds(logic, h.when));
+
+export function obstacles(logic: Logic, sceneId: SceneId = logic.scene): Ellipse[] {
+  const scene = SCENES[sceneId];
+  const blocks = scene.decor.flatMap((prop) => (prop.block ? [prop.block] : []));
+  for (const h of scene.hotspots) {
+    if (!holds(logic, h.when)) continue;
+    if (h.actor?.block) blocks.push(h.actor.block);
+    if (h.prop?.block) blocks.push(h.prop.block);
+  }
+  return blocks;
+}
 
 export const findHotspot = (logic: Logic, id: string) => visibleHotspots(logic).find((h) => h.id === id) ?? null;
 

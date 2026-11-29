@@ -79,11 +79,13 @@ test('každý předmět jde získat a každý je k něčemu', () => {
 
 test('místa ve scénách jsou dosažitelná a mají jedinečná id', () => {
   for (const scene of Object.values(SCENES)) {
-    assert.ok(walkable(scene, scene.start), `${scene.id}: start mimo plochu`);
+    const always = scene.hotspots.filter((h) => !h.when);
+    const blocks = [...scene.decor.flatMap((p) => p.block ?? []), ...always.flatMap((h) => [h.actor?.block ?? [], h.prop?.block ?? []].flat())];
+    assert.ok(walkable(scene, scene.start, blocks), `${scene.id}: start mimo plochu`);
     const ids = scene.hotspots.map((h) => h.id);
     assert.equal(new Set(ids).size, ids.length, scene.id);
     for (const h of scene.hotspots) {
-      assert.ok(walkable(scene, h.at), `${scene.id}/${h.id}: místo pro postavu mimo plochu`);
+      assert.ok(walkable(scene, h.at, blocks), `${scene.id}/${h.id}: místo pro postavu mimo plochu nebo v překážce`);
       assert.ok(h.rect.w > 20 && h.rect.h > 20, `${scene.id}/${h.id}: malá klikací plocha`);
     }
   }

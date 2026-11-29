@@ -18,9 +18,9 @@ Point-and-click adventura (Expo SDK 58, React Native 0.88, React 19, TypeScript)
 - `src/GameScreen.tsx` – orchestrátor: obrazovky úvod (Pokračovat / Nová hra), hra, menu a závěr; pevný krok 60 Hz s akumulátorem; ťuknutí se převádějí ze souřadnic obrazovky do světa 1280 × 720; repliky, popisky, inventář, volby rozhovoru a mapa se kreslí v souřadnicích obrazovky; automatické ukládání.
 - `src/game/` – čistý TypeScript engine bez React Native a Expo, importy s příponou `.ts`:
   - `story.ts` – veškerý obsah: `SCENES` (pozadí, chodící plocha jako sjednocení mnohoúhelníků, hloubkové měřítko, dekorace, místa s klikací plochou, místem pro postavu, podmínkou viditelnosti, vzhledem postavy nebo předmětu a pravidly), `ITEMS`, `COMBOS`, `DIALOGS` (pozdrav a témata s podmínkou a volbou `once`), `OPENING`, `ENDING_TEXT`, `SCENE_ORDER`.
-  - `logic.ts` – čistá logika hádanek nad `Logic` (scéna, inventář, příznaky, otevřený rozhovor): `holds`, `resolve` (akce → příkazy, výchozí hlášky), `apply`/`applyAll`, `possibleActions` a `stateKey` pro prohledávání stavů.
+  - `logic.ts` – čistá logika hádanek nad `Logic` (scéna, inventář, příznaky, otevřený rozhovor): `holds`, `resolve` (akce → příkazy, výchozí hlášky), `apply`/`applyAll`, `obstacles` (aktivní překážky scény), `possibleActions` a `stateKey` pro prohledávání stavů.
   - `engine.ts` – běh hry: `createGame`, `step(state, input, dt)`, fronta příkazů (replika, předmět, příznak, rozhovor, přesun, póza, konec), chůze k místu a provedení akce po příchodu, `hotspotAt`, `options`.
-  - `path.ts` – chodící plocha, nejbližší povolený bod, A* po mřížce 16 px a vyhlazení cesty přímou viditelností, `depthAt`.
+  - `path.ts` – chodící plocha, překážky (natočené elipsy), nejbližší povolený bod, A* po mřížce 16 px a vyhlazení cesty přímou viditelností, `depthAt`.
   - `types.ts`, `constants.ts`.
 - `src/render/` – `World.tsx` (malované pozadí scény, dekorace, postavy, předměty na zemi a animované postavy seřazené podle hloubky; kioskářka ořezaná okénkem, děda ořezaný hladinou), `frames.ts` (výběr malovaného snímku Vojty, plavčíka a Bomby podle stavu: chůze v šesti fázích, stání, mluvení, sebrání, natažení, skok, radost), `cast.ts` (`castMembers` sestaví animované postavy scény). Postavy se neskládají z dílů, každý snímek je celá namalovaná postava. `spriteSizes.ts`, `spriteSources.ts` a `frameAnchors.ts` generuje `tools/assets/sprites.py`, ručně je neupravuj.
 - `src/ui/` – `Hud.tsx` (replika nad mluvčím, popisek místa, inventář, volby rozhovoru, tlačítka, mapa), `TapLayer.tsx` / `TapLayer.web.tsx` (ťuk = použít, dlouhý stisk nebo pravé tlačítko = prohlédnout, najetí myší = popisek), `ItemIcon`, `GameButton`, `Panel`, `theme.ts` (paleta a fonty, hex hodnoty ber jen odtud).
@@ -35,6 +35,7 @@ Point-and-click adventura (Expo SDK 58, React Native 0.88, React 19, TypeScript)
 ## Jak přidat obsah
 
 - Nové místo: záznam v `SCENES[scena].hotspots` (klikací plocha, `at` uvnitř chodící plochy, pravidla `look`/`use`, případně s předmětem a podmínkou).
+- Postava nebo věc, kterou nejde přejít: `block` (elipsa `x`, `y`, `rx`, `ry`, natočení `tilt`) u `actor`, `prop` nebo dekorace. Ležící postava na dece dostane elipsu přes celou deku natočenou podle ní, stojící postava malou elipsu u chodidel. `at` musí ležet mimo překážky.
 - Nový předmět: `ItemId` v `types.ts`, záznam v `ITEMS`, ikona `item_<id>` v `assets/sprites` (přes `sprites.py`).
 - Nový rozhovor: `DialogId` a `SpeakerId`, záznam v `DIALOGS` a `SPEAKER_NAMES`, místo s `speaker`.
 - Nová scéna: `SceneId`, záznam v `SCENES` a `SCENE_ORDER`, pozadí v `assets/backgrounds` a `BACKGROUNDS` ve `World.tsx`, podmínka `unlock`.

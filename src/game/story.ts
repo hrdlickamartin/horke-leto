@@ -52,10 +52,10 @@ export const SCENES: Record<SceneId, Scene> = {
     depth: { y1: 214, s1: 0.92, y2: 712, s2: 1.45 },
     start: { x: 230, y: 268 },
     decor: [
-      { sprite: 'umbrella', x: 1160, y: 300, height: 230 },
-      { sprite: 'umbrella', x: 200, y: 610, height: 250 },
-      { sprite: 'teta', x: 800, y: 286, height: 150 },
-      { sprite: 'tata', x: 1170, y: 470, height: 170, flip: true },
+      { sprite: 'umbrella', x: 1160, y: 300, height: 230, block: { x: 1160, y: 298, rx: 16, ry: 9 } },
+      { sprite: 'umbrella', x: 200, y: 610, height: 250, block: { x: 199, y: 606, rx: 18, ry: 10 } },
+      { sprite: 'teta', x: 800, y: 286, height: 150, block: { x: 800, y: 236, rx: 125, ry: 48, tilt: -0.36 } },
+      { sprite: 'tata', x: 1170, y: 470, height: 170, flip: true, block: { x: 1172, y: 436, rx: 118, ry: 40, tilt: 0.3 } },
     ],
     hotspots: [
       {
@@ -78,7 +78,7 @@ export const SCENES: Record<SceneId, Scene> = {
         at: { x: 600, y: 330 },
         facing: -1,
         speaker: 'klara',
-        actor: { sprite: 'klara', x: 520, y: 290, height: 128 },
+        actor: { sprite: 'klara', x: 520, y: 290, height: 128, block: { x: 522, y: 264, rx: 112, ry: 38, tilt: -0.2 } },
         rules: [{ verb: 'look', then: [vojta('Klára. Čte knížku a vypadá, že ví něco, co já ne. Asi všechno.')] }],
       },
       {
@@ -88,7 +88,7 @@ export const SCENES: Record<SceneId, Scene> = {
         at: { x: 380, y: 285 },
         facing: -1,
         speaker: 'bomba',
-        actor: { puppet: 'kluk', x: 330, y: 268, height: 98 },
+        actor: { puppet: 'kluk', x: 330, y: 268, height: 98, block: { x: 330, y: 266, rx: 20, ry: 9 } },
         rules: [{ verb: 'look', then: [vojta('Bomba. Osmiletý expert na skoky do vody a na nervy plavčíka.')] }],
       },
       {
@@ -99,7 +99,7 @@ export const SCENES: Record<SceneId, Scene> = {
         facing: 1,
         speaker: 'risa',
         when: { not: ['risa_odesel'] },
-        actor: { sprite: 'risa', x: 660, y: 640, height: 150 },
+        actor: { sprite: 'risa', x: 660, y: 640, height: 150, block: { x: 660, y: 604, rx: 140, ry: 42, tilt: -0.3 } },
         rules: [{ verb: 'look', then: [vojta('Ríša. Zrcadlovky, langoš a sebevědomí na tři koupaliště.')] }],
       },
       {
@@ -122,7 +122,7 @@ export const SCENES: Record<SceneId, Scene> = {
         at: { x: 960, y: 600 },
         facing: 1,
         speaker: 'plavcik',
-        actor: { puppet: 'plavcik', x: 1045, y: 590, height: 172 },
+        actor: { puppet: 'plavcik', x: 1045, y: 590, height: 172, block: { x: 1045, y: 587, rx: 28, ry: 12 } },
         rules: [{ verb: 'look', then: [vojta('Plavčík. Píšťalku má i ve spánku. Možná se s ní narodil.')] }],
       },
       {
@@ -207,7 +207,7 @@ export const SCENES: Record<SceneId, Scene> = {
         at: { x: 520, y: 620 },
         facing: -1,
         speaker: 'cvak',
-        actor: { sprite: 'cvak', x: 425, y: 600, height: 205 },
+        actor: { sprite: 'cvak', x: 425, y: 600, height: 205, block: { x: 425, y: 596, rx: 32, ry: 13 } },
         rules: [
           { verb: 'look', then: [vojta('Pan Cvak, promítač. Vypadá jako člověk, kterému ukradli film. Protože jo.')] },
           { verb: 'use', item: 'civka', then: [{ dialog: 'cvak' }] },
@@ -282,7 +282,7 @@ export const SCENES: Record<SceneId, Scene> = {
         at: { x: 400, y: 545 },
         facing: -1,
         speaker: 'lojza',
-        actor: { sprite: 'lojza', x: 300, y: 540, height: 205 },
+        actor: { sprite: 'lojza', x: 300, y: 540, height: 205, block: { x: 300, y: 536, rx: 36, ry: 13 } },
         rules: [
           { verb: 'look', then: [vojta('Správce Lojza. Rudý vous, ponožky do půl lýtek a kemp pevně v rukou.')] },
           { verb: 'use', item: 'nanuk', then: [{ dialog: 'lojza' }] },
@@ -386,7 +386,7 @@ export const SCENES: Record<SceneId, Scene> = {
         at: { x: 230, y: 640 },
         facing: -1,
         speaker: 'supina',
-        actor: { sprite: 'supina', x: 110, y: 640, height: 240 },
+        actor: { sprite: 'supina', x: 110, y: 640, height: 240, block: { x: 110, y: 636, rx: 38, ry: 14 } },
         rules: [{ verb: 'look', then: [vojta('Paní Šupinová. Rybaří tu prý od doby, kdy byl rybník ještě louže.')] }],
       },
       {

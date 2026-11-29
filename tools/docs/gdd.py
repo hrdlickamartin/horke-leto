@@ -557,7 +557,7 @@ P("Hra vypadá jako ručně malovaná adventura konce 90. let: pozadí je jeden 
 H2("Pozadí a scény")
 UL([
     "Každá scéna je jeden malovaný obraz <b>1280 × 720</b> (assets/backgrounds) a závěrečný obrázek konec.jpg.",
-    "Nad obrazem leží neviditelná data: chodící plocha (sjednocení mnohoúhelníků), hloubkové měřítko postav (např. na koupališti 0,92 vzadu až 1,45 vpředu), klikací obdélníky a místa pro postavu.",
+    "Nad obrazem leží neviditelná data: chodící plocha (sjednocení mnohoúhelníků), překážky (natočené elipsy přes deky s ležícími postavami a malé elipsy u nohou stojících postav, které Vojta obchází), hloubkové měřítko postav (např. na koupališti 0,92 vzadu až 1,45 vpředu), klikací obdélníky a místa pro postavu.",
     "Když se změní malba, přeměří se chodící plocha, klikací plochy a místa pro postavu ve story.ts.",
 ])
 H2("Postavy")

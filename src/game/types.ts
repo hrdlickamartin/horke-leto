@@ -79,12 +79,21 @@ export interface Hotspot {
   rules: Rule[];
 }
 
+export interface Ellipse {
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+  tilt?: number;
+}
+
 export interface Prop {
   sprite: string;
   x: number;
   y: number;
   height: number;
   flip?: boolean;
+  block?: Ellipse;
 }
 
 export interface ActorArt {
@@ -96,6 +105,7 @@ export interface ActorArt {
   flip?: boolean;
   water?: boolean;
   window?: Rect;
+  block?: Ellipse;
 }
 
 export interface DepthScale {

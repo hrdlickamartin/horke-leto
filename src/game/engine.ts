@@ -1,5 +1,5 @@
 import { ARRIVE, LINE_BASE, LINE_MIN, LINE_PER_CHAR, WALK_SPEED } from './constants.ts';
-import { apply, dialogOptions, findHotspot, resolve, START_LOGIC, visibleHotspots } from './logic.ts';
+import { apply, dialogOptions, findHotspot, obstacles, resolve, START_LOGIC, visibleHotspots } from './logic.ts';
 import { depthAt, findPath, nearestWalkable } from './path.ts';
 import { DIALOGS, OPENING, SCENES } from './story.ts';
 import type { Action, Command, GameEvent, GameState, Hotspot, Input, Logic, Point, Tap } from './types.ts';
@@ -42,7 +42,7 @@ export function hotspotAt(state: GameState, x: number, y: number): Hotspot | nul
 }
 
 function walkTo(state: GameState, target: Point) {
-  const path = findPath(scene(state), state.player, target);
+  const path = findPath(scene(state), state.player, target, obstacles(state.logic));
   state.path = path;
   state.player.target = path[path.length - 1] ?? null;
 }
@@ -140,7 +140,7 @@ function execute(state: GameState, command: Command) {
   } else if ('endDialog' in command) {
     state.events.push({ type: 'dialog', dialog: null });
   } else if ('go' in command) {
-    const target = nearestWalkable(SCENES[command.go], command.at);
+    const target = nearestWalkable(SCENES[command.go], command.at, obstacles(state.logic, command.go));
     state.player.x = target.x;
     state.player.y = target.y;
     state.player.facing = command.facing;
