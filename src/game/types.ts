@@ -93,6 +93,7 @@ export interface Prop {
   y: number;
   height: number;
   flip?: boolean;
+  seam?: number;
   block?: Ellipse;
 }
 
@@ -105,6 +106,7 @@ export interface ActorArt {
   flip?: boolean;
   water?: boolean;
   window?: Rect;
+  seam?: number;
   block?: Ellipse;
 }
 

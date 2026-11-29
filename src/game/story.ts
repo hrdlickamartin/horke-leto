@@ -54,8 +54,8 @@ export const SCENES: Record<SceneId, Scene> = {
     decor: [
       { sprite: 'umbrella', x: 1160, y: 300, height: 230, block: { x: 1160, y: 298, rx: 16, ry: 9 } },
       { sprite: 'umbrella', x: 200, y: 610, height: 250, block: { x: 199, y: 606, rx: 18, ry: 10 } },
-      { sprite: 'teta', x: 800, y: 286, height: 150, block: { x: 800, y: 236, rx: 125, ry: 48, tilt: -0.36 } },
-      { sprite: 'tata', x: 1170, y: 470, height: 170, flip: true, block: { x: 1172, y: 436, rx: 118, ry: 40, tilt: 0.3 } },
+      { sprite: 'teta', x: 800, y: 286, height: 150, seam: 200, block: { x: 800, y: 236, rx: 125, ry: 48, tilt: -0.36 } },
+      { sprite: 'tata', x: 1170, y: 470, height: 170, flip: true, seam: 408, block: { x: 1172, y: 436, rx: 118, ry: 40, tilt: 0.3 } },
     ],
     hotspots: [
       {
@@ -78,7 +78,7 @@ export const SCENES: Record<SceneId, Scene> = {
         at: { x: 600, y: 330 },
         facing: -1,
         speaker: 'klara',
-        actor: { sprite: 'klara', x: 520, y: 290, height: 128, block: { x: 522, y: 264, rx: 112, ry: 38, tilt: -0.2 } },
+        actor: { sprite: 'klara', x: 520, y: 290, height: 128, seam: 240, block: { x: 522, y: 264, rx: 112, ry: 38, tilt: -0.2 } },
         rules: [{ verb: 'look', then: [vojta('Klára. Čte knížku a vypadá, že ví něco, co já ne. Asi všechno.')] }],
       },
       {
@@ -99,7 +99,7 @@ export const SCENES: Record<SceneId, Scene> = {
         facing: 1,
         speaker: 'risa',
         when: { not: ['risa_odesel'] },
-        actor: { sprite: 'risa', x: 660, y: 640, height: 150, block: { x: 660, y: 604, rx: 140, ry: 42, tilt: -0.3 } },
+        actor: { sprite: 'risa', x: 660, y: 640, height: 150, seam: 565, block: { x: 660, y: 604, rx: 140, ry: 42, tilt: -0.3 } },
         rules: [{ verb: 'look', then: [vojta('Ríša. Zrcadlovky, langoš a sebevědomí na tři koupaliště.')] }],
       },
       {
